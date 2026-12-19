@@ -39,4 +39,4 @@ Sur ta fiche, la colonne *URL TERRITEAU* ouvre l'application sur ton territoire.
 - Les données que tu as saisies remplacent les valeurs par défaut. Ce qui manque est complété par des références nationales, signalées comme telles.
 - Les scénarios créés en séance AGORA sont enregistrés comme « exploratoires » et ne remplacent jamais le scénario de référence.
 
-*(Ce lien fonctionnera quand la connexion entre l'application et le référentiel, phase 3, sera en service.)*
+Le code du PTGE dans l'adresse n'autorise rien : sans identification (e-mail et code personnel), l'ouverture est refusée. Voir `docs/grist_connexion_territeau.md`.
