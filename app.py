@@ -22,7 +22,7 @@ import time
 import secrets
 import urllib.request
 
-from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_file, send_from_directory, session, url_for
 
 from moteur import accueil as accueil_mod, etat as E, expertise as X, export_excel, financier, guide_inrae as GI, programme as P, referentiel as R, scenario as S, service, textes
 from moteur.financier import MATERIELS_CIBLES
@@ -111,7 +111,7 @@ def ptges():
 @app.before_request
 def choisir_ptge():
     """Le PTGE consulté est choisi dans l'en-tête (?ptge=…) et gardé dans la session ; défaut : TERRITEAU_TERRITOIRE."""
-    if request.endpoint == "static":
+    if request.endpoint in ("static", "robots"):
         return
     demande = request.args.get("ptge")
     cat = {p["id"]: p for p in ptges()}
@@ -2261,6 +2261,12 @@ def maj_type(tid):
 def reinitialiser():
     E.reinitialiser(D())
     return redirect(url_for("accueil"))
+
+
+@app.route("/robots.txt")
+def robots():
+    """Les pages publiques ne doivent pas être indexées (prototype)."""
+    return send_from_directory(app.static_folder, "robots.txt", mimetype="text/plain")
 
 
 @app.errorhandler(404)

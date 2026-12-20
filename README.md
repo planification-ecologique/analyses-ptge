@@ -35,6 +35,8 @@ La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle` ou `gabarit`) fixe l
 
 Si le référentiel Grist est configuré, la connexion se fait par e-mail et code personnel (droits lus dans Grist). Sinon, `MOT_DE_PASSE` protège les modifications.
 
+Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`.
+
 Aucune clé ni mot de passe ne doit être écrit dans le dépôt. Les parcelles RPG (`donnees/rpg/*.gpkg`) et certains caches de calcul ne sont pas versionnés : ils se régénèrent avec `outils/`. Les livrables Word/PDF ont été retirés le 09/12/2026.
 
 Guides Grist : `docs/grist_guide_sgpe.md`, `docs/grist_guide_animateur.md`, `docs/grist_connexion_territeau.md`.
