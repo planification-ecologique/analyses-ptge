@@ -5,7 +5,7 @@ Document central : **TERRITEAU – PTGE**. Structure, règles d'accès et import
 
 | Fichier | Rôle |
 |---|---|
-| `schema.py` | Source unique de la structure : 47 tables, types, choix, références, formules, descriptions |
+| `schema.py` | Source unique de la structure : 54 tables (schéma 1.3.0), types, choix, références, formules, descriptions |
 | `construire.py` | Crée ou met à jour le document (idempotent, ne supprime jamais rien) |
 | `acces.py` | Règles d'accès par ligne (isolation par PTGE) |
 | `catalogues.py`, `sync.py` | Catalogues nationaux tirés du moteur ; chargement d'un jeu TERRITEAU ; données de test |
@@ -31,7 +31,7 @@ python -m referentiel_grist.construire --tout --recensement ..\ptge
 ```
 
 `--tout` enchaîne les étapes suivantes :
-- la structure (47 tables, en deux passes : tables, puis références et formules) ;
+- la structure (54 tables, en deux passes : tables, puis références et formules) ;
 - les catalogues nationaux : Sources, Indicateurs, Hypotheses_ref, Leviers ;
 - le recensement : 137 PTGE et 361 livrables, lus dans `ptge/_recensement` ;
 - le chargement de Garonne Amont depuis l'application ;

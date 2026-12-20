@@ -74,6 +74,6 @@ Aucune saisie n'est donc perdue sans que la personne en soit avertie. Une créat
 
 ## Limites connues
 
-- Ne sont renvoyés dans Grist que les hypothèses et les leviers. Les volumes, la typologie et les filières se modifient dans Grist ou par les formulaires. Les scénarios, les séances et les propositions relèvent de la phase 4.
+- Sont renvoyés dans le référentiel Grist : les hypothèses, les leviers, les scénarios et les résultats. Les volumes, la typologie et les filières se modifient dans Grist ou par les formulaires. Les séances, propositions et le journal du projet restent dans le registre (`GRIST_DOC_ID`, tables `Registres` et `Journal`, ou `etat/projet_<territoire>.json` en local).
 - Le cache du serveur est relu à chaque ouverture et après chaque écriture de l'application. Une modification faite dans Grist pendant qu'une page est ouverte apparaît avec le lien « actualiser depuis Grist ». Si on tente de l'écraser, elle est détectée comme un conflit.
 - Les tests portent sur un faux serveur Grist en mémoire (`tests/test_connecteur_grist.py`, 51 contrôles). L'essai réel sur le document de démonstration reste à faire.

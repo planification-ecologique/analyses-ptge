@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.1.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.3.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -587,6 +587,10 @@ Filières aval du territoire.
 | `VA_par_unite` | Numérique |  | Valeur ajoutée par unité (€). |
 | `Emplois_par_1000` | Numérique |  | Emplois pour 1000 unités. |
 | `Seuil_viabilite` | Numérique |  | Seuil de viabilité (part de la collecte actuelle). |
+| `Niveau` | Choix |  | Filière chiffrée par le modèle ou seulement décrite par l'animateur (partie 1 de l'analyse). Choix : chiffrée par le modèle, décrite. |
+| `Productions` | Texte |  | Productions concernées (cultures, ateliers d'élevage). |
+| `Operateurs` | Texte |  | Opérateurs aval (coopératives, négoces, transformateurs) : organismes, sans nom de personne. |
+| `Lien_eau` | Choix |  | Dépendance à l'irrigation. Choix : forte, moyenne, faible, à préciser. |
 | `Source` | Référence → Sources |  | Source de référence (table Sources). |
 | `Source_detail` | Texte |  | Précision sur la source (page, tableau, contact). |
 | `Statut_donnee` | Choix |  | Nature de la donnée : observée, locale, régionale, nationale, estimation, manquante. Choix : observée, locale, régionale, nationale, estimation, manquante. |
@@ -741,6 +745,33 @@ Catalogue des hypothèses et valeurs nationales par défaut.
 | `Niveau_confiance` | Choix |  | Confiance. Choix : élevée, moyenne, faible. |
 | `Horizon_application` | Texte |  | Horizon. |
 
+## C. Économie agricole
+
+### Referentiel_irrigation
+
+Référentiel de coûts de l'irrigation de la méthode app_cout_irrigation_v3 (SGPE) : matériel, accès à la ressource, redevances, énergie, références par culture. Une ligne par paramètre, avec sa source bibliographique. TERRITEAU lit ces valeurs à l'ouverture d'un PTGE (elles remplacent celles du fichier de l'application).
+
+- Portée : nationale · clé métier : `Code`
+- Règles d'accès : 3 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Code` | Texte | oui | Code stable : bloc.objet.paramètre (ex. equipement.Pivot.capex_ha). |
+| `Bloc` | Choix |  | Famille de paramètres. Choix : matériel d'irrigation, accès à la ressource, redevance, énergie, culture. |
+| `Objet` | Texte |  | Équipement, type d'accès, agence, culture. |
+| `Parametre` | Texte |  | Paramètre (clé du moteur). |
+| `Libelle` | Texte |  | Libellé. |
+| `Valeur` | Numérique |  | Valeur retenue. |
+| `Unite` | Texte |  | Unité. |
+| `Source` | Référence → Sources |  | Source (catalogue Sources). |
+| `Code_source` | Texte |  | Code de la source (copie stable). |
+| `Precision` | Texte |  | Détail du calcul, valeurs alternatives, anciennes valeurs. |
+| `Usage_TERRITEAU` | Texte |  | Où la valeur intervient dans les calculs de TERRITEAU. |
+| `Statut_validation` | Choix |  | Statut. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Date_maj` | Date et heure |  | Dernière mise à jour. |
+
+## D. Analyse
+
 ### Hypotheses
 
 Valeurs locales (PTGE renseigné) ou nationales retenues (PTGE vide). Les valeurs locales priment sans effacer les nationales.
@@ -865,6 +896,7 @@ Programme d'actions adopté, lu dans les livrables (fiches-actions) : coûts, ma
 | `Nature` | Choix |  | Nature de l'action (sert à la traduire dans le moteur). Choix : économie d'eau, mobilisation de stock existant, nouveau stockage, substitution, solution fondée sur la nature, restauration des milieux, connaissance et suivi, gouvernance et animation, autre. |
 | `Usage` | Choix |  | Usage principalement concerné. Choix : irrigation, eau potable, industrie, hydroélectricité, milieux, tous usages. |
 | `Levier` | Référence → Leviers |  | Levier du moteur TERRITEAU correspondant (vide si aucun). |
+| `Type_catalogue` | Référence → Catalogue_actions |  | Type d'action du catalogue national. |
 | `Maitre_ouvrage` | Texte |  | Maître(s) d'ouvrage. |
 | `Annee_debut` | Entier |  | Début. |
 | `Annee_fin` | Entier |  | Fin. |
@@ -921,6 +953,59 @@ Plan de financement d'une action : un financeur par ligne (taux potentiel ou acq
 | `Version` | Entier |  | Numéro de version de la valeur (1, 2, …). |
 | `Remplace` | Référence → Financements |  | Ligne (version précédente) que cette ligne remplace. |
 | `Commentaire` | Texte |  | Commentaire libre. |
+
+### Financeurs_PTGE
+
+Financeurs associés à la démarche du PTGE (cadrage), saisis par l'animateur.
+
+- Portée : territoriale · clé métier : `Nom`
+- Règles d'accès : 8 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `PTGE` | Référence → PTGE | oui | PTGE auquel la ligne est rattachée (obligatoire). |
+| `Nom` | Texte | oui | Organisme (ex. Agence de l'eau Adour-Garonne). |
+| `Categorie` | Choix |  | Catégorie de financeur. Choix : Agence de l'eau, Région, Département, État, FEADER, autre fonds européen, intercommunalité, maître d'ouvrage, usagers, autre. |
+| `Dispositif` | Texte |  | Dispositifs ou programmes mobilisables (ex. 12e programme, appel à projets). |
+| `Role` | Texte |  | Ce qu'il finance dans la démarche (étude, animation, investissements…). |
+| `Source` | Référence → Sources |  | Source de référence (table Sources). |
+| `Source_detail` | Texte |  | Précision sur la source (page, tableau, contact). |
+| `Statut_donnee` | Choix |  | Nature de la donnée : observée, locale, régionale, nationale, estimation, manquante. Choix : observée, locale, régionale, nationale, estimation, manquante. |
+| `Statut_validation` | Choix |  | Décision de l'instance : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. « à vérifier » par défaut à la création. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Annee_reference` | Entier |  | Année à laquelle se rapporte la valeur. |
+| `Date_collecte` | Date |  | Date de collecte ou de saisie. |
+| `Date_maj` | Date et heure |  | Dernière modification (mise à jour par l'application ou la formule de déclenchement). |
+| `Auteur` | Texte |  | Personne ou organisme qui a saisi la valeur. |
+| `Version` | Entier |  | Numéro de version de la valeur (1, 2, …). |
+| `Remplace` | Référence → Financeurs_PTGE |  | Ligne (version précédente) que cette ligne remplace. |
+| `Commentaire` | Texte |  | Commentaire libre. |
+
+### Catalogue_actions
+
+Catalogue national des types d'actions d'un PTGE, par domaine. Les leviers simulés par TERRITEAU y renvoient (colonne Levier) ; les actions d'un programme local s'y rattachent (Programme_actions.Type_catalogue).
+
+- Portée : nationale · clé métier : `Code`
+- Règles d'accès : 3 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Code` | Texte | oui | Code stable (ex. AEP_FUITES). |
+| `Domaine` | Choix |  | Domaine du catalogue. Choix : irrigation, agronomie, stockage, eau_potable, industrie, milieux, gouvernance. |
+| `Libelle` | Texte |  | Libellé court. |
+| `Description` | Texte |  | Ce que recouvre l'action. |
+| `Nature` | Choix |  | Nature de l'action. Choix : économie d'eau, mobilisation de stock existant, nouveau stockage, substitution, solution fondée sur la nature, restauration des milieux, connaissance et suivi, gouvernance et animation, autre. |
+| `Usage` | Choix |  | Usage concerné. Choix : irrigation, eau potable, industrie, hydroélectricité, milieux, tous usages. |
+| `Levier` | Référence → Leviers |  | Levier simulé par TERRITEAU (vide si l'action n'est pas encore simulée). |
+| `Effet_eau` | Texte |  | Effet attendu sur l'eau (qualitatif ; les valeurs chiffrées sont dans le levier ou l'action locale). |
+| `Effet_economique` | Texte |  | Effet économique attendu. |
+| `Benefices_non_marchands` | Texte |  | Bénéfices non monétarisés (carbone, biodiversité, qualité de l'eau…), à noter dans l'analyse multicritère. |
+| `Financeurs` | Texte |  | Financeurs habituels. |
+| `Dispositifs` | Texte |  | Dispositifs d'aide habituels. |
+| `Conditions` | Texte |  | Conditions de réussite ou d'éligibilité. |
+| `Source` | Référence → Sources |  | Source. |
+| `Source_detail` | Texte |  | Précision sur la source. |
+| `Statut_validation` | Choix |  | Statut. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Actif` | Booléen |  | Proposé dans l'application. |
 
 ### Grilles_aides
 
