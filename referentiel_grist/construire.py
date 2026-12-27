@@ -218,6 +218,15 @@ def main(argv=None, client=None) -> None:
         print(f"{len(T)} tables ; références et formules ajoutées en passe 2")
         return
     from .client import Grist
+    if client is None:   # document réel : garde-fous du 27/12/2026 (le Grist réel fait foi, il a évolué hors de ce code)
+        from .instantane import ecarts
+        e = ecarts()
+        if e and (a.structure or a.acces):
+            raise SystemExit("Le code s'écarte du Grist réel (python -m referentiel_grist.instantane --ecarts) : rien n'est modifié.\n"
+                             + "\n".join(e))
+        if a.demo and os.environ.get("TERRITEAU_DEMO_AUTORISEE") != "1":
+            raise SystemExit("--demo charge des comptes et des données FICTIFS : interdit sur le document réel "
+                             "(variable TERRITEAU_DEMO_AUTORISEE=1 pour un document de démonstration distinct).")
     g = client or Grist()
     if a.plan:
         structure(g, plan_seul=True)

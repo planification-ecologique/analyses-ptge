@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.1.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.4.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -46,6 +46,12 @@ Registre national des PTGE (une ligne par démarche).
 | `Nb_livrables` | Entier (formule) |  | Nombre de livrables recensés. |
 | `Renseignement_pct` | Numérique (formule) |  | Part des blocs de données renseignés (territoire, volumes, typologie, hypothèses, leviers). |
 | `Source_recensement` | Texte |  | Origine de la fiche (ex. export Gest'eau du 6 mars 2026). |
+| `Annee_emergence` | Entier (formule) |  | Calculée : première année lue dans Date_emergence (texte Gest'eau, inchangé). Vide si aucune année lisible. |
+| `Annee_adoption` | Entier (formule) |  | Calculée : première année à 4 chiffres lue dans Date_adoption (texte Gest'eau), à défaut année de Date_validation. Vide si aucune n'est lisible. |
+| `Annee_revision_prevue` | Entier |  | Année de révision prévue du programme (saisie par l'animateur ou reprise d'un document source). |
+| `Qualite_dates` | Choix (formule) |  | Calculée : indique si les dates d'émergence et d'adoption sont lisibles. Les alertes de durée ne portent que sur les dates lisibles. Choix : dates lisibles, dates partielles, dates absentes. |
+| `Source_perimetre` | Texte |  | Origine et méthode des valeurs Régions, Départements, Surface et Nombre de communes, quand elles ont été calculées et non saisies par le PTGE. |
+| `Dans_tableau_bord` | Booléen (formule) |  | Calculé : faux si le PTGE n'a pas encore sa ligne dans Tableau_bord_PTGE (il n'apparaît alors ni à l'Accueil ni dans la vue nationale). La ligne est ajoutée par l'import Gest'eau (construire.py) ou à la main depuis la page Administration. |
 
 ### Livrables
 
@@ -118,12 +124,13 @@ Personnes habilitées. Table d'attributs des règles d'accès (recherche par e-m
 | `Email` | Texte | oui | E-mail de connexion (identique au compte Grist et à TERRITEAU). |
 | `Nom` | Texte |  | Nom. |
 | `Organisme` | Texte |  | Organisme. |
-| `Role_global` | Choix |  | SGPE (administration nationale), Technique (compte de service de l'application), administration, autre. Choix : SGPE, Technique, administration, autre. |
+| `Role_global` | Choix |  | SGPE (administration nationale), Technique (compte de service de l'application), national (lecture : tous les PTGE, sans écriture), administration, autre. Choix : SGPE, Technique, national (lecture), administration, autre. |
 | `Actif` | Booléen |  | Compte actif. |
-| `PTGE_lecture` | Liste de références → PTGE (formule) |  | PTGE consultables (calculé depuis Droits_PTGE). |
+| `PTGE_lecture` | Liste de références → PTGE (formule) |  | PTGE consultables : tous les PTGE pour un compte « national (lecture) » actif, sinon calculé depuis Droits_PTGE. |
 | `PTGE_ecriture` | Liste de références → PTGE (formule) |  | PTGE modifiables (calculé depuis Droits_PTGE). |
 | `PTGE_validation` | Liste de références → PTGE (formule) |  | PTGE où l'utilisateur peut valider (calculé). |
 | `Empreinte_code` | Texte |  | Empreinte (PBKDF2) du code personnel de connexion à TERRITEAU. Jamais le code lui-même ; lisible du seul SGPE. Générée par : python -m referentiel_grist.codes. |
+| `Bassins` | Choix multiple (formule) |  | Calculé : bassins des PTGE que la personne peut lire. Sert à la diffusion « mon bassin » du fil d'inf'eau. Choix : Adour-Garonne, Loire-Bretagne, Rhin-Meuse, Rhône-Méditerranée, Corse, Seine-Normandie, Artois-Picardie, Outre-mer. |
 
 ### Droits_PTGE
 
@@ -587,6 +594,10 @@ Filières aval du territoire.
 | `VA_par_unite` | Numérique |  | Valeur ajoutée par unité (€). |
 | `Emplois_par_1000` | Numérique |  | Emplois pour 1000 unités. |
 | `Seuil_viabilite` | Numérique |  | Seuil de viabilité (part de la collecte actuelle). |
+| `Niveau` | Choix |  | Filière chiffrée par le modèle ou seulement décrite par l'animateur (partie 1 de l'analyse). Choix : chiffrée par le modèle, décrite. |
+| `Productions` | Texte |  | Productions concernées (cultures, ateliers d'élevage). |
+| `Operateurs` | Texte |  | Opérateurs aval (coopératives, négoces, transformateurs) : organismes, sans nom de personne. |
+| `Lien_eau` | Choix |  | Dépendance à l'irrigation. Choix : forte, moyenne, faible, à préciser. |
 | `Source` | Référence → Sources |  | Source de référence (table Sources). |
 | `Source_detail` | Texte |  | Précision sur la source (page, tableau, contact). |
 | `Statut_donnee` | Choix |  | Nature de la donnée : observée, locale, régionale, nationale, estimation, manquante. Choix : observée, locale, régionale, nationale, estimation, manquante. |
@@ -716,6 +727,7 @@ Catalogue national des indicateurs (résultats comparables entre PTGE).
 | `Methode_agregation` | Texte |  | Agrégation. |
 | `Niveau_confidentialite` | Choix |  | Public, restreint, confidentiel. Choix : public, restreint, confidentiel. |
 | `Actif` | Booléen |  | Actif. |
+| `Niveau` | Choix |  | réalisation : les actions sont-elles engagées ou terminées ? résultats : usages, prélèvements ou pratiques ont-ils évolué ? impacts : état quantitatif de la ressource et des milieux. résultat de scénario : valeur calculée par TERRIT'EAU sur un scénario, non mesurée. Choix : réalisation, résultats, impacts, résultat de scénario. |
 
 ### Hypotheses_ref
 
@@ -740,6 +752,33 @@ Catalogue des hypothèses et valeurs nationales par défaut.
 | `Statut_donnee` | Choix |  | Nature de la valeur par défaut. Choix : observée, locale, régionale, nationale, estimation, manquante. |
 | `Niveau_confiance` | Choix |  | Confiance. Choix : élevée, moyenne, faible. |
 | `Horizon_application` | Texte |  | Horizon. |
+
+## C. Économie agricole
+
+### Referentiel_irrigation
+
+Référentiel de coûts de l'irrigation de la méthode app_cout_irrigation_v3 (SGPE) : matériel, accès à la ressource, redevances, énergie, références par culture. Une ligne par paramètre, avec sa source bibliographique. TERRITEAU lit ces valeurs à l'ouverture d'un PTGE (elles remplacent celles du fichier de l'application).
+
+- Portée : nationale · clé métier : `Code`
+- Règles d'accès : 3 règles de table
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Code` | Texte | oui | Code stable : bloc.objet.paramètre (ex. equipement.Pivot.capex_ha). |
+| `Bloc` | Choix |  | Famille de paramètres. Choix : matériel d'irrigation, accès à la ressource, redevance, énergie, culture. |
+| `Objet` | Texte |  | Équipement, type d'accès, agence, culture. |
+| `Parametre` | Texte |  | Paramètre (clé du moteur). |
+| `Libelle` | Texte |  | Libellé. |
+| `Valeur` | Numérique |  | Valeur retenue. |
+| `Unite` | Texte |  | Unité. |
+| `Source` | Référence → Sources |  | Source (catalogue Sources). |
+| `Code_source` | Texte |  | Code de la source (copie stable). |
+| `Precision` | Texte |  | Détail du calcul, valeurs alternatives, anciennes valeurs. |
+| `Usage_TERRITEAU` | Texte |  | Où la valeur intervient dans les calculs de TERRITEAU. |
+| `Statut_validation` | Choix |  | Statut. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Date_maj` | DateTime:UTC |  | Dernière mise à jour. |
+
+## D. Analyse
 
 ### Hypotheses
 
@@ -846,6 +885,15 @@ Scénarios enregistrés (référence, scénarios d'ANALYSE, variantes de séance
 | `Identifiant_simulation` | Texte |  | Identifiant de la dernière simulation enregistrée. |
 | `Definition_complete` | Texte |  | Définition complète au format du moteur (JSON) pour rejouer le scénario. |
 | `Lien_TERRITEAU` | Texte (formule) |  | Ouvre le scénario dans l'application (droits vérifiés par l'application). |
+| `Version_diagnostic` | Référence → Livrables |  | Livrable de diagnostic (version validée) sur lequel repose le scénario. |
+| `Sources_donnees` | Liste de références → Sources |  | Sources des données utilisées (table Sources). |
+| `Hypotheses_climat` | Texte |  | Référence climatique et horizon (ex. TRACC +2,7 °C, horizon 2050). |
+| `Hypotheses_socioeco` | Texte |  | Prix, charges, assolements, démographie, évolution des usages retenus. |
+| `Modeles_methodes` | Choix multiple |  | Modèles et méthodes ayant produit les résultats. Choix : bilan TERRIT'EAU, MAELIA, OPTIRRIG, étude HMUC, étude volumes prélevables, modèle hydrogéologique, analyse coûts-bénéfices, analyse multicritère, autre. |
+| `Incertitudes` | Texte |  | Principales incertitudes et limites à rappeler en séance. |
+| `Instance_validation` | Texte |  | Instance ayant validé le scénario (comité de pilotage, CLE…). |
+| `Date_validation` | Date |  | Date de la validation par l'instance. |
+| `Fiche_tracabilite` | Texte (formule) |  | Synthèse lisible (calculée) : diagnostic, sources, hypothèses, modèles, résultats, incertitudes, statut. Les éléments absents sont signalés « non renseigné ». |
 
 ### Programme_actions
 
@@ -865,6 +913,7 @@ Programme d'actions adopté, lu dans les livrables (fiches-actions) : coûts, ma
 | `Nature` | Choix |  | Nature de l'action (sert à la traduire dans le moteur). Choix : économie d'eau, mobilisation de stock existant, nouveau stockage, substitution, solution fondée sur la nature, restauration des milieux, connaissance et suivi, gouvernance et animation, autre. |
 | `Usage` | Choix |  | Usage principalement concerné. Choix : irrigation, eau potable, industrie, hydroélectricité, milieux, tous usages. |
 | `Levier` | Référence → Leviers |  | Levier du moteur TERRITEAU correspondant (vide si aucun). |
+| `Type_catalogue` | Référence → Catalogue_actions |  | Type d'action du catalogue national. |
 | `Maitre_ouvrage` | Texte |  | Maître(s) d'ouvrage. |
 | `Annee_debut` | Entier |  | Début. |
 | `Annee_fin` | Entier |  | Fin. |
@@ -891,6 +940,11 @@ Programme d'actions adopté, lu dans les livrables (fiches-actions) : coûts, ma
 | `Version` | Entier |  | Numéro de version de la valeur (1, 2, …). |
 | `Remplace` | Référence → Programme_actions |  | Ligne (version précédente) que cette ligne remplace. |
 | `Commentaire` | Texte |  | Commentaire libre. |
+| `Porteur` | Texte |  | Structure qui pilote l'action et en rend compte au PTGE (peut différer du maître d'ouvrage qui la réalise). |
+| `Part_acquise` | Numérique (formule) |  | Part du coût moyen couverte par des financements « acquis » (montant, ou taux × coût moyen si le montant est vide). Vide si le coût n'est pas connu. |
+| `Part_demandee` | Numérique (formule) |  | Part du coût moyen couverte par des financements « demandé » (en attente de décision). |
+| `Etat_financement` | Choix (formule) |  | Calculé depuis Financements (hors refus) : aucun financeur identifié ; état à renseigner (une ligne sans état) ; sans financement mobilisable (tout « à rechercher ») ; financé (part acquise ≥ 99 %) ; partiellement financé ; en attente de décision. Choix : financé, partiellement financé, en attente de décision, sans financement mobilisable, état à renseigner, aucun financeur identifié. |
+| `Alerte_financement` | Booléen (formule) |  | Point d'attention (pas une note) : action non réalisée ni abandonnée, sans financement mobilisable ou sans financeur identifié. |
 
 ### Financements
 
@@ -921,6 +975,61 @@ Plan de financement d'une action : un financeur par ligne (taux potentiel ou acq
 | `Version` | Entier |  | Numéro de version de la valeur (1, 2, …). |
 | `Remplace` | Référence → Financements |  | Ligne (version précédente) que cette ligne remplace. |
 | `Commentaire` | Texte |  | Commentaire libre. |
+| `Etat` | Choix |  | Sécurisation du financement : à rechercher (financeur potentiel identifié, rien de demandé), demandé (dossier déposé), acquis (décision d'attribution), refusé. Distinct de Nature_taux, qui décrit le taux. Choix : à rechercher, demandé, acquis, refusé. |
+
+### Financeurs_PTGE
+
+Financeurs associés à la démarche du PTGE (cadrage), saisis par l'animateur.
+
+- Portée : territoriale · clé métier : `Nom`
+- Règles d'accès : 8 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `PTGE` | Référence → PTGE | oui | PTGE auquel la ligne est rattachée (obligatoire). |
+| `Nom` | Texte | oui | Organisme (ex. Agence de l'eau Adour-Garonne). |
+| `Categorie` | Choix |  | Catégorie de financeur. Choix : Agence de l'eau, Région, Département, État, FEADER, autre fonds européen, intercommunalité, maître d'ouvrage, usagers, autre. |
+| `Dispositif` | Texte |  | Dispositifs ou programmes mobilisables (ex. 12e programme, appel à projets). |
+| `Role` | Texte |  | Ce qu'il finance dans la démarche (étude, animation, investissements…). |
+| `Source` | Référence → Sources |  | Source de référence (table Sources). |
+| `Source_detail` | Texte |  | Précision sur la source (page, tableau, contact). |
+| `Statut_donnee` | Choix |  | Nature de la donnée : observée, locale, régionale, nationale, estimation, manquante. Choix : observée, locale, régionale, nationale, estimation, manquante. |
+| `Statut_validation` | Choix |  | Décision de l'instance : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. « à vérifier » par défaut à la création. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Annee_reference` | Entier |  | Année à laquelle se rapporte la valeur. |
+| `Date_collecte` | Date |  | Date de collecte ou de saisie. |
+| `Date_maj` | DateTime:UTC |  | Dernière modification (mise à jour par l'application ou la formule de déclenchement). |
+| `Auteur` | Texte |  | Personne ou organisme qui a saisi la valeur. |
+| `Version` | Entier |  | Numéro de version de la valeur (1, 2, …). |
+| `Commentaire` | Texte |  | Commentaire libre. |
+| `Site` | Texte |  | Page web du financeur ou du dispositif. |
+| `Contact_fonctionnel` | Texte |  | Service ou boîte générique. Jamais une adresse nominative. |
+
+### Catalogue_actions
+
+Catalogue national des types d'actions d'un PTGE, par domaine. Les leviers simulés par TERRITEAU y renvoient (colonne Levier) ; les actions d'un programme local s'y rattachent (Programme_actions.Type_catalogue).
+
+- Portée : nationale · clé métier : `Code`
+- Règles d'accès : 3 règles de table
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Code` | Texte | oui | Code stable (ex. AEP_FUITES). |
+| `Domaine` | Choix |  | Domaine du catalogue. Choix : irrigation, agronomie, stockage, eau_potable, industrie, milieux, gouvernance. |
+| `Libelle` | Texte |  | Libellé court. |
+| `Description` | Texte |  | Ce que recouvre l'action. |
+| `Nature` | Choix |  | Nature de l'action. Choix : économie d'eau, mobilisation de stock existant, nouveau stockage, substitution, solution fondée sur la nature, restauration des milieux, connaissance et suivi, gouvernance et animation, autre. |
+| `Usage` | Choix |  | Usage concerné. Choix : irrigation, eau potable, industrie, hydroélectricité, milieux, tous usages. |
+| `Levier` | Référence → Leviers |  | Levier simulé par TERRITEAU (vide si l'action n'est pas encore simulée). |
+| `Effet_eau` | Texte |  | Effet attendu sur l'eau (qualitatif ; les valeurs chiffrées sont dans le levier ou l'action locale). |
+| `Effet_economique` | Texte |  | Effet économique attendu. |
+| `Benefices_non_marchands` | Texte |  | Bénéfices non monétarisés (carbone, biodiversité, qualité de l'eau…), à noter dans l'analyse multicritère. |
+| `Financeurs` | Texte |  | Financeurs habituels. |
+| `Dispositifs` | Texte |  | Dispositifs d'aide habituels. |
+| `Conditions` | Texte |  | Conditions de réussite ou d'éligibilité. |
+| `Source` | Référence → Sources |  | Source. |
+| `Source_detail` | Texte |  | Précision sur la source. |
+| `Statut_validation` | Choix |  | Statut. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Actif` | Booléen |  | Proposé dans l'application. |
 
 ### Grilles_aides
 
@@ -1005,6 +1114,8 @@ Résultats des scénarios enregistrés (écrits par TERRITEAU).
 | `Version_moteur` | Texte |  | Version du moteur. |
 | `Version_donnees` | Texte |  | Empreinte des données. |
 | `Version_hypotheses` | Texte |  | Empreinte des hypothèses. |
+| `Valeur_basse` | Numérique |  | Borne basse de la fourchette (sensibilité ou incertitude). Vide si non calculée. |
+| `Valeur_haute` | Numérique |  | Borne haute de la fourchette. Vide si non calculée. |
 
 ## E. Concertation
 
@@ -1226,4 +1337,149 @@ Saisies des formulaires publics, à vérifier avant intégration (jamais de modi
 | `Date` | Date et heure |  | Date. |
 | `Statut` | Choix |  | Statut. Choix : à vérifier, intégrée, rejetée. |
 | `Controle` | Texte |  | Résultat du contrôle. |
+
+## G. Suivi et animation
+
+### Suivi_indicateurs
+
+Valeurs de suivi des indicateurs (réalisation, résultats, impacts) par PTGE et par année, avec le contexte hydrologique de l'année.
+
+- Portée : territoriale
+- Règles d'accès : 8 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `PTGE` | Référence → PTGE | oui | PTGE auquel la ligne est rattachée (obligatoire). |
+| `Indicateur` | Référence → Indicateurs |  | Indicateur du catalogue national (niveau réalisation, résultats ou impacts). |
+| `Niveau` | Texte (formule) |  | Niveau de l'indicateur (repris du catalogue). |
+| `Action` | Référence → Programme_actions |  | Action du programme suivie. Vide pour un indicateur de résultat ou d'impact à l'échelle du PTGE. |
+| `Point_nodal` | Référence → Points_nodaux |  | Station de mesure pour un indicateur d'impact (débit, jours sous DOE). |
+| `Annee` | Entier |  | Année (ou campagne d'étiage) à laquelle se rapporte la valeur. |
+| `Valeur` | Numérique |  | Valeur mesurée ou estimée pour l'année. |
+| `Unite` | Texte (formule) |  | Unité (reprise du catalogue). |
+| `Nature_valeur` | Choix |  | Distinguer prévision, valeur mesurée et estimation (ex. économie d'eau estimée ou mesurée). Choix : prévision, mesurée, estimée. |
+| `Valeur_initiale` | Numérique |  | Valeur de référence avant le programme (à renseigner une fois, sur la première ligne). |
+| `Annee_initiale` | Entier |  | Année ou période de la valeur initiale. |
+| `Cible` | Numérique |  | Valeur cible fixée par le programme, si elle existe. |
+| `Annee_cible` | Entier |  | Échéance de la cible. |
+| `Contexte_annee` | Choix |  | Hydrologie de l'année : une année sèche peut masquer des progrès, une année humide donner l'illusion d'un retour à l'équilibre. Choix : humide, normale, sèche, très sèche, non qualifiée. |
+| `Commentaire` | Texte |  | Interprétation, temps de réponse attendu (ex. nappe : 5 à 10 ans). |
+| `Source` | Référence → Sources |  | Source de référence (table Sources). |
+| `Source_detail` | Texte |  | Précision sur la source (page, tableau, contact). |
+| `Statut_validation` | Choix |  | Décision de l'instance. « à vérifier » par défaut à la création. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Date_maj` | DateTime:UTC |  | Dernière modification. |
+| `Auteur` | Texte |  | Organisme qui a saisi la valeur. |
+
+### Fil_infeau
+
+Fil d'information du réseau (masqué de la navigation principale depuis le 27/12/2026 : Gest'eau reste le lieu des échanges).
+
+- Portée : territoriale (PTGE facultatif : vide = valeur nationale)
+- Règles d'accès : 10 règles de table, règles propres à `Epingle`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Date` | DateTime:UTC |  | Date de publication (automatique). |
+| `PTGE` | Référence → PTGE |  | PTGE qui publie. Vide = message national (SGPE, services de l'État, Gest'eau). |
+| `Emetteur` | Texte |  | Organisme émetteur (ex. EPTB, SGPE). Pas de nom de personne. |
+| `Type` | Choix |  | Type de message. Choix : actualité, question au réseau, retour d'expérience, événement ou webinaire, appel à projets, document ou outil, réglementation. |
+| `Titre` | Texte |  | Titre court. |
+| `Texte` | Texte |  | Message (quelques lignes). |
+| `Lien` | Texte |  | Lien vers la source (Gest'eau, agence de l'eau, document). |
+| `Pieces_jointes` | Pièce jointe |  | Document joint. |
+| `Themes` | Choix multiple |  | Thèmes, pour filtrer. Choix : données, concertation, économie, financement, agronomie, stockage et substitution, REUT, suivi, réglementation, climat. |
+| `Diffusion` | Choix |  | Qui voit le message : tout le réseau ; les PTGE du même bassin ; les membres du PTGE ; ou seulement les services de l'État (DGPE, SGPE, DDT, DREAL, agences ayant accès au PTGE). L'auteur voit toujours ses messages. Choix : mon PTGE, mon bassin, tout le réseau, services de l'État uniquement. |
+| `Bassin` | Choix |  | Bassin concerné (pour la diffusion « mon bassin »). Renseigné automatiquement si un PTGE émetteur est choisi. Choix : Adour-Garonne, Loire-Bretagne, Rhin-Meuse, Rhône-Méditerranée, Corse, Seine-Normandie, Artois-Picardie, Outre-mer. |
+| `En_reponse_a` | Référence → Fil_infeau |  | Message auquel celui-ci répond. |
+| `Email_auteur` | Texte |  | Compte qui a créé le message (automatique) : sert aux droits de modification. Non affiché dans les vues. |
+| `Epingle` | Booléen |  | Message épinglé en tête (SGPE). |
+| `Diffusable_public` | Booléen |  | À cocher par l'auteur si le message peut être repris hors du Grist (lettre d'information, site Gest'eau, élus, participants). Les messages cochés figurent dans la vue « Export public ». Jamais pour un message « services de l'État uniquement ». |
+
+### Acteurs_locaux
+
+Annuaire des organismes du PTGE (aucun nom de personne : organismes, rôles, coordonnées fonctionnelles).
+
+- Portée : territoriale
+- Règles d'accès : 8 règles de table, règles propres à `Statut_validation`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `PTGE` | Référence → PTGE | oui | PTGE auquel la ligne est rattachée (obligatoire). |
+| `Organisme` | Texte |  | Organisme (ex. DDT de la Haute-Garonne). Aucun nom de personne. |
+| `Service` | Texte |  | Service ou fonction (ex. service eau et risques). Aucun nom de personne. |
+| `College` | Choix |  | Collège de concertation. Choix : État et établissements publics, collectivités et syndicats, profession agricole, autres usagers, associations, financeurs, bureaux d'études et experts. |
+| `Roles` | Choix multiple |  | Rôles dans la démarche. Choix : structure porteuse, animation, comité de pilotage, CLE, maître d'ouvrage, financeur, service instructeur, OUGC, gestionnaire d'ouvrage, appui technique, bureau d'études. |
+| `Contact_fonctionnel` | Texte |  | Boîte générique, standard ou formulaire de contact. Jamais une adresse nominative. |
+| `Site` | Texte |  | Site internet de l'organisme. |
+| `Actif` | Booléen |  | Décocher quand l'organisme ne participe plus (on ne supprime pas). |
+| `Source_detail` | Texte |  | D'où vient l'information (page web, fiche Gest'eau, arrêté). |
+| `Statut_validation` | Choix |  | « à vérifier » par défaut ; l'animateur confirme. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
+| `Date_maj` | DateTime:UTC |  | Dernière modification. |
+| `Commentaire` | Texte |  | Commentaire libre (sans donnée personnelle). |
+
+### Parametres_alertes
+
+Paramètres des points d'attention (seuils non validés ; ce ne sont pas des notes de performance).
+
+- Portée : nationale
+- Règles d'accès : 3 règles de table
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Code` | Texte |  | Code stable de l'alerte (utilisé par les formules). |
+| `Libelle` | Texte |  | Ce que signale l'alerte. |
+| `Portee` | Choix |  | Affichée à l'animateur (PTGE) ou dans la vue nationale. Choix : PTGE, national. |
+| `Seuil` | Numérique |  | Valeur de déclenchement (paramétrable). |
+| `Unite` | Texte |  | Unité du seuil. |
+| `Donnee_declenchante` | Texte |  | Table et colonne qui déclenchent l'alerte. |
+| `Action_a_examiner` | Texte |  | Ce qu'il est suggéré de regarder. Une alerte est un point d'attention, pas une note. |
+| `Limites` | Texte |  | Ce que l'alerte ne dit pas (fiabilité des données sources). |
+| `Actif` | Booléen |  | Décocher pour désactiver l'alerte. |
+
+### Tableau_bord_PTGE
+
+Une ligne par PTGE, entièrement calculée (lecture seule hors SGPE) ; alimente l'Accueil et la vue nationale.
+
+- Portée : territoriale (PTGE facultatif : vide = valeur nationale)
+- Règles d'accès : 3 règles de table
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `PTGE` | Référence → PTGE |  | Une ligne par PTGE. Seule colonne saisie ; tout le reste est calculé. À ajouter quand un PTGE est créé. |
+| `Code` | Texte (formule) |  |  |
+| `Nom` | Texte (formule) |  |  |
+| `Bassin` | Texte (formule) |  |  |
+| `Regions` | Texte (formule) |  |  |
+| `Departement_pilote` | Texte (formule) |  |  |
+| `Structure_porteuse` | Texte (formule) |  |  |
+| `Etat` | Texte (formule) |  |  |
+| `Annee_emergence` | Entier (formule) |  |  |
+| `Annee_adoption` | Entier (formule) |  |  |
+| `Lien_fiche` | Texte (formule) |  |  |
+| `Prochaine_seance` | Texte (formule) |  | Prochaine séance enregistrée dans Seances (date future). |
+| `Derniere_decision` | Texte (formule) |  |  |
+| `Nb_actions` | Entier (formule) |  | Actions du programme (hors versions obsolètes ou rejetées). |
+| `Nb_realisees` | Entier (formule) |  |  |
+| `Nb_engagees` | Entier (formule) |  |  |
+| `Nb_prevues` | Entier (formule) |  |  |
+| `Cout_programme` | Numérique (formule) |  | Somme des coûts moyens (hors actions abandonnées). Montant programmé, à distinguer des montants demandés et acquis. |
+| `Part_acquise` | Numérique (formule) |  | Part du coût programmé couverte par des financements acquis. |
+| `Part_demandee` | Numérique (formule) |  |  |
+| `Nb_etat_fin_a_renseigner` | Entier (formule) |  |  |
+| `Nb_alertes_financement` | Entier (formule) |  | Actions non réalisées sans financement mobilisable ou sans financeur identifié. |
+| `Part_cout_sans_financement` | Numérique (formule) |  |  |
+| `Nb_engagements_echus` | Entier (formule) |  | Engagements dont l'échéance est passée et qui ne sont pas marqués réalisés. |
+| `Nb_engagements_ouverts` | Entier (formule) |  |  |
+| `Nb_contestations` | Entier (formule) |  |  |
+| `Nb_donnees_a_verifier` | Entier (formule) |  | Valeurs saisies (formulaires, imports) encore « à vérifier » dans les tables de données du PTGE. |
+| `Renseignement_pct` | Numérique (formule) |  |  |
+| `Nb_livrables` | Entier (formule) |  |  |
+| `Nb_acteurs` | Entier (formule) |  |  |
+| `Dernier_resultat` | Texte (formule) |  |  |
+| `Dernier_impact` | Texte (formule) |  |  |
+| `Derniere_mise_a_jour` | Date (formule) |  | Date de modification la plus récente parmi les données du PTGE. Une donnée ancienne n'est pas fausse : cette date sert à situer l'actualisation. |
+| `Alertes` | Texte (formule) |  | Points d'attention calculés à partir de Parametres_alertes (code/texte, une ligne par alerte). Ce ne sont pas des notes de performance. |
+| `Nb_alertes` | Entier (formule) |  |  |
+| `Nb_messages_fil` | Entier (formule) |  | Nombre de messages publiés par ce PTGE dans le fil d'inf'eau (hors messages réservés aux services de l'État). |
+| `Derniere_actualite` | Texte (formule) |  | Date et titre du dernier message publié par ce PTGE (hors messages réservés aux services de l'État, consultables dans le fil). |
 
