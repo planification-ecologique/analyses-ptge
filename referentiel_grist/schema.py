@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.4.0"   # 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.5.0"   # 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -118,7 +118,7 @@ T.append(Table("PTGE", "A. Recensement et suivi", "Registre national des PTGE (u
     Col("Departements", "ChoiceList", "Départements concernés (numéros)."),
     Col("Departement_pilote", "Text", "Département pilote (Gest'eau)."),
     Col("Structure_porteuse", "Text", "Structure(s) porteuse(s)."),
-    Col("Animateur", "Text", "Animateur ou animatrice (contact public). Visible des seuls utilisateurs habilités."),
+    Col("Animateur", "Text", "Fonction et organisme de l'animation, jamais un nom de personne. Visible des seuls utilisateurs habilités."),
     Col("Prefet_referent", "Text", "Préfet référent."),
     Col("SAGE", "Text", "SAGE sur le territoire."),
     Col("Etape", "Choice", "Étape TERRITEAU : 1 périmètre/état des lieux, 2 diagnostic/référence, 3 scénarios/programme, 4 mise en œuvre.", choices=ETAPES),
@@ -423,7 +423,7 @@ T.append(Table("Financements", "D. Analyse", "Plan de financement d'une action :
     Col("Nature_taux", "Choice", "Nature.", choices=["taux maximum potentiel", "taux retenu", "montant acquis"]),
     Col("Dispositif", "Text", "Dispositif d'aide (ex. AEAG 11e programme, PDR Midi-Pyrénées)."),
     Col("Grille", "Ref", "Ligne de la grille d'aide nationale utilisée.", ref="Grilles_aides")] + meta_donnee("Financements")))
-T.append(Table("Financeurs_PTGE", "D. Analyse", "Financeurs associés à la démarche du PTGE (cadrage), saisis par l'animateur.",
+T.append(Table("Financeurs_PTGE", "D. Analyse", "ARCHIVE (fusion D3 du 27/12/2026) : lignes reprises dans Acteurs_locaux (colonne Origine_financeur). Conservée en lecture jusqu'à validation ; l'application ne l'écrit plus.",
                cle="Nom", cols=[
     Col("Nom", "Text", "Organisme (ex. Agence de l'eau Adour-Garonne).", required=True),
     Col("Categorie", "Choice", "Catégorie de financeur.", choices=FINANCEURS),
@@ -490,7 +490,7 @@ T.append(Table("Contestations", "E. Concertation", "Contestations d'hypothèses 
     Col("Source", "Text", "Source de la valeur proposée."), Col("Statut", "Choice", "Statut.", choices=["ouverte", "close", "rejetée"]),
     Col("Resolution", "Text", "Résolution."), Col("Date", "Date", "Date.")]))
 T.append(Table("Propositions", "E. Concertation", "Propositions et engagements.", cols=[
-    Col("Titre", "Text", "Titre.", required=True), Col("Description", "Text", "Description."), Col("Porteur", "Text", "Porteur."), Col("Echeance", "Text", "Échéance."),
+    Col("Titre", "Text", "Titre.", required=True), Col("Description", "Text", "Description."), Col("Porteur", "Text", "Porteur."), Col("Echeance", "Date", "Échéance."),
     Col("Conditions", "Text", "Conditions."), Col("Statut", "Choice", "Statut.", choices=["proposition", "engagement", "réalisé", "abandonné"]),
     Col("Scenario", "Ref", "Scénario.", ref="Scenarios"), Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Date_creation", "Date", "Date.")]))
 T.append(Table("Decisions", "E. Concertation", "Décisions des instances.", cols=[
@@ -578,7 +578,7 @@ T.append(Table('Acteurs_locaux', 'G. Suivi et animation', "Annuaire des organism
     Col('Organisme', 'Text', 'Organisme (ex. DDT de la Haute-Garonne). Aucun nom de personne.'),
     Col('Service', 'Text', 'Service ou fonction (ex. service eau et risques). Aucun nom de personne.'),
     Col('College', 'Choice', 'Collège de concertation.', label='Collège', choices=['État et établissements publics', 'collectivités et syndicats', 'profession agricole', 'autres usagers', 'associations', 'financeurs', "bureaux d'études et experts"]),
-    Col('Roles', 'ChoiceList', 'Rôles dans la démarche.', label='Rôles dans le PTGE', choices=['structure porteuse', 'animation', 'comité de pilotage', 'CLE', "maître d'ouvrage", 'financeur', 'service instructeur', 'OUGC', "gestionnaire d'ouvrage", 'appui technique', "bureau d'études"]),
+    Col('Roles', 'ChoiceList', 'Rôles dans la démarche.', label='Rôles dans le PTGE', choices=['structure porteuse', 'animation', 'comité de pilotage', 'CLE', "maître d'ouvrage", 'financeur', 'financeur potentiel', 'service instructeur', 'OUGC', "gestionnaire d'ouvrage", 'appui technique', "bureau d'études"]),
     Col('Contact_fonctionnel', 'Text', 'Boîte générique, standard ou formulaire de contact. Jamais une adresse nominative.'),
     Col('Site', 'Text', "Site internet de l'organisme.", lien=True),
     Col('Actif', 'Bool', "Décocher quand l'organisme ne participe plus (on ne supprime pas).", trigger='True'),
@@ -586,6 +586,13 @@ T.append(Table('Acteurs_locaux', 'G. Suivi et animation', "Annuaire des organism
     Col('Statut_validation', 'Choice', "« à vérifier » par défaut ; l'animateur confirme.", choices=['proposé', 'en cours', 'validé', 'contesté', 'à vérifier', 'obsolète', 'rejeté'], trigger='"à vérifier"'),
     Col('Date_maj', 'DateTime:UTC', 'Dernière modification.', trigger='NOW()'),
     Col('Commentaire', 'Text', 'Commentaire libre (sans donnée personnelle).', options={'wrap': True}),
+    # Fusion D3 du 27/12/2026 : les financeurs (ex-Financeurs_PTGE) sont des organismes de l'annuaire à rôle « financeur »
+    # (participation confirmée) ou « financeur potentiel ». Un financeur n'est pas un financement (table Financements).
+    Col('Categorie_financeur', 'Choice', "Pour un organisme à rôle « financeur » ou « financeur potentiel ».", label='Catégorie de financeur', choices=FINANCEURS),
+    Col('Dispositifs_financement', 'Text', "Programmes ou dispositifs d'aide mobilisables.", label='Dispositifs de financement', options={'wrap': True}),
+    Col('Statut_donnee', 'Choice', 'Nature de l’information.', label='Statut de la donnée', choices=STATUT_DONNEE),
+    Col('Annee_reference', 'Int', "Année de l'information.", label='Année de référence'),
+    Col('Origine_financeur', 'Int', "Identifiant de la ligne d'origine dans Financeurs_PTGE (traçabilité de la fusion D3).", label='Ancienne ligne Financeurs_PTGE'),
 ]))
 T.append(Table('Parametres_alertes', 'G. Suivi et animation', "Paramètres des points d'attention (seuils non validés ; ce ne sont pas des notes de performance).", national=True, cols=[
     Col('Code', 'Text', "Code stable de l'alerte (utilisé par les formules)."),
@@ -628,7 +635,7 @@ T.append(Table('Tableau_bord_PTGE', 'G. Suivi et animation', "Une ligne par PTGE
     Col('Nb_donnees_a_verifier', 'Int', 'Valeurs saisies (formulaires, imports) encore « à vérifier » dans les tables de données du PTGE.', label='Données à vérifier', formula='tables = [Volumes, Types_exploitation, Economie_types, Infrastructures, Filieres, Leviers_valeurs, Suivi_indicateurs]\nreturn sum(len(t.lookupRecords(PTGE=$PTGE.id, Statut_validation="à vérifier")) for t in tables)'),
     Col('Renseignement_pct', 'Numeric', '', label='Blocs de données renseignés (%)', formula='$PTGE.Renseignement_pct'),
     Col('Nb_livrables', 'Int', '', label='Livrables', formula='$PTGE.Nb_livrables'),
-    Col('Nb_acteurs', 'Int', '', label="Acteurs dans l'annuaire", formula='len(Acteurs_locaux.lookupRecords(PTGE=$PTGE.id, Actif=True)) + len(Financeurs_PTGE.lookupRecords(PTGE=$PTGE.id))'),
+    Col('Nb_acteurs', 'Int', '', label="Acteurs dans l'annuaire", formula='len(Acteurs_locaux.lookupRecords(PTGE=$PTGE.id, Actif=True))'),
     Col('Dernier_resultat', 'Text', '', label='Dernier indicateur de résultat', formula='r = sorted([x for x in Suivi_indicateurs.lookupRecords(PTGE=$PTGE.id) if x.Niveau == "résultats" and x.Annee and x.Valeur is not None], key=lambda x: x.Annee)\nif not r:\n  return ""\nx = r[-1]\nt = "%s : %s %s (%s%s)" % (x.Indicateur.Libelle, round(x.Valeur, 2), x.Unite or "", x.Annee, (", année " + x.Contexte_annee) if x.Contexte_annee else "")\nif x.Cible is not None:\n  t += " – cible %s" % round(x.Cible, 2)\nreturn t'),
     Col('Dernier_impact', 'Text', '', label="Dernier indicateur d'impact", formula='r = sorted([x for x in Suivi_indicateurs.lookupRecords(PTGE=$PTGE.id) if x.Niveau == "impacts" and x.Annee and x.Valeur is not None], key=lambda x: x.Annee)\nif not r:\n  return ""\nx = r[-1]\nt = "%s : %s %s (%s%s)" % (x.Indicateur.Libelle, round(x.Valeur, 2), x.Unite or "", x.Annee, (", année " + x.Contexte_annee) if x.Contexte_annee else "")\nif x.Cible is not None:\n  t += " – cible %s" % round(x.Cible, 2)\nreturn t'),
     Col('Derniere_mise_a_jour', 'Date', "Date de modification la plus récente parmi les données du PTGE. Une donnée ancienne n'est pas fausse : cette date sert à situer l'actualisation.", label='Dernière mise à jour', options={'dateFormat': 'DD-MM-YYYY', 'isCustomDateFormat': False}, formula='d = []\nfor t in [Volumes, Programme_actions, Financements, Suivi_indicateurs, Acteurs_locaux, Livrables, Hypotheses, Types_exploitation, Financeurs_PTGE]:\n  d += [r.Date_maj for r in t.lookupRecords(PTGE=$PTGE.id) if r.Date_maj]\nif $PTGE.Date_derniere_synchronisation:\n  d.append($PTGE.Date_derniere_synchronisation)\nreturn max(d).date() if d else None'),

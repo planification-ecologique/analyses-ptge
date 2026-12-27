@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.4.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.5.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -22,7 +22,7 @@ Registre national des PTGE (une ligne par démarche).
 | `Departements` | Choix multiple |  | Départements concernés (numéros). |
 | `Departement_pilote` | Texte |  | Département pilote (Gest'eau). |
 | `Structure_porteuse` | Texte |  | Structure(s) porteuse(s). |
-| `Animateur` | Texte |  | Animateur ou animatrice (contact public). Visible des seuls utilisateurs habilités. |
+| `Animateur` | Texte |  | Fonction et organisme de l'animation, jamais un nom de personne. Visible des seuls utilisateurs habilités. |
 | `Prefet_referent` | Texte |  | Préfet référent. |
 | `SAGE` | Texte |  | SAGE sur le territoire. |
 | `Etape` | Choix |  | Étape TERRITEAU : 1 périmètre/état des lieux, 2 diagnostic/référence, 3 scénarios/programme, 4 mise en œuvre. Choix : 1, 2, 3, 4. |
@@ -979,7 +979,7 @@ Plan de financement d'une action : un financeur par ligne (taux potentiel ou acq
 
 ### Financeurs_PTGE
 
-Financeurs associés à la démarche du PTGE (cadrage), saisis par l'animateur.
+ARCHIVE (fusion D3 du 27/12/2026) : lignes reprises dans Acteurs_locaux (colonne Origine_financeur). Conservée en lecture jusqu'à validation ; l'application ne l'écrit plus.
 
 - Portée : territoriale · clé métier : `Nom`
 - Règles d'accès : 8 règles de table, règles propres à `Statut_validation`
@@ -1205,7 +1205,7 @@ Propositions et engagements.
 | `Titre` | Texte | oui | Titre. |
 | `Description` | Texte |  | Description. |
 | `Porteur` | Texte |  | Porteur. |
-| `Echeance` | Texte |  | Échéance. |
+| `Echeance` | Date |  | Échéance. |
 | `Conditions` | Texte |  | Conditions. |
 | `Statut` | Choix |  | Statut. Choix : proposition, engagement, réalisé, abandonné. |
 | `Scenario` | Référence → Scenarios |  | Scénario. |
@@ -1408,7 +1408,7 @@ Annuaire des organismes du PTGE (aucun nom de personne : organismes, rôles, coo
 | `Organisme` | Texte |  | Organisme (ex. DDT de la Haute-Garonne). Aucun nom de personne. |
 | `Service` | Texte |  | Service ou fonction (ex. service eau et risques). Aucun nom de personne. |
 | `College` | Choix |  | Collège de concertation. Choix : État et établissements publics, collectivités et syndicats, profession agricole, autres usagers, associations, financeurs, bureaux d'études et experts. |
-| `Roles` | Choix multiple |  | Rôles dans la démarche. Choix : structure porteuse, animation, comité de pilotage, CLE, maître d'ouvrage, financeur, service instructeur, OUGC, gestionnaire d'ouvrage, appui technique, bureau d'études. |
+| `Roles` | Choix multiple |  | Rôles dans la démarche. Choix : structure porteuse, animation, comité de pilotage, CLE, maître d'ouvrage, financeur, financeur potentiel, service instructeur, OUGC, gestionnaire d'ouvrage, appui technique, bureau d'études. |
 | `Contact_fonctionnel` | Texte |  | Boîte générique, standard ou formulaire de contact. Jamais une adresse nominative. |
 | `Site` | Texte |  | Site internet de l'organisme. |
 | `Actif` | Booléen |  | Décocher quand l'organisme ne participe plus (on ne supprime pas). |
@@ -1416,6 +1416,11 @@ Annuaire des organismes du PTGE (aucun nom de personne : organismes, rôles, coo
 | `Statut_validation` | Choix |  | « à vérifier » par défaut ; l'animateur confirme. Choix : proposé, en cours, validé, contesté, à vérifier, obsolète, rejeté. |
 | `Date_maj` | DateTime:UTC |  | Dernière modification. |
 | `Commentaire` | Texte |  | Commentaire libre (sans donnée personnelle). |
+| `Categorie_financeur` | Choix |  | Pour un organisme à rôle « financeur » ou « financeur potentiel ». Choix : Agence de l'eau, Région, Département, État, FEADER, autre fonds européen, intercommunalité, maître d'ouvrage, usagers, autre. |
+| `Dispositifs_financement` | Texte |  | Programmes ou dispositifs d'aide mobilisables. |
+| `Statut_donnee` | Choix |  | Nature de l’information. Choix : observée, locale, régionale, nationale, estimation, manquante. |
+| `Annee_reference` | Entier |  | Année de l'information. |
+| `Origine_financeur` | Entier |  | Identifiant de la ligne d'origine dans Financeurs_PTGE (traçabilité de la fusion D3). |
 
 ### Parametres_alertes
 

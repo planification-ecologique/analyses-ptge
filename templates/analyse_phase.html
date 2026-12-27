@@ -86,13 +86,14 @@
     </div>
     {% call m.depliant("Financeurs associés à la démarche", "à saisir par l'animateur : agence de l'eau, région, département, État, Europe…", id="d-financeurs") %}
       {% set fin = FINANCEURS(e) %}
-      {% if fin %}<ul class="fr-text--sm">{% for f in fin %}<li><strong>{{ f.nom }}</strong>{% if f.type %} · {{ f.type }}{% endif %}{% if f.dispositif %} · {{ f.dispositif }}{% endif %}
+      {% if fin %}<ul class="fr-text--sm">{% for f in fin %}<li><strong>{{ f.nom }}</strong>{% if f.role %} · <em>{{ f.role }}</em>{% endif %}{% if f.type %} · {{ f.type }}{% endif %}{% if f.dispositif %} · {{ f.dispositif }}{% endif %}
         <span class="fr-text--xs">({{ f.origine }}{% if f.source %} : {{ f.source }}{% endif %}{% if f.statut %}, {{ f.statut }}{% endif %})</span>
         {% if PEUT_MODIFIER and f.rid %}<form method="post" action="{{ url_for('maj_financeurs') }}" class="form-ligne" style="display:inline"><input type="hidden" name="retirer" value="{{ f.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Retirer</button></form>{% endif %}</li>{% endfor %}</ul>
       {% else %}<p class="fr-text--sm">Aucun financeur saisi.</p>{% endif %}
       <p class="fr-text--xs">Comment les définir : les organismes qui financent l'étude, l'animation ou les actions du programme (agence de l'eau, région et FEADER, département, État,
-        intercommunalités, maîtres d'ouvrage et usagers). La liste est enregistrée dans Grist (table Financeurs_PTGE) quand le PTGE y est relié ; à défaut, elle part
-        des financeurs cités par l'analyse économique, puis de ceux du plan de financement du programme.</p>
+        intercommunalités, maîtres d'ouvrage et usagers). La liste est enregistrée dans l'annuaire Grist du PTGE (rôle « financeur » ou « financeur potentiel ») quand le PTGE y est relié ; à défaut, elle part
+        des financeurs cités par l'analyse économique, puis de ceux du plan de financement du programme. Un financeur n'est pas un financement : les montants
+        et leur état (demandé, acquis…) se saisissent action par action dans le programme.</p>
       {% if PEUT_MODIFIER %}
       <form method="post" action="{{ url_for('maj_financeurs') }}" class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom">
         <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fin-nom">Financeur</label><input class="fr-input" id="fin-nom" name="nom" required placeholder="Agence de l'eau Adour-Garonne"></div></div>
@@ -100,6 +101,8 @@
           <select class="fr-select" id="fin-type" name="type">{% for x in FINANCEURS_TYPES %}<option>{{ x }}</option>{% endfor %}</select></div></div>
         <div class="fr-col-12 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fin-disp">Dispositif ou programme</label><input class="fr-input" id="fin-disp" name="dispositif" placeholder="12e programme, PSN-FEADER…"></div></div>
         <div class="fr-col-12 fr-col-md-2"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fin-src">Source</label><input class="fr-input" id="fin-src" name="source" placeholder="étude 2020 p. 59"></div></div>
+        <div class="fr-col-12 fr-col-md-4"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="fin-role">Participation</label>
+          <select class="fr-select" id="fin-role" name="role"><option value="financeur potentiel">potentielle (non confirmée)</option><option value="financeur">confirmée</option></select></div></div>
         <div class="fr-col-12"><button class="fr-btn fr-btn--secondary">Ajouter</button></div>
       </form>{% endif %}
     {% endcall %}
