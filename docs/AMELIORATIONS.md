@@ -459,3 +459,19 @@ Demande : modéliser le coût total de l'eau comme dans `app_cout_irrigation_v3`
 - Export Excel : plantait sur les hypothèses sans année (erreur antérieure), corrigé.
 - Prochains chantiers notés : note des bénéfices non marchands pour chaque action (colonne Benefices_non_marchands prête) ;
   animation (mode projection, compte rendu Word, registre dans Grist, séance du jour à l'accueil) ; année humide.
+
+## À faire : repérage des filières (proposé le 10/12/2026, affiché dans la partie 1)
+
+Méthode en deux temps. Le repérage automatique n'est pas développé ; la page le signale.
+
+- **Repérage automatique (TERRITEAU)**
+  1. Cultures candidates : registre parcellaire et recensement agricole 2020 déjà chargés. Retenue si > 5 % de la surface irriguée,
+     si la qualité exige l'eau (semences, légumes, fruits) ou si c'est un élevage dépendant du maïs fourrage irrigué.
+  2. Opérateurs aval : API publique « Recherche d'entreprises » (SIRENE) sur les communes du périmètre et voisines, par code NAF :
+     01.64Z, 10.11Z, 10.12Z, 10.31Z, 10.39, 10.61, 10.81Z, 10.91Z, 46.21Z. Nom de l'organisme, commune, effectif ; jamais de nom de personne.
+  3. Lien avec l'eau estimé par la part irriguée de la culture : forte > 50 %, moyenne 20-50 %, faible < 20 %.
+  4. Écriture dans la table Grist Filieres : Niveau « décrite », Statut_validation « à vérifier ».
+- **Vérification par l'animateur** : relecture avec la chambre d'agriculture ; questionnaire aux opérateurs (volume collecté,
+  part irriguée, contrats, seuil de rentabilité, emplois) ; atelier filières de 2 heures ; chiffrage quand c'est possible
+  (ESANE, comptes des coopératives) pour passer de « décrite » à « chiffrée ».
+- Seuils (5 %, 20/50 %) et liste des codes NAF : à valider avec un animateur.

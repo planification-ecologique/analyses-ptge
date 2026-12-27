@@ -249,18 +249,35 @@
         <td>{% if f.niveau == 'décrite' %}<span class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">décrite</span>{% else %}<span class="fr-badge fr-badge--sm fr-badge--success fr-badge--no-icon">chiffrée</span>{% endif %}
           <br><span class="fr-text--xs">{{ f.origine }}{% if f.statut %}, {{ f.statut }}{% endif %}</span></td>
         <td>{% if PEUT_MODIFIER and f.rid %}<form method="post" action="{{ url_for('maj_filieres') }}"><input type="hidden" name="retirer" value="{{ f.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Retirer</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-    {% call m.depliant("Comment identifier les filières d'un PTGE", "quatre étapes, des données publiques à l'atelier") %}
-    <ol class="fr-text--sm">
-      <li><strong>Partir des cultures irriguées.</strong> Registre parcellaire graphique (RPG) et recensement agricole 2020 : surfaces irriguées par culture et par commune.
-        Toute culture qui pèse plus de quelques pour cent de la surface irriguée, ou dont la qualité exige l'irrigation (semences, légumes, arboriculture), est une filière candidate.</li>
-      <li><strong>Repérer les opérateurs aval.</strong> Organismes stockeurs et collecteurs (FranceAgriMer), stations de semences, conserveries et abattoirs (base SIRENE, codes NAF 10 et 46.2),
-        groupements de producteurs, projets alimentaires territoriaux. On note les organismes, jamais les personnes.</li>
-      <li><strong>Mesurer la dépendance à l'eau.</strong> Part des volumes collectés qui vient de surfaces irriguées, contrats exigeant l'irrigation, seuil de collecte en dessous duquel l'outil
-        industriel n'est plus rentable (à demander à l'opérateur ou en atelier).</li>
-      <li><strong>Chiffrer, si possible.</strong> Valeur ajoutée et emplois par tonne (comptes ESANE de l'INSEE, comptes des coopératives), seuil de viabilité : la filière passe alors de
-        « décrite » à « chiffrée » et entre dans la valeur ajoutée des scénarios. Sinon elle reste décrite et sert à l'analyse multicritère.</li>
-    </ol>
-    <p class="fr-text--xs fr-mb-0">Un atelier « filières » avec les coopératives et la chambre d'agriculture valide la liste et les seuils (guide INRAE, p. 57 et 71).</p>
+    {% call m.depliant("Méthode proposée pour identifier les filières", "repérage automatique, puis vérification par l'animateur") %}
+    <p class="fr-text--sm">Deux temps : TERRITEAU prépare une liste à partir des données publiques, l'animateur la vérifie et la complète avec les acteurs.
+      Le repérage automatique est une <strong>proposition</strong>, pas encore développée.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-6">
+        <p class="fr-text--sm fr-text--bold fr-mb-1v">1. Repérage automatique (TERRITEAU, à développer)</p>
+        <ol class="fr-text--sm">
+          <li><strong>Productions candidates.</strong> À partir du registre parcellaire et du recensement agricole 2020 déjà chargés pour le PTGE : surface irriguée par culture.
+            Candidate si elle dépasse 5 % de la surface irriguée, ou si c'est une culture dont la qualité exige l'eau (semences, légumes, fruits), ou un élevage qui dépend du maïs fourrage irrigué.</li>
+          <li><strong>Opérateurs aval.</strong> Interrogation de l'API publique « Recherche d'entreprises » (base SIRENE) sur les communes du périmètre et des cantons voisins, par code d'activité :
+            01.64Z traitement de semences, 10.11Z et 10.12Z abattage, 10.31Z et 10.39 transformation de pommes de terre et légumes, 10.61 travail des grains, 10.81Z sucrerie,
+            10.91Z aliments pour animaux, 46.21Z commerce de gros de céréales et semences. On garde le nom de l'organisme, sa commune et son effectif, jamais de nom de personne.</li>
+          <li><strong>Lien avec l'eau, première estimation.</strong> Part irriguée de la culture dans le périmètre : forte au-delà de 50 %, moyenne de 20 à 50 %, faible en dessous.</li>
+          <li><strong>Pré-remplissage.</strong> Chaque filière candidate est écrite dans la table Grist des filières, au niveau « décrite » et au statut « à vérifier ».</li>
+        </ol>
+      </div>
+      <div class="fr-col-12 fr-col-md-6">
+        <p class="fr-text--sm fr-text--bold fr-mb-1v">2. Vérification par l'animateur</p>
+        <ol class="fr-text--sm">
+          <li><strong>Relire la liste</strong> avec la chambre d'agriculture : retirer les opérateurs sans lien avec le périmètre, ajouter les filières absentes des données
+            (vente directe, projet alimentaire territorial, filières en projet comme le sorgho ou les légumineuses).</li>
+          <li><strong>Questionnaire aux opérateurs</strong> (coopératives, organismes stockeurs, transformateurs) : volume collecté sur le périmètre, part issue de surfaces irriguées,
+            contrats qui exigent l'irrigation, volume minimal en dessous duquel l'outil n'est plus rentable, emplois liés.</li>
+          <li><strong>Atelier filières</strong> (2 heures) : valider la liste, le lien avec l'eau et les seuils (guide INRAE, p. 57 et 71).</li>
+          <li><strong>Chiffrer quand c'est possible</strong> : valeur ajoutée et emplois par tonne (comptes ESANE de l'INSEE, comptes des coopératives). La filière passe alors
+            de « décrite » à « chiffrée » et entre dans la valeur ajoutée des scénarios ; sinon elle sert à l'analyse multicritère.</li>
+        </ol>
+      </div>
+    </div>
     {% endcall %}
     {% if PEUT_MODIFIER %}
     {% call m.depliant("Ajouter une filière", "animateur ou bureau d'études") %}
@@ -469,9 +486,6 @@
 
   <section class="fr-mb-4w" aria-labelledby="t-catalogue">
     <h2 id="t-catalogue" class="fr-h4 fr-mb-1v">Catalogue des leviers et des actions</h2>
-    <p class="fr-text--sm">Types d'actions du catalogue national (Grist), rangés par domaine. Cliquez sur une action pour lire ses coûts, ses économies d'eau,
-      ses effets économiques, ses financeurs et les fiches-actions du programme du PTGE qui s'y rattachent. Les actions simulées par le modèle s'appuient sur un levier,
-      que l'animateur peut adapter au PTGE.</p>
     {% for dom in catalogue %}
     <div class="cat-domaine">
       <h3 class="cat-domaine-titre"><span class="{{ dom.icone }}" aria-hidden="true"></span> {{ dom.libelle }} <span class="fr-text--xs">{{ dom.description }} · {{ dom.fiches|length }}</span></h3>
@@ -526,8 +540,7 @@
 
   <section class="fr-mt-3w" aria-labelledby="t-scen">
     <h2 id="t-scen" class="fr-h4 fr-mb-1v">Les scénarios</h2>
-    <p class="fr-text--sm">Trois scénarios types (sobriété, transformation agricole, stockage ciblé), le programme adopté et les scénarios créés en atelier. Chaque cadre résume le paramétrage
-      et l'eau gagnée ; les coûts et la rentabilité sont traités dans la <a href="{{ url_for('phase', n=4) }}">partie 4, analyse économique et financière</a>.</p>
+    <p class="fr-text--sm">Les coûts et la rentabilité sont traités dans la <a href="{{ url_for('phase', n=4) }}">partie 4, analyse économique et financière</a>.</p>
     <div class="scen-grille">
       {% for s in scen %}
       <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">

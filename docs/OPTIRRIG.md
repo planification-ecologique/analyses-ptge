@@ -99,3 +99,39 @@ actuel, Ymax du référentiel v3 : maïs grain 10,7 t/ha). Contrôle automatique
 - Ne pas mélanger, pour une même culture et une même PRA, des stratégies venant de CropWat et d'OPTIRRIG : la courbe doit être cohérente.
 - Ne pas présenter les valeurs CropWat comme des valeurs OPTIRRIG : l'étiquette de source suit chaque ligne.
 - Ne pas publier dans le dépôt public un fichier dont la licence ne le permet pas : dans ce cas, il reste dans Grist, lu côté serveur.
+
+## 6. Prochaines étapes (10/12/2026, après les premiers échanges avec l'INRAE)
+
+Cadrage scientifique : document « Cadrage du rapport scientifique » (Claude Docs) et `../optirrig/Rapport_OPTIRRIG_TERRITEAU_v0.docx`.
+
+Conventions confirmées par l'équipe OPTIRRIG : « Contrainte » = restriction de saison (codes 5 = forte, 6 = modérée,
+contenu exact à confirmer) ; doses P1 / P2 = début / fin de saison ; seuil = part de RU restante qui déclenche l'apport.
+
+Correspondances avec TERRITEAU :
+
+| OPTIRRIG | TERRITEAU |
+|---|---|
+| sans contrainte / contrainte 6 / contrainte 5 | calendriers C0 / C2 / C3 |
+| référence / 2050 / 2100 | climats ref / H2 / H3 (2030 interpolé sur la trajectoire TRACC) |
+| année normale / sèche | médiane / sèche (année humide à ajouter) |
+| profondeur 0,6 m / 1,2 m | sol moyen / profond (typologie croisée avec les sols) |
+| PRA 31389, 31385 | PRA des 8 exploitations types irrigantes |
+| Ymax | `ymax.csv` |
+
+Étapes (1 à 3 faisables tout de suite sur un jeu synthétique) :
+
+1. `outils/optirrig_convertir.py` : export brut → contrôles (complétude, pluvial, Y/Ymax, effet des contraintes,
+   vraisemblance ±15 % Agreste) → par situation, trois courbes lues tous les 25 mm : **frontière** (enveloppe concave des
+   conduites non dominées, moyennées sur les années), **médiane**, **référence** (tour fixe 7 j, 30 mm) →
+   `donnees/abaques/<territoire>/optirrig_<lot>.csv` (format actuel + colonne `courbe`) et `ymax.csv`.
+2. `moteur/courbes.py` : lire des points nommés au lieu des 6 stratégies fixes ; priorité OPTIRRIG par culture × PRA × sol
+   sans mélange de sources (maïs OPTIRRIG ; soja, sorgho CropWat signalés) ; étiquette de source lue dans le fichier.
+3. Fourchette : hypothèse « gestion de l'irrigation » (référence = conduite simple, borne haute = frontière) ; le levier
+   pilotage fait passer de l'une à l'autre selon son taux d'adoption. Partie 2 : source citée ; partie 4 : coût de la
+   baisse des volumes prélevables en fourchette.
+4. Tests (`test_annexe5_v3`, `test_cadres_climat`), tableau des VAN avant / après (CropWat → OPTIRRIG), chargement dans
+   la table Grist `Abaques_OPTIRRIG` au statut « à vérifier ».
+
+Lot d'intégration demandé (lot A) : maïs, PRA 31389 et 31385, profondeurs 0,6 et 1,2 m, réserve initiale 0,67,
+référence et 2050, années normale et sèche, 3 modèles climatiques contrastés, 109 conduites (81 dynamiques, 27 fixes,
+pluvial) × 3 niveaux de contrainte = 15 696 simulations.
