@@ -206,17 +206,20 @@ def construire(ident="garonne_amont"):
         "agence_eau": cfg.get("agence_eau", "adour_garonne"),
         "volume_prelevable_actuel_mm3": round(bnpe["perimetre"]["vol_irr"] / 1e6, 2),
         "volume_prelevable_note": cfg["volume_prelevable_note"],
+        # Nature de la valeur ci-dessus : prélèvements déclarés (BNPE), pas un volume prélevable notifié (lot 3, 27/12/2026)
+        "volume_prelevable_nature": "prelevements_bnpe", "volume_prelevable_annee": 2018,
         "reduction_reglementaire_pct": round(red * 100, 1),
         "reduction_note": ("Moyenne des réductions des OUGC (" + ", ".join(f"{k} −{red_o[k] * 100:.1f} %" for k in red_o)
                            + ") pondérée par les prélèvements BNPE 2018 du périmètre ("
                            + " et ".join(f"{v_ougc[k] / 1e6:.1f}" for k in red_o) + " Mm³)."),
+        "reduction_nature": cfg.get("reduction_nature", "estimee"),
         "aep_total_mm3": round(aep, 1), "industrie_mm3": round(ind, 1),
         "autres_usages": [
             {"usage": "Eau potable", "volume_mm3": round(aep, 1),
              "valeur": cfg.get("note_aep", "BNPE 2018")},
             {"usage": "Industrie", "volume_mm3": round(ind, 1), "valeur": "BNPE 2018"},
             {"usage": "Canaux", "volume_mm3": round(bnpe["perimetre"]["vol_can"] / 1e6, 1),
-             "valeur": "BNPE 2018 (prises des canaux, dont Saint-Martory) : en grande partie restituées"}],
+             "valeur": cfg.get("note_canaux", "BNPE 2018 (prises des canaux) : en grande partie restituées")}],
         "milieux": cfg.get("milieux") or {"doe_m3s": None, "jours_sous_doe_actuel": None},
     }
 

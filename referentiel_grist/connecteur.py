@@ -207,6 +207,10 @@ def preremplir(dossier: Dict[str, Any]) -> Dict[str, Any]:
     manques: List[str] = []
 
     # Fiche
+    if gabarit_fictif:
+        # Champs descriptifs du territoire fictif : jamais affichés pour un PTGE réel (absents tant que Grist ne les donne pas)
+        t["surface_km2"] = None
+        t["structure_porteuse"] = ""
     t["nom"] = p.get("Nom") or t["nom"]
     if p.get("Structure_porteuse"):
         t["structure_porteuse"] = p["Structure_porteuse"]

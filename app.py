@@ -555,7 +555,7 @@ def contexte_global():
             "TERRITOIRE": D()["territoire"], "TERRITOIRE_ID": D().get("id", "gabarit"), "PROTEGE": bool(MOT_DE_PASSE),
             "REF": g.ref, "PTGES": ptges(), "GRIST": E.grist_actif(), "VALIDATION": R.VALIDATION, "statut_norm": R.statut,
             "CONNECTE": connecte(), "STATUTS": textes.STATUTS, "CONFIANCE": textes.CONFIANCE,
-            "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()),
+            "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()), "NATURES_DONNEES": accueil_mod.NATURES,
             "couleur": couleur, "ANNEES": service.ANNEES, "LIEN_GRIST": lien_grist(), "GRIST_PTGE": D().get("_grist"),
             "UTILISATEUR": session.get("utilisateur"), "ALERTE_GRIST": g.get("alerte_grist"), "GUIDE": GI,
             "REFERENTIEL": Grist.disponible(), "FORMULAIRES": {x["cle"]: x["url"] for x in formulaires()},

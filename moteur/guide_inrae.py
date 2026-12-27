@@ -503,10 +503,13 @@ def chiffres(n: int, data: Dict[str, Any], etat: Dict[str, Any], calc: Dict[str,
         hist = deficit_reference(pn, 0.0, {}) if pn else None
         p0 = s0.get("point_nodal")
         h = etat["reference"]["horizon"]
+        from .accueil import volume_reference   # import tardif : accueil dépend de programme
+        _vr = volume_reference(data)
         return [
             {"titre": "Réglementation et climat", "lignes": [
-                ("Volume prélevable actuel (irrigation)", t.get("volume_prelevable_actuel_mm3") or ref.get("volume_prelevable_mm3"), "Mm³", 1, None),
-                ("Baisse réglementaire intégrée", t.get("reduction_reglementaire_pct"), "%", 1, "volumes prélevables"),
+                (_vr["lib"] + " – référence actuelle de l'irrigation", _vr["valeur"], "Mm³", 1, None),
+                ("Baisse prévue des volumes autorisés" + (" (hypothèse provisoire)" if t.get("reduction_nature") == "hypothese_provisoire"
+                 else " (estimation)" if t.get("reduction_nature") == "estimee" else ""), t.get("reduction_reglementaire_pct"), "%", 1, "volumes prélevables"),
                 ("Trajectoire climatique", next((x["libelle"] for x in data["trajectoires_climat"] if x["id"] == etat["reference"]["climat"]), None), "", None, None),
                 ("Adaptation spontanée des exploitations", {"aucune": "aucune", "moderee": "modérée", "forte": "forte"}.get(etat["reference"].get("adaptation"), etat["reference"].get("adaptation")), "", None, None),
             ]},

@@ -78,13 +78,8 @@ def slides_auto(data: Dict[str, Any], ref: Dict[str, Any], calc: Optional[Dict[s
                 continue
             out.append({"id": f"auto-{bloc['id']}-{i}", "bloc": bloc["titre"], "titre": x["lib"],
                         "chiffre": _txt(x["v"], x["dec"]) if x["dec"] is not None else x["v"], "unite": x["unite"],
-                        "texte": "", "source": x["src"], "auto": True})
-        if bloc.get("jauge"):
-            j = bloc["jauge"]
-            out.append({"id": f"auto-{bloc['id']}-jauge", "bloc": bloc["titre"], "titre": "Besoin, volume prélevable et prélèvements",
-                        "chiffre": f"{_txt(j['preleve'], 1)} / {_txt(j['prelevable'], 1)} / {_txt(j['besoin'], 1)}", "unite": "Mm³",
-                        "texte": "Prélevé par l'irrigation / volume prélevable / besoin des cultures en année sèche 1 sur 5.",
-                        "source": "Simulation TERRITEAU de la situation actuelle ; volume prélevable notifié.", "auto": True})
+                        "texte": f"Nature : {x.get('nature_lib', '')}." if x.get("nature_lib") else "",
+                        "source": x["src"], "auto": True})
     pn = A._point_nodal(data)
     nom = pn.get("nom") or pn.get("point") or "point nodal"
     if pn.get("doe_m3s"):

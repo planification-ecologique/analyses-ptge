@@ -52,7 +52,7 @@
   ],
   "annee": 2023
  },
- "volume_prelevable_note": "Volumes autorisés en été (1er juin - 31 octobre) par l'AUP de l'OUGC Dordogne, arrêté inter-préfectoral de prolongation de 2023 : Isle amont 1,92 Mm³, Isle moyenne 9,18 Mm³ (6,88 en cours d'eau et nappes, 2,30 en retenues), Auvézère 1,84 Mm³ (1,15 et 0,69). Aucune réduction appliquée : la nouvelle AUP (avis de l'IGEDD, 2026) n'a pas pu être lue. HYPOTHÈSE À REMPLACER.",
+ "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence faute de volume prélevable notifié à l'échelle du PTGE. Ce n'est pas un volume prélevable. Pour mémoire, volumes autorisés en été (1er juin - 31 octobre) par l'AUP de l'OUGC Dordogne, arrêté inter-préfectoral de prolongation de 2023 : Isle amont 1,92 Mm³, Isle moyenne 9,18 Mm³ (6,88 en cours d'eau et nappes, 2,30 en retenues), Auvézère 1,84 Mm³ (1,15 et 0,69), soit 12,94 Mm³. Aucune réduction appliquée : la nouvelle AUP (avis de l'IGEDD, 2026) n'a pas pu être lue. HYPOTHÈSE À REMPLACER.",
  "note_aep": "BNPE 2018",
  "milieux": {
   "doe_m3s": null,
@@ -148,5 +148,7 @@
  "programme_fichier": null,
  "part_mais_semence": {},
  "references_regionales": "RICA et typologie des irrigants d'Occitanie utilisés faute de références Nouvelle-Aquitaine chargées : À REMPLACER.",
- "note": "Configuration du PTGE Isle (ouverture du 09/12/2026). Sources : livrables du PTGE (synthèse des enjeux 2023, programme d'actions 2024), AUP OUGC Dordogne (2023), Sandre, BNPE."
+ "note": "Configuration du PTGE Isle (ouverture du 09/12/2026). Sources : livrables du PTGE (synthèse des enjeux 2023, programme d'actions 2024), AUP OUGC Dordogne (2023), Sandre, BNPE.",
+ "reduction_nature": "hypothese_provisoire",
+ "note_canaux": "BNPE 2018 (prises des canaux) : aucune prise recensée dans le périmètre (à vérifier)"
 }

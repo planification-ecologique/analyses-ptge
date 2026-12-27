@@ -173,5 +173,7 @@
    "O08"
   ],
   "note": "Surface irriguée d'une commune : T2 si son sous-bassin est dans la liste T2, T1 si dans la liste T1, sinon T3 ; part des communes d'élevage vers T4."
- }
+ },
+ "reduction_nature": "estimee",
+ "note_canaux": "BNPE 2018 (prises des canaux, dont Saint-Martory) : en grande partie restituées"
 }

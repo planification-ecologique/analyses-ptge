@@ -108,85 +108,194 @@ def _point_nodal(data: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
-def _ind(lib, v, unite, dec, src, form=""):
-    """Indicateur d'un repère : la source (goutte d'information) et le formulaire Grist qui complète la donnée manquante."""
-    return {"lib": lib, "v": v, "unite": unite, "dec": dec, "src": src, "form": form}
+# ---------------------------------------------------------------------------------------------
+# Qualification des indicateurs (lot 3, 27/12/2026)
+# Chaque chiffre de l'écran « Comprendre le territoire » porte sa nature. Une donnée absente reste « manquante » : aucune
+# valeur par défaut, aucun chiffre du territoire fictif de démonstration n'est affiché à sa place.
+# ---------------------------------------------------------------------------------------------
+NATURES = {
+    "observee": ("Observée", "Valeur mesurée, déclarée ou publiée par un organisme (BNPE, recensement agricole, SDAGE, arrêté)."),
+    "estimee": ("Estimée", "Valeur calculée hors du modèle TERRITEAU à partir d'autres données ou d'une hypothèse "
+                           "(reconstitution, moyenne pondérée, résultat d'une étude, typologie proposée)."),
+    "simulee": ("Simulation", "Résultat du moteur TERRITEAU : dépend des hypothèses retenues et reste à valider en comité."),
+    "manquante": ("Manquante", "Donnée non disponible : aucune valeur par défaut n'est affichée à sa place."),
+}
+
+
+def _ind(lib, v, unite, dec, nature, definition="", src="", annee="", echelle="", form="", niveau=1):
+    """Indicateur qualifié. ``nature`` : observee, estimee, simulee (forcée à « manquante » si la valeur est absente).
+    ``niveau`` 1 = chiffre clé, toujours visible ; 2 = détail, sous « Tous les indicateurs »."""
+    manque = v is None or v == ""
+    nat = "manquante" if manque else nature
+    return {"lib": lib, "v": None if manque else v, "unite": unite, "dec": dec, "nature": nat, "nature_lib": NATURES[nat][0],
+            "definition": definition, "src": src, "annee": annee, "echelle": echelle, "form": form, "niveau": niveau}
+
+
+def gabarit_fictif(data: Dict[str, Any]) -> bool:
+    """PTGE ouvert depuis Grist sans jeu de données TERRITEAU : le moteur a chargé le territoire fictif (gabarit)."""
+    return bool((data.get("_grist") or {}).get("gabarit_fictif"))
+
+
+def volume_reference(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Nature du volume que le moteur utilise comme plafond actuel de l'irrigation (``volume_prelevable_actuel_mm3``).
+
+    Trois cas : volume prélevable notifié lu dans Grist ; prélèvements déclarés (BNPE) utilisés faute de volume
+    notifié à l'échelle du PTGE (Garonne Amont, Isle) ; valeur absente. Un prélèvement BNPE n'est jamais présenté comme
+    un volume prélevable."""
+    t = data["territoire"]
+    prov = ((data.get("_grist") or {}).get("provenance") or {}).get("volume_prelevable")
+    v = t.get("volume_prelevable_actuel_mm3")
+    if prov:
+        nat = "estimee" if (prov.get("donnee") or "").lower().startswith(("estim", "hypoth")) else "observee"
+        return {"notifie": True, "valeur": v, "nature": nat, "annee": prov.get("annee") or "",
+                "lib": "Volume prélevable notifié (irrigation, étiage)",
+                "note": "Volume prélevable lu dans le référentiel Grist (table Volumes_eau, nature « prélevable »). "
+                        + (prov.get("source") or "") + (f" Statut : {prov['statut']}." if prov.get("statut") else "")}
+    if gabarit_fictif(data) or v is None:
+        return {"notifie": False, "valeur": None, "nature": "manquante", "annee": "", "lib": "Volume prélevable notifié (irrigation)",
+                "note": "Aucun volume prélevable dans le référentiel Grist pour ce PTGE."}
+    if t.get("volume_prelevable_nature") == "prelevements_bnpe":
+        an = t.get("volume_prelevable_annee") or 2018
+        return {"notifie": False, "valeur": v, "nature": "observee", "annee": an,
+                "lib": f"Prélèvements d'irrigation déclarés ({an}, BNPE)",
+                "note": (t.get("volume_prelevable_note") or "") + " TERRITEAU utilise ce volume comme référence actuelle de "
+                        "l'irrigation dans ses calculs ; ce n'est pas un volume prélevable."}
+    return {"notifie": False, "valeur": v, "nature": "estimee", "annee": "", "lib": "Volume de référence de l'irrigation (nature à préciser)",
+            "note": (t.get("volume_prelevable_note") or "") + " Nature de la valeur non documentée : à préciser dans Grist."}
 
 
 def reperes(data: Dict[str, Any], ref: Dict[str, Any], calc: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Les quatre blocs de la synthèse du territoire. Chaque indicateur porte sa source (texte court et vulgarisé)."""
+    """Les quatre blocs de « Comprendre le territoire ». Chaque indicateur est qualifié (observée, estimée, simulation,
+    manquante) et documenté (définition, unité, année, échelle, source).
+
+    PTGE sans jeu de données (gabarit fictif) : seules les valeurs lues dans Grist ou dans le périmètre du PTGE sont
+    affichées ; tout ce qui viendrait du territoire fictif est « manquant » et aucune simulation n'est montrée."""
+    fictif = gabarit_fictif(data)
+    if fictif:
+        calc = None
     t = data["territoire"]
+    prov = (data.get("_grist") or {}).get("provenance") or {}
     pn = _point_nodal(data)
+    if fictif and (prov.get("programme") or {}).get("origine") != "Grist":
+        pn = {}
     act = calc["actuel"]["esp"] if calc else {}
     hist = deficit_reference(pn, 0.0, data.get("horizons", {})) if pn.get("bilans") else None
-    saisie = (data.get("_grist") or {}).get("code")
     sim = "Simulation TERRITEAU de la situation actuelle (moyenne des années types pondérées)"
+    perim = "Périmètre du PTGE"
+    perim_el = "Périmètre élargi du PTGE (zones hydrographiques et périmètre de l'OUGC)"
 
-    src_surface = ("Surface saisie dans le référentiel Grist du PTGE." if t.get("surface_km2") else
-                   "Calculée sur la carte du périmètre élargi : zones hydrographiques BD Carthage et périmètre de gestion "
-                   "collective de l'OUGC (Sandre).")
-    territoire = {"id": "territoire", "titre": "Un territoire", "icone": "fr-icon-map-pin-2-line",
+    def _f(cle):          # valeur du jeu de données : absente pour un PTGE sans jeu de données
+        return None if fictif else t.get(cle)
+
+    surface_grist = bool(t.get("surface_km2"))
+    territoire = {"id": "territoire", "titre": "Le territoire", "icone": "fr-icon-map-pin-2-line",
                   "indicateurs": [
-                      _ind("Surface", ref.get("surface_km2"), "km²", 0, src_surface, "territoire"),
-                      _ind("Communes", ref.get("n_communes"), "", 0,
-                           "Communes 2025 (Sandre, d'après l'IGN) qui recoupent le périmètre élargi du PTGE."),
-                      _ind("Sous-bassins", ref.get("n_sous_bassins") or None, "", 0,
-                           "Regroupement des zones hydrographiques en sous-bassins homogènes, proposé pour l'analyse (à valider en comité)."),
-                      _ind("Masses d'eau", ref.get("n_masses_eau"), "", 0,
-                           "Masses d'eau du SDAGE comprises dans le périmètre : à saisir dans le référentiel Grist.", "territoire"),
-                      _ind("Point nodal", pn.get("nom") or pn.get("point"), "", None,
-                           (pn.get("_source") or "") + (f" DOE : {pn['doe_m3s']} m³/s ; {pn.get('defaillance', '')}." if pn.get("doe_m3s") else ""),
-                           "volumes"),
+                      _ind("Surface", ref.get("surface_km2"), "km²", 0, "observee" if surface_grist else "estimee",
+                           "Surface du périmètre du PTGE.",
+                           "Saisie dans le référentiel Grist du PTGE." if surface_grist else
+                           "Calculée sur la carte du périmètre élargi : zones hydrographiques BD Carthage et périmètre de "
+                           "gestion collective de l'OUGC (Sandre).", "", perim if surface_grist else perim_el, "territoire"),
+                      _ind("Communes", ref.get("n_communes"), "", 0, "estimee",
+                           "Nombre de communes qui recoupent le périmètre élargi.",
+                           "Communes 2025 (Sandre, d'après l'IGN) croisées avec le périmètre reconstitué.", 2025, perim_el),
+                      _ind("Sous-bassins d'analyse", None if fictif else (ref.get("n_sous_bassins") or None), "", 0, "estimee",
+                           "Regroupements de zones hydrographiques proposés pour l'analyse.",
+                           "Proposition TERRITEAU, à valider en comité.", "", perim, niveau=2),
+                      _ind("Masses d'eau", None if fictif else ref.get("n_masses_eau"), "", 0, "observee",
+                           "Masses d'eau du SDAGE comprises dans le périmètre.", "SDAGE ; à saisir dans le référentiel Grist.",
+                           "", perim, "territoire", niveau=2),
+                      _ind("Point nodal de référence", pn.get("nom") or pn.get("point"), "", None, "observee",
+                           "Station où le SDAGE fixe le débit d'objectif d'étiage (DOE) du territoire.",
+                           pn.get("_source") or "Point nodal du SDAGE : à saisir dans Grist (bilan hydrologique).", "",
+                           "Point nodal", "volumes"),
                   ]}
-    vp = t.get("volume_prelevable_actuel_mm3")
-    prel = _m(act.get("preleve_agri"))
-    besoin = _m(act.get("besoin_v95"))
-    ressource = {"id": "ressource", "titre": "Une ressource", "icone": "fr-icon-drop-line",
+
+    vr = volume_reference(data)
+    red = _f("reduction_reglementaire_pct")
+    red_nat = t.get("reduction_nature") or "estimee"
+    ressource = {"id": "ressource", "titre": "La ressource et les milieux", "icone": "fr-icon-drop-line",
                  "indicateurs": [
-                     _ind("Volume prélevable (irrigation)", vp, "Mm³", 1, t.get("volume_prelevable_note") or "Volume prélevable notifié (AUP de l'OUGC).", "volumes"),
-                     _ind("Baisse réglementaire prévue", t.get("reduction_reglementaire_pct"), "%", 1, t.get("reduction_note") or "", "volumes"),
-                     _ind("Besoin des cultures, année sèche 1 sur 5", besoin, "Mm³", 1,
-                          "Eau qu'il faudrait apporter aux cultures irriguées des exploitations types une année sèche sur cinq, pour un "
-                          "rendement non limité par l'eau. Calcul TERRITEAU avec des abaques CropWat provisoires (en attendant OPTIRRIG, INRAE)."),
-                     _ind("Débit d'objectif d'étiage", pn.get("doe_m3s"), "m³/s", 0,
-                          f"DOE au point nodal {pn.get('nom') or pn.get('point') or ''} (SDAGE Adour-Garonne). {pn.get('_source', '')}", "volumes"),
-                     _ind("Déficit historique à l'étiage (1 année sur 5)", _m(hist["valeur"]) if hist else None, "Mm³", 1,
-                          (f"Volume manquant pour tenir le DOE une année sèche sur cinq. {hist.get('note', '')}. {pn.get('_source', '')}"
-                           if hist else "Bilan hydrologique au point nodal (PGE, étude HMUC) : à saisir dans Grist."), "volumes"),
-                 ],
-                 "jauge": {"preleve": prel, "prelevable": vp, "besoin": besoin} if (prel and vp) else None}
-    usages_parts = [("Eau potable", t.get("aep_total_mm3")), ("Industrie", t.get("industrie_mm3")), ("Irrigation", prel)]
-    tot = sum(v for _, v in usages_parts if v) or None
-    surf_irr = _surface_irriguee(calc)
-    au = {u.get("usage"): u for u in t.get("autres_usages") or []}
-    usages = {"id": "usages", "titre": "Des usages", "icone": "fr-icon-community-line",
+                     _ind("Débit d'objectif d'étiage (DOE)", pn.get("doe_m3s"), "m³/s", 1, "observee",
+                          "Débit au point nodal au-dessus duquel sont assurés la coexistence des usages et le bon "
+                          "fonctionnement du milieu aquatique (SDAGE).",
+                          f"SDAGE, point nodal {pn.get('nom') or pn.get('point') or ''}. {pn.get('_source', '')}", "",
+                          "Point nodal", "volumes"),
+                      _ind("Déficit à l'étiage, année sèche 1 sur 5", _m(hist["valeur"]) if hist else None, "Mm³", 1, "estimee",
+                          "Volume qui manque à la rivière pour tenir le DOE une année sèche sur cinq (situation historique).",
+                          (f"Étude du territoire (PGE, HMUC). {hist.get('note', '')}. {pn.get('_source', '')}" if hist else
+                           "Bilan hydrologique au point nodal (PGE, étude HMUC) : à saisir dans Grist."), "", "Point nodal", "volumes"),
+                     _ind("Volume prélevable notifié pour l'irrigation", vr["valeur"] if vr["notifie"] else None, "Mm³", 1,
+                          vr["nature"], "Volume que l'irrigation peut prélever chaque année à l'étiage, fixé par l'État "
+                          "(autorisation unique de prélèvement de l'OUGC, à l'échelle du PTGE).",
+                          vr["note"] if vr["notifie"] else ("Non disponible à l'échelle du PTGE. " + vr["note"]),
+                          vr["annee"] if vr["notifie"] else "", perim, "volumes"),
+                     _ind("Baisse prévue des volumes autorisés", red if red_nat != "hypothese_provisoire" else None, "%", 1, "estimee",
+                          "Réduction des volumes autorisés de l'irrigation prévue par les AUP révisées.",
+                          (t.get("reduction_note") or "") + (" Les simulations utilisent provisoirement "
+                          f"{red:g} %, hypothèse à remplacer." if red_nat == "hypothese_provisoire" and red is not None else ""),
+                          "", perim, "volumes", niveau=2),
+                 ]}
+
+    # Usages : prélèvements déclarés (BNPE) d'une même année, puis résultats simulés, jamais additionnés entre eux
+    aep, ind_ = _f("aep_total_mm3"), _f("industrie_mm3")
+    irr_decl = vr["valeur"] if (vr["nature"] == "observee" and not vr["notifie"]) else None
+    au = {u.get("usage"): u for u in (t.get("autres_usages") or [])} if not fictif else {}
+    total = (aep + ind_ + irr_decl) if None not in (aep, ind_, irr_decl) else None
+    bnpe = "Banque nationale des prélèvements quantitatifs en eau (BNPE, OFB), 2018."
+    prel_sim, besoin = _m(act.get("preleve_agri")), _m(act.get("besoin_v95"))
+    usages = {"id": "usages", "titre": "Les usages de l'eau", "icone": "fr-icon-community-line",
               "indicateurs": [
-                  _ind("Prélèvements, tous usages", tot, "Mm³/an", 1,
-                       f"Eau potable et industrie : Banque nationale des prélèvements en eau (BNPE, OFB), 2018. {(au.get('Eau potable') or {}).get('valeur', '')} "
-                       f"Irrigation : {sim.lower()}."),
-                  _ind("Part de l'irrigation", (prel / tot * 100) if (prel and tot) else None, "%", 0, "Prélèvements d'irrigation simulés ÷ prélèvements tous usages."),
-                  _ind("Surface irriguée", surf_irr, "ha", 0,
-                       "Somme des surfaces irriguées des exploitations types : recensement agricole 2020 (Agreste), assolement du RPG 2024."),
+                  _ind("Prélèvements déclarés, tous usages (hors canaux)", total, "Mm³/an", 1, "observee",
+                       "Somme des prélèvements déclarés pour l'eau potable, l'industrie et l'irrigation la même année. "
+                       "Non calculée si l'un des trois manque.", bnpe, 2018, perim),
+                  _ind("Eau potable", aep, "Mm³/an", 1, "observee", "Prélèvements déclarés pour l'alimentation en eau potable.",
+                       bnpe + " " + ((au.get("Eau potable") or {}).get("valeur") or ""), 2018, perim, "volumes"),
+                  _ind("Industrie", ind_, "Mm³/an", 1, "observee", "Prélèvements déclarés par les activités industrielles.",
+                       bnpe, 2018, perim, "volumes"),
+                  _ind("Irrigation", irr_decl, "Mm³/an", 1, "observee", "Prélèvements déclarés pour l'irrigation agricole.",
+                       bnpe if irr_decl is not None else "Prélèvements déclarés (BNPE) : à saisir dans Grist.", 2018, perim, "volumes"),
+                  _ind("Part de l'irrigation", (irr_decl / total * 100) if (irr_decl and total) else None, "%", 0, "observee",
+                       "Prélèvements d'irrigation ÷ prélèvements tous usages (hors canaux), la même année.", bnpe, 2018, perim),
                   _ind("Prises des canaux (en grande partie restituées)", (au.get("Canaux") or {}).get("volume_mm3"), "Mm³/an", 1,
-                       (au.get("Canaux") or {}).get("valeur") or "BNPE (OFB)."),
+                       "observee", "Eau dérivée par les canaux ; l'essentiel revient au milieu : ce n'est pas une consommation.",
+                       (au.get("Canaux") or {}).get("valeur") or bnpe, 2018, perim, niveau=2),
+                  _ind("Surface irriguée", _surface_irriguee(calc), "ha", 0, "estimee",
+                       "Surface irriguée des exploitations types du territoire.",
+                       "Recensement agricole 2020 (Agreste) et assolement du RPG 2024, répartis par type d'exploitation.",
+                       "2020-2024", perim, niveau=2),
+                  _ind("Irrigation : prélèvements simulés, situation actuelle", prel_sim, "Mm³/an", 1, "simulee",
+                       "Eau prélevée pour l'irrigation par les exploitations types dans la simulation de la situation actuelle. "
+                       "À comparer aux prélèvements déclarés pour juger du calage.", sim + ".", "actuel", perim, niveau=2),
+                  _ind("Irrigation : besoin des cultures, année sèche 1 sur 5", besoin, "Mm³", 1, "simulee",
+                       "Eau qu'il faudrait apporter aux cultures irriguées une année sèche sur cinq pour un rendement non limité "
+                       "par l'eau. Ce n'est ni un prélèvement ni un volume autorisé.",
+                       "Calcul TERRITEAU avec des abaques CropWat provisoires (en attendant OPTIRRIG, INRAE).", "actuel", perim, niveau=2),
               ],
-              "repartition": [(n, v) for n, v in usages_parts if v]}
-    economie = {"id": "economie", "titre": "Économie agricole", "icone": "fr-icon-plant-line",
+              "repartition": [(n, v) for n, v in (("Eau potable", aep), ("Industrie", ind_), ("Irrigation", irr_decl)) if v]
+              if total else []}
+
+    economie = {"id": "economie", "titre": "L'économie agricole", "icone": "fr-icon-plant-line",
                 "indicateurs": [
-                    _ind("Exploitations agricoles", ref.get("n_exploitations") or None, "", 0,
-                         "Exploitations du périmètre classées en types (orientation, accès à l'eau, sol) d'après le recensement agricole 2020.", "agricoles"),
-                    _ind("Types d'exploitation", ref.get("n_types") or None, "", 0,
-                         "Typologie proposée par TERRITEAU, à valider en comité (guide INRAE, phase 1).", "agricoles"),
-                    _ind("Valeur ajoutée agricole", _m(act.get("va")), "M€/an", 1,
-                         f"{sim} : ventes − consommations intermédiaires (semences, engrais, énergie, eau…), sur le modèle de l'annexe 5 du "
-                         "guide INRAE. Références économiques : RICA Occitanie.", "economie"),
-                    _ind("Valeur ajoutée des filières liées", _m(act.get("va_filieres")), "M€/an", 1,
-                         "Production agricole du territoire × valeur ajoutée par unité dans les filières d'aval (collecte, transformation), "
-                         "d'après les tableaux entrées-sorties : hypothèse à valider avec les opérateurs.", "economie"),
-                    _ind("Emplois agricoles et des filières", (act.get("emplois_agri", 0) + act.get("emplois_filieres", 0)) or None if act else None, "emplois", 0,
-                         "Unités de travail des exploitations types (RICA) et emplois des filières par 1 000 t produites."),
+                    _ind("Exploitations agricoles", None if fictif else (ref.get("n_exploitations") or None), "", 0, "estimee",
+                         "Exploitations du périmètre, classées en types (orientation, accès à l'eau, sol).",
+                         "Recensement agricole 2020 ; communes sous secret statistique imputées.", 2020, perim, "agricoles"),
+                    _ind("Types d'exploitation", None if fictif else (ref.get("n_types") or None), "", 0, "estimee",
+                         "Typologie proposée par TERRITEAU (guide INRAE, phase 1).", "Proposition à valider en comité.", "", perim,
+                         "agricoles", niveau=2),
+                    _ind("Valeur ajoutée agricole", _m(act.get("va")), "M€/an", 1, "simulee",
+                         "Ventes moins consommations intermédiaires (semences, engrais, énergie, eau…) des exploitations.",
+                         f"{sim}, modèle de l'annexe 5 du guide INRAE ; références économiques RICA Occitanie.", "actuel", perim, "economie"),
+                    _ind("Valeur ajoutée des filières liées", _m(act.get("va_filieres")), "M€/an", 1, "simulee",
+                         "Valeur ajoutée des filières d'aval (collecte, transformation) liée à la production du territoire.",
+                         "Production simulée × valeur ajoutée par unité (tableaux entrées-sorties) : hypothèse à valider avec "
+                         "les opérateurs.", "actuel", perim, "economie", niveau=2),
+                    _ind("Emplois agricoles et des filières", ((act.get("emplois_agri", 0) + act.get("emplois_filieres", 0)) or None)
+                         if act else None, "emplois", 0, "simulee", "Emplois des exploitations et des filières liées.",
+                         "Unités de travail des exploitations types (RICA) et emplois des filières par 1 000 t produites.", "actuel",
+                         perim, niveau=2),
                 ]}
     return [territoire, ressource, usages, economie]
+
 
 def _surface_irriguee(calc) -> Optional[float]:
     """Surface irriguée de la situation actuelle (année médiane), sommée sur les types d'exploitation."""
@@ -220,10 +329,14 @@ def sans_programme(calc: Optional[Dict[str, Any]], statut: Dict[str, str], horiz
                     "src": "Volume qui manque à la rivière pour tenir le débit d'objectif d'étiage une année sèche sur cinq. Aujourd'hui : "
                            "déficit historique lu dans le livrable du PTGE. En " + horizon + " : " + (pr.get("note_reference") or
                            "déficit projeté") + " Moins la part des prélèvements agricoles qui baisse avec la réduction des volumes."})
-    out.append({"libelle": "Prélèvements agricoles", "actuel": a["preleve_agri"] / 1e6, "ref": r["preleve_agri"] / 1e6,
+    out.append({"libelle": "Prélèvements d'irrigation", "actuel": a["preleve_agri"] / 1e6, "ref": r["preleve_agri"] / 1e6,
                 "unite": "Mm³/an", "dec": 1, "sens": -1, "expl": "preleve",
-                "src": "Eau prélevée pour l'irrigation par les exploitations types, plafonnée par les volumes prélevables "
-                       "(chaque exploitation voit son volume actuel réduit du même pourcentage que le volume prélevable)."})
+                "src": "Eau prélevée pour l'irrigation par les exploitations types, simulée aujourd'hui et à l'horizon. Plafond : "
+                       "le volume de référence actuel (prélèvements déclarés ou volume notifié, voir « La ressource »), réduit "
+                       "du pourcentage de baisse prévue des volumes autorisés."})
+    for k in out:   # nature des deux colonnes : tout est simulé, sauf le déficit actuel lu dans l'étude du territoire
+        na = "estimee" if k["expl"] == "deficit" else "simulee"
+        k["nature_actuel"], k["nature_ref"] = (na, NATURES[na][0]), ("simulee", NATURES["simulee"][0])
     return {"horizon": horizon, "indicateurs": out}
 
 
@@ -236,7 +349,10 @@ def perimetre_gesteau(gesteau: Optional[Dict[str, Any]]) -> Optional[str]:
 
 
 def scenarios_analyses(calc: Optional[Dict[str, Any]], etat: Dict[str, Any], statut: Dict[str, str]) -> List[Dict[str, Any]]:
-    """Synthèse des scénarios examinés dans l'Analyse : volume d'eau gagné, déficit au point nodal, VAN économique."""
+    """Synthèse des scénarios examinés dans l'Analyse : déficit au point nodal (effet hydrologique) et VAN économique.
+
+    L'ancien indicateur « eau gagnée » (somme d'économies et de volumes mobilisés) n'est plus affiché (arbitrage D5) : les
+    effets sur l'eau seront présentés par catégorie, sans addition, dans l'Analyse."""
     if not calc or statut["code"] not in ("calculable",):
         return []
     out = []
@@ -247,7 +363,7 @@ def scenarios_analyses(calc: Optional[Dict[str, Any]], etat: Dict[str, Any], sta
         ev = calc["ev"].get(sid) or {}
         pn = calc["res"][sid].get("point_nodal")
         out.append({"id": sid, "nom": s["nom"], "description": s.get("description", ""), "statut": s.get("statut"),
-                    "vol_gagne": _m(ev.get("vol_gagne")), "van_eco": _m(ev.get("van_eco")),
+                    "van_eco": _m(ev.get("van_eco")),
                     "deficit": _m(pn["deficit"]) if pn else None})
     return out
 
@@ -275,8 +391,15 @@ def a_completer(data: Dict[str, Any], ref: Dict[str, Any]) -> List[str]:
         out.append("Masses d'eau du périmètre")
     if not _point_nodal(data):
         out.append("Point nodal, DOE et bilan hydrologique (PGE, étude HMUC)")
-    if not t.get("aep_total_mm3"):
-        out.append("Prélèvements pour l'eau potable")
+    fictif = gabarit_fictif(data)
+    if not volume_reference(data)["notifie"]:
+        out.append("Volume prélevable notifié pour l'irrigation, à l'échelle du PTGE")
+    if fictif or not t.get("aep_total_mm3"):
+        out.append("Prélèvements pour l'eau potable (BNPE)")
+    if fictif or t.get("industrie_mm3") is None:
+        out.append("Prélèvements industriels (BNPE)")
+    if t.get("reduction_nature") == "hypothese_provisoire":
+        out.append("Baisse prévue des volumes autorisés (AUP révisée) : hypothèse provisoire utilisée")
     if ref.get("statut_typologie") != "valide":
         out.append("Validation de la typologie des exploitations en comité")
     if "à préciser" in (ref.get("structure_porteuse") or "") or not ref.get("structure_porteuse"):

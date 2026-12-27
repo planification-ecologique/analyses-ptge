@@ -76,8 +76,11 @@
   "agence_eau": "adour_garonne",
   "volume_prelevable_actuel_mm3": 19.47,
   "volume_prelevable_note": "Prélèvements d'irrigation 2018 dans le périmètre (BNPE, OFB). L'AUP de l'OUGC Garonne amont (janvier 2024) porte sur un périmètre plus large que le PTGE : 63,60 Mm³ en 2024 → 48,21 Mm³ en 2027 en cours d'eau et nappe d'accompagnement ; Saint-Martory : 32 → 27,24 Mm³ à l'horizon 2031.",
+  "volume_prelevable_nature": "prelevements_bnpe",
+  "volume_prelevable_annee": 2018,
   "reduction_reglementaire_pct": 20.4,
   "reduction_note": "Moyenne des réductions des OUGC (Garonne amont −24.2 %, Saint-Martory −14.9 %) pondérée par les prélèvements BNPE 2018 du périmètre (11.5 et 8.0 Mm³).",
+  "reduction_nature": "estimee",
   "aep_total_mm3": 99.9,
   "industrie_mm3": 37.8,
   "autres_usages": [
