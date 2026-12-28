@@ -8,6 +8,8 @@ services:
       - "8000"
     environment:
       # Obligatoires : le déploiement échoue si l'une manque. Sans MOT_DE_PASSE, tout visiteur pourrait modifier le projet.
+      # Avec GRIST_API_KEY et GRIST_REF_DOC_ID (28/12/2026), MOT_DE_PASSE est ignoré : chaque PTGE s'ouvre avec son mot de passe
+      # d'accès (PTGE.Mot_de_passe_acces) et l'enregistrement exige l'identification personnelle (droits de Droits_PTGE).
       MOT_DE_PASSE: ${MOT_DE_PASSE:?}
       SECRET_KEY: ${SECRET_KEY:?}
       SESSION_SECURISEE: "1"          # cookie de session en https seulement (automatique sur Render, pas ici)

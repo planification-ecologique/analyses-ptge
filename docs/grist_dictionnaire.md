@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.7.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.8.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -11,7 +11,7 @@ Conventions : chaque table territoriale porte une colonne **PTGE** (référence 
 Registre national des PTGE (une ligne par démarche).
 
 - Portée : nationale · clé métier : `Code`
-- Règles d'accès : 5 règles de table, règles propres à `Code`, règles propres à `Animateur`
+- Règles d'accès : 5 règles de table, règles propres à `Code`, règles propres à `Animateur`, règles propres à `Mot_de_passe_acces`
 
 | Champ | Type | Obligatoire | Description |
 |---|---|---|---|
@@ -46,6 +46,7 @@ Registre national des PTGE (une ligne par démarche).
 | `Nb_livrables` | Entier (formule) |  | Nombre de livrables recensés. |
 | `Renseignement_pct` | Numérique (formule) |  | Part des blocs de données renseignés (territoire, volumes, typologie, hypothèses, leviers). |
 | `Source_recensement` | Texte |  | Origine de la fiche (ex. export Gest'eau du 6 mars 2026). |
+| `Mot_de_passe_acces` | Texte |  | Mot de passe commun d'accès au site TERRITEAU de ce PTGE (à communiquer aux participants). Lisible du seul SGPE (règle d'accès). Vide : le PTGE ne s'ouvre qu'aux personnes identifiées ayant le droit de lecture. |
 | `Annee_emergence` | Entier (formule) |  | Calculée : première année lue dans Date_emergence (texte Gest'eau, inchangé). Vide si aucune année lisible. |
 | `Annee_adoption` | Entier (formule) |  | Calculée : première année à 4 chiffres lue dans Date_adoption (texte Gest'eau), à défaut année de Date_validation. Vide si aucune n'est lisible. |
 | `Annee_revision_prevue` | Entier |  | Année de révision prévue du programme (saisie par l'animateur ou reprise d'un document source). |
@@ -117,7 +118,7 @@ Chantiers à conduire et livrables attendus par étape.
 Personnes habilitées. Table d'attributs des règles d'accès (recherche par e-mail).
 
 - Portée : nationale · clé métier : `Email`
-- Règles d'accès : 3 règles de table, règles propres à `Empreinte_code`
+- Règles d'accès : 3 règles de table, règles propres à `Empreinte_code,Nouveau_mot_de_passe`
 
 | Champ | Type | Obligatoire | Description |
 |---|---|---|---|
@@ -130,6 +131,7 @@ Personnes habilitées. Table d'attributs des règles d'accès (recherche par e-m
 | `PTGE_ecriture` | Liste de références → PTGE (formule) |  | PTGE modifiables (calculé depuis Droits_PTGE). |
 | `PTGE_validation` | Liste de références → PTGE (formule) |  | PTGE où l'utilisateur peut valider (calculé). |
 | `Empreinte_code` | Texte |  | Empreinte (PBKDF2) du code personnel de connexion à TERRITEAU. Jamais le code lui-même ; lisible du seul SGPE. Générée par : python -m referentiel_grist.codes. |
+| `Nouveau_mot_de_passe` | Texte |  | Saisir ici le mot de passe personnel à attribuer (8 caractères au moins) : TERRITEAU le remplace par son empreinte (Empreinte_code) et vide la case dès sa lecture. Lisible du seul SGPE (règle d'accès). |
 | `Bassins` | Choix multiple (formule) |  | Calculé : bassins des PTGE que la personne peut lire. Sert à la diffusion « mon bassin » du fil d'inf'eau. Choix : Adour-Garonne, Loire-Bretagne, Rhin-Meuse, Rhône-Méditerranée, Corse, Seine-Normandie, Artois-Picardie, Outre-mer. |
 
 ### Droits_PTGE

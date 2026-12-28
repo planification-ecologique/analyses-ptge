@@ -47,13 +47,14 @@
         <summary class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left">{{ UTILISATEUR.nom if UTILISATEUR else 'Connecté' }}</summary>
         <div class="compte-menu fr-text--xs">
           {% if GRIST_PTGE %}<p class="fr-mb-1v">Grist <strong>{{ GRIST_PTGE.code }}</strong>{% if GRIST_PTGE.date %}, lu le {{ GRIST_PTGE.date }}{% endif %}
-            · {% if LIEN_GRIST.droits.modifier %}modification{% else %}lecture seule{% endif %}</p>
+</p>
           <p class="fr-mb-1v"><a href="{{ url_for('ouvrir_ptge', code=GRIST_PTGE.code) }}">Actualiser depuis Grist</a> · <a href="{{ url_for('quitter_ptge') }}">Quitter ce PTGE</a></p>{% endif %}
+          {% if REFERENTIEL %}<p class="fr-mb-1v">Sur ce PTGE : {{ 'modification' if PEUT_MODIFIER else 'lecture seule' }}</p>{% endif %}
           <p class="fr-mb-0"><a href="{{ url_for('deconnexion_referentiel') if UTILISATEUR else url_for('deconnexion') }}">Se déconnecter</a></p>
         </div>
       </details>
       {% elif REFERENTIEL %}
-      <a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left" href="{{ url_for('identification', suite=request.path) }}">Se connecter / s'inscrire</a>
+      <a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left" href="{{ url_for('identification', suite=request.path) }}">S'identifier pour modifier</a>
       {% elif PROTEGE %}
       <a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left" href="{{ url_for('connexion', suite=request.path) }}">Se connecter</a>
       {% endif %}

@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.7.0"   # 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.8.0"   # 1.8.0 (28/12/2026) : mot de passe d'accès par PTGE (PTGE.Mot_de_passe_acces), mot de passe personnel saisi par le SGPE (Utilisateurs.Nouveau_mot_de_passe) ; 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -144,6 +144,8 @@ T.append(Table("PTGE", "A. Recensement et suivi", "Registre national des PTGE (u
         formula="blocs = [Sous_bassins, Volumes, Types_exploitation, Hypotheses, Leviers_valeurs]\n"
                 "return round(100.0 * sum(1 for t in blocs if t.lookupOne(PTGE=$id)) / len(blocs))"),
     Col("Source_recensement", "Text", "Origine de la fiche (ex. export Gest'eau du 6 mars 2026)."),
+    Col("Mot_de_passe_acces", "Text", "Mot de passe commun d'accès au site TERRITEAU de ce PTGE (à communiquer aux participants). "
+        "Lisible du seul SGPE (règle d'accès). Vide : le PTGE ne s'ouvre qu'aux personnes identifiées ayant le droit de lecture."),
 ]))
 T.append(Table("Livrables", "A. Recensement et suivi", "Documents produits par chaque PTGE.", formulaire="Dépôt d'un livrable", cols=[
     Col("Etape", "Choice", "Étape de la démarche.", choices=ETAPES),
@@ -181,6 +183,8 @@ T.append(Table("Utilisateurs", "A. Recensement et suivi", "Personnes habilitées
         formula="[d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut=\"actif\") if d.Peut_valider]"),
     Col("Empreinte_code", "Text", "Empreinte (PBKDF2) du code personnel de connexion à TERRITEAU. Jamais le code lui-même ; "
         "lisible du seul SGPE. Générée par : python -m referentiel_grist.codes."),
+    Col("Nouveau_mot_de_passe", "Text", "Saisir ici le mot de passe personnel à attribuer (8 caractères au moins) : TERRITEAU le remplace "
+        "par son empreinte (Empreinte_code) et vide la case dès sa lecture. Lisible du seul SGPE (règle d'accès)."),
 ]))
 T.append(Table("Droits_PTGE", "A. Recensement et suivi", "Droits d'un utilisateur sur un PTGE (plusieurs lignes pour un utilisateur multi-PTGE).", cols=[
     Col("Utilisateur", "Ref", "Utilisateur.", ref="Utilisateurs", required=True),

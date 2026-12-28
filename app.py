@@ -15,7 +15,7 @@ import csv
 import hmac
 import io
 import json
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 import os
 import re
 import time
@@ -40,7 +40,7 @@ app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 # Accès en écriture : si MOT_DE_PASSE est défini (déploiement), toute modification du registre exige une connexion ;
 # la consultation et les recalculs sans enregistrement restent libres.
 MOT_DE_PASSE = os.environ.get("MOT_DE_PASSE", "")
-LECTURE_LIBRE = {"api_variante", "connexion", "identification", "static"}
+LECTURE_LIBRE = {"api_variante", "connexion", "identification", "static", "acces_ptge"}
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER") or os.environ.get("SESSION_SECURISEE")))
 
@@ -70,8 +70,80 @@ def referentiel_grist():
 
 
 def lien_grist():
-    """PTGE ouvert depuis le référentiel national : {code, ptge_id, droits} (droits vérifiés à l'ouverture)."""
-    return session.get("grist")
+    """PTGE ouvert depuis le référentiel national : {code, ptge_id, droits} (droits relus pour la personne identifiée)."""
+    lien = session.get("grist")
+    return dict(lien, droits=droits_courants()) if lien else None
+
+
+# ---------------------------------------------------------------------------------------------
+# Accès par PTGE (28/12/2026) : un mot de passe commun par PTGE pour consulter (PTGE.Mot_de_passe_acces, défini par le SGPE
+# dans Grist) ; une identification personnelle (e-mail + mot de passe) pour enregistrer, avec les droits de Droits_PTGE.
+# Sans référentiel Grist configuré (poste de développement), l'accès reste libre et MOT_DE_PASSE protège l'écriture.
+# ---------------------------------------------------------------------------------------------
+_MDP_PTGE: dict = {}            # code national -> (heure de lecture, mot de passe) : relu dans Grist toutes les 2 minutes
+_ECHECS_ACCES: dict = {}        # (code, adresse IP) -> (nombre d'échecs, heure du premier)
+OUVERT_SANS_ACCES = {"static", "robots", "acces_ptge", "identification", "deconnexion_referentiel", "deconnexion", "connexion",
+                     "ouvrir_ptge", "quitter_ptge"}
+
+
+def code_courant():
+    """Code national du PTGE consulté : celui ouvert depuis Grist, sinon celui du catalogue (territoires de démonstration)."""
+    lien = session.get("grist")
+    if lien:
+        return lien["code"]
+    did = D().get("id") if "data" in g else None
+    pid = session.get("ptge")
+    for p in ptges():
+        if (pid and p["id"] == pid) or (not pid and p.get("donnees") == did):
+            return p.get("code") or None
+    return None
+
+
+def mdp_ptge(code: str) -> str:
+    t, v = _MDP_PTGE.get(code, (0, None))
+    if v is None or time.time() - t > 120:
+        v = GC.mot_de_passe_acces(referentiel_grist(), code)
+        _MDP_PTGE[code] = (time.time(), v)
+    return v
+
+
+def _jeton_acces(code: str, mdp: str) -> str:
+    """Trace de l'accès gardée dans la session (signée, non chiffrée) : jamais le mot de passe ni son empreinte simple.
+    Elle change quand le SGPE change le mot de passe, ce qui ferme les accès ouverts avec l'ancien."""
+    cle = app.secret_key if isinstance(app.secret_key, bytes) else str(app.secret_key).encode()
+    return hmac.new(cle, f"{code}\x00{mdp}".encode(), "sha256").hexdigest()[:24]
+
+
+def droits_courants() -> dict:
+    """Droits de la personne identifiée sur le PTGE consulté (Droits_PTGE ; tout pour le SGPE), gardés en session."""
+    aucun = {"lire": False, "modifier": False, "valider": False, "admin": False}
+    u, code = session.get("utilisateur"), code_courant()
+    if not u or not code or referentiel_grist() is None:
+        return aucun
+    cache = session.setdefault("droits", {})
+    if code not in cache:
+        try:
+            cl = referentiel_grist()
+            uu = GC.utilisateur(cl, u["email"])
+            cache[code] = GC.droits(cl, uu, GC.fiche(cl, code)["id"]) if uu else aucun
+        except (ErreurGrist, LookupError):
+            return aucun
+        session.modified = True
+    return cache[code]
+
+
+def acces_ok(code) -> bool:
+    if referentiel_grist() is None:
+        return True
+    if session.get("utilisateur") and droits_courants().get("lire"):
+        return True
+    if not code:
+        return False
+    jeton = (session.get("acces") or {}).get(code)
+    if not jeton:
+        return False
+    mdp = mdp_ptge(code)
+    return bool(mdp) and hmac.compare_digest(jeton, _jeton_acces(code, mdp))
 
 
 def charger_ptge_grist(code: str) -> dict:
@@ -145,9 +217,10 @@ def D() -> dict:
 
 
 def connecte() -> bool:
-    lien = lien_grist()
-    if lien:   # PTGE du référentiel : seuls les droits de modification lus dans Grist autorisent l'écriture
-        return bool(session.get("utilisateur")) and bool(lien["droits"].get("modifier"))
+    """Droit d'enregistrer. Référentiel configuré : identification personnelle et droit de modification sur le PTGE consulté
+    (démonstrations comprises). Sinon (poste de développement) : MOT_DE_PASSE, s'il est défini."""
+    if referentiel_grist() is not None:
+        return bool(session.get("utilisateur")) and bool(droits_courants().get("modifier"))
     return not MOT_DE_PASSE or session.get("connecte") is True
 
 
@@ -156,6 +229,60 @@ def connecte() -> bool:
 # Grist (table Decisions, liée au scénario). Le code et les registres sont conservés (aucune donnée supprimée).
 PAGES_ANIMATION = {"animation", "atelier_gestion", "preparer", "animer", "compte_rendu", "seance", "repartition", "registre",
                    "synthese", "construire_scenario"}
+
+
+@app.before_request
+def exiger_acces_ptge():
+    """Chaque PTGE, démonstrations comprises, ne s'ouvre qu'avec son mot de passe d'accès (ou une identification avec droit de lecture)."""
+    if request.endpoint in OUVERT_SANS_ACCES or request.endpoint is None:
+        return
+    try:
+        if acces_ok(code_courant()):
+            return
+    except ErreurGrist:
+        return render_template("base.html", page="", espace="", erreur="Le référentiel est momentanément inaccessible. Réessayez dans un instant."), 503
+    if request.path.startswith("/api/"):
+        return jsonify({"erreur": "mot de passe d'accès au PTGE requis"}), 401
+    return redirect(url_for("acces_ptge", suite=request.full_path.rstrip("?")))
+
+
+@app.route("/acces", methods=["GET", "POST"])
+def acces_ptge():
+    """Saisie du mot de passe commun d'un PTGE. ?code= : PTGE demandé depuis Grist (/ptge/<code>), sinon le PTGE consulté."""
+    suite = _suite_sure(request.values.get("suite") or url_for("accueil"))
+    code = request.values.get("code") or code_courant()
+    if code and not re.fullmatch(r"[A-Za-z0-9_-]{3,40}", code):
+        abort(404)
+    cl = referentiel_grist()
+    if cl is None:
+        return redirect(suite)
+    nom, erreur = code or "", ""
+    try:
+        if code:
+            nom = GC.fiche(cl, code).get("Nom") or code
+    except LookupError:
+        abort(404)
+    except ErreurGrist:
+        return render_template("base.html", page="", espace="", erreur="Le référentiel est momentanément inaccessible. Réessayez dans un instant."), 503
+    if request.method == "POST" and code:
+        cle = (code, request.remote_addr)
+        n, t0 = _ECHECS_ACCES.get(cle, (0, time.time()))
+        if time.time() - t0 >= DUREE_BLOCAGE:
+            n, t0 = 0, time.time()
+        if n >= MAX_ECHECS:
+            erreur = "Trop d'essais : réessayez dans quelques minutes."
+        else:
+            _MDP_PTGE.pop(code, None)            # relire le mot de passe tout juste défini dans Grist
+            mdp = mdp_ptge(code)
+            if mdp and hmac.compare_digest(request.form.get("mot_de_passe", "").strip(), mdp):
+                _ECHECS_ACCES.pop(cle, None)
+                session.setdefault("acces", {})[code] = _jeton_acces(code, mdp)
+                session.modified = True
+                return redirect(suite)
+            _ECHECS_ACCES[cle] = (n + 1, t0)
+            erreur = ("Ce PTGE n'a pas encore de mot de passe d'accès : demandez-le au SGPE, ou identifiez-vous si vous avez un compte."
+                      if not mdp else "Mot de passe incorrect.")
+    return render_template("acces.html", page="", espace="", suite=suite, code=code, nom_ptge=nom, erreur_connexion=erreur)
 
 
 @app.before_request
@@ -171,7 +298,9 @@ def proteger_ecriture():
     if request.method == "POST" and request.endpoint not in LECTURE_LIBRE and not connecte():
         if request.path.startswith("/api/"):
             return jsonify({"erreur": "connexion requise"}), 401
-        if lien_grist():
+        if referentiel_grist() is not None:
+            if not session.get("utilisateur"):
+                return redirect(url_for("identification", suite=_suite_sure(urlparse(request.referrer or "").path or url_for("accueil"))))
             return render_template("base.html", page="", espace="", erreur="Vous consultez ce PTGE en lecture seule : "
                                    "vos droits dans le référentiel ne permettent pas de le modifier."), 403
         return redirect(url_for("connexion", suite=request.referrer or url_for("accueil")))
@@ -201,7 +330,9 @@ def identification():
             try:
                 u = GC.identifier(cl, email, request.form.get("code", ""))
                 _ECHECS.pop(email, None)
+                garder = {k: session[k] for k in ("acces", "ptge", "grist") if k in session}
                 session.clear()
+                session.update(garder)
                 session["utilisateur"] = {"id": u["id"], "email": email, "nom": u.get("Nom") or email, "role": u.get("Role_global")}
                 return redirect(suite)
             except GC.Refus as x:
@@ -220,22 +351,21 @@ def ouvrir_ptge(code):
     cl = referentiel_grist()
     if cl is None:
         return render_template("base.html", page="", espace="", erreur="Le référentiel national n'est pas configuré sur ce serveur."), 503
-    u = session.get("utilisateur")
-    if not u:
-        return redirect(url_for("identification", suite=request.full_path.rstrip("?")))
     try:
         p = GC.fiche(cl, code)
-        uu = GC.utilisateur(cl, u["email"])
-        d = GC.droits(cl, uu, p["id"]) if uu else {"lire": False}
-        if not d.get("lire"):
-            return render_template("base.html", page="", espace="", erreur=f"Vous n'êtes pas rattaché·e au PTGE {code} : "
-                                   "demandez l'accès au SGPE."), 403
+        precedent = session.get("grist")
+        session["grist"] = {"code": code, "ptge_id": p["id"]}      # le PTGE demandé devient le PTGE consulté…
+        if not acces_ok(code):                                       # … s'il est ouvert par son mot de passe ou des droits
+            if precedent:
+                session["grist"] = precedent
+            else:
+                session.pop("grist", None)
+            return redirect(url_for("acces_ptge", code=code, suite=request.full_path.rstrip("?")))
         data = charger_ptge_grist(code)
     except LookupError:
         abort(404)
     except ErreurGrist:
         return render_template("base.html", page="", espace="", erreur="Le référentiel est momentanément inaccessible. Réessayez dans un instant."), 503
-    session["grist"] = {"code": code, "ptge_id": p["id"], "droits": d}
     session.pop("ptge", None)
     GC.tracer_ouverture(cl, p["id"], auteur(), len(data["_grist"]["manques"]))
     scen = request.args.get("scenario")
@@ -252,8 +382,9 @@ def quitter_ptge():
 
 @app.route("/deconnexion-referentiel")
 def deconnexion_referentiel():
-    session.pop("grist", None)
+    """Fin de l'identification personnelle : l'accès aux PTGE ouverts par leur mot de passe commun est conservé."""
     session.pop("utilisateur", None)
+    session.pop("droits", None)
     return redirect(url_for("accueil"))
 
 
@@ -644,7 +775,7 @@ def contexte_global():
         choisir_ptge()
     e = etat()
     return {"MATERIELS_CIBLES": MATERIELS_CIBLES, "PARAMS_LEVIER": PARAMS_LEVIER, "ACTIONS_PROGRAMME": catalogue_actions(), "TYPES_IRRIGANTS": [t for t in D()["types"] if sum(float(v) for v in t["irrigue"].values()) > 0],
-            "TERRITOIRE": D()["territoire"], "TERRITOIRE_ID": D().get("id", "gabarit"), "PROTEGE": bool(MOT_DE_PASSE),
+            "TERRITOIRE": D()["territoire"], "TERRITOIRE_ID": D().get("id", "gabarit"), "PROTEGE": bool(MOT_DE_PASSE) and not Grist.disponible(),
             "REF": g.ref, "PTGES": ptges(), "GRIST": E.grist_actif(), "VALIDATION": R.VALIDATION, "statut_norm": R.statut,
             "CONNECTE": connecte(), "STATUTS": textes.STATUTS, "CONFIANCE": textes.CONFIANCE,
             "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()), "NATURES_DONNEES": accueil_mod.NATURES,

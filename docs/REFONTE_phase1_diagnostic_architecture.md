@@ -223,7 +223,7 @@ Il y a deux générations de pages d’analyse : les gabarits `boussole_*.html` 
 5. **L'espace Animation recouvre le Grist** (registre, séances, contestations, propositions) et passe par un second document. La mission demande de le retirer de la navigation principale. Il faut conserver deux choses : enregistrer un scénario construit avec les acteurs, et rattacher des résultats à une décision.
 6. **Le parcours d'analyse est lourd** : 7 phases et plus de 10 pages. L'ancien « mode expert » a été remplacé le 07/12 par des détails dépliables, et il n'y a plus de vrai mode standard.
 7. **Pas de dimension mensuelle ni par usage dans les résultats** : les résultats sont annuels ou en « année type », par sous-bassin pour l'agriculture seulement.
-8. **Variable `MOT_DE_PASSE` globale** en plus des comptes du référentiel : deux mécanismes d'identification coexistent.
+8. **Variable `MOT_DE_PASSE` globale** en plus des comptes du référentiel : deux mécanismes d'identification coexistent. *Traité le 28/12/2026 : avec le référentiel, mot de passe d'accès par PTGE + identification personnelle pour enregistrer ; `MOT_DE_PASSE` ne sert plus que sans référentiel.*
 
 ---
 

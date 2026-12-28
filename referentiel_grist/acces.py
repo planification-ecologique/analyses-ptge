@@ -161,12 +161,14 @@ def regles() -> Dict[Tuple[str, str], List[Regle]]:
             out[("PTGE", "Code")] = [(ADMIN, "all", ""), ("True", "-U", "Le code national d'un PTGE n'est modifiable que par le SGPE.")]
             out[("PTGE", "Animateur")] = [(ADMIN, "all", ""), ("rec.id in user.Moi.PTGE_lecture", "+R", ""),
                                           ("", "none", "Contact réservé aux personnes rattachées à ce PTGE.")]
+            # 28/12/2026 : mot de passe commun d'accès au site TERRITEAU du PTGE, en clair (choix SGPE), lisible du seul SGPE
+            out[("PTGE", "Mot_de_passe_acces")] = [(ADMIN, "all", ""), ("", "none", "Mot de passe d'accès réservé au SGPE.")]
             out[("PTGE", "*")] = [(ADMIN, "all", ""), ("rec.id in user.Moi.PTGE_ecriture", "+RU", ""),
                                   (ACTIF, "+R-CUD", ""),
                                   # liste déroulante des formulaires publiés : annuaire public (Gest'eau), contacts exclus (règle de colonne)
                                   ("user.ShareRef is not None", "+R-CUD", ""), ("", "none", "Compte non habilité.")]
         elif t.id == "Utilisateurs":
-            out[(t.id, "Empreinte_code")] = [(ADMIN, "all", ""), ("", "none", "Réservé au SGPE.")]
+            out[(t.id, "Empreinte_code,Nouveau_mot_de_passe")] = [(ADMIN, "all", ""), ("", "none", "Réservé au SGPE.")]
             out[(t.id, "*")] = [(ADMIN, "all", ""), ("rec.Email == user.Email", "+R", ""), ("", "none", "Annuaire réservé au SGPE.")]
         elif t.id == "Droits_PTGE":
             out[(t.id, "*")] = [(ADMIN, "all", ""), ("rec.Utilisateur == user.Moi.id", "+R", ""),

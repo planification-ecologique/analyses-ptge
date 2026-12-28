@@ -23,7 +23,7 @@ python tests/test_guide_annexe6.py
 
 `requirements.txt` suffit pour l'application. Les scripts de `outils/` (périmètres, RPG, CropWat, etc.) demandent d'autres dépendances (pandas, geopandas, R, …), non listées ici.
 
-Sans `MOT_DE_PASSE`, la consultation et la modification restent ouvertes. En local, le registre du projet (séances, contestations, propositions, journal) est écrit dans `etat/projet_<territoire>.json` (non versionné).
+Sans référentiel Grist ni `MOT_DE_PASSE`, la consultation et la modification restent ouvertes. En local, le registre du projet (séances, contestations, propositions, journal) est écrit dans `etat/projet_<territoire>.json` (non versionné).
 
 La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes` ou `gabarit`) fixe le territoire chargé au démarrage.
 
@@ -33,18 +33,21 @@ La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes`
 2. Domaine sur le service `web`, avec le port du conteneur : `https://<domaine>:8000` (le site répond ensuite sur `https://<domaine>`).
 3. Saisir les variables obligatoires : `MOT_DE_PASSE` et `SECRET_KEY` (valeur aléatoire fixe, par exemple `openssl rand -hex 32`). Le déploiement échoue si l'une manque.
 4. Choisir où est enregistré le registre :
-   - **essai à côté de Render** : laisser `GRIST_API_KEY` et `GRIST_REF_DOC_ID` vides. Le registre est un fichier dans le volume `etat`, conservé d'un déploiement à l'autre, et Grist n'est ni lu ni modifié ;
+   - **essai à côté de Render** : laisser `GRIST_API_KEY` et `GRIST_REF_DOC_ID` vides. Le registre est un fichier dans le volume `etat`, conservé d'un déploiement à l'autre, et Grist n'est ni lu ni modifié ; la consultation est libre et `MOT_DE_PASSE` protège l'écriture ;
    - **remplacement de Render** : reprendre `GRIST_API_KEY`, `GRIST_REF_DOC_ID` et `GRIST_FORMULAIRES` de Render, puis arrêter Render. Deux instances ouvertes à la saisie sur le même Grist s'écrasent : chacune réécrit le registre entier. Les liens « Ouvrir dans TERRITEAU » du Grist (`referentiel_grist/schema.py`) sont à passer à la nouvelle adresse.
 
 ## Déployer sur Render
 
 1. Render › New › Blueprint › ce dépôt (`render.yaml`).
-2. Saisir dans Render les variables secrètes : `MOT_DE_PASSE` (modification du projet ; la consultation reste libre), `GRIST_API_KEY` (Grist › Profil › API, clé du compte technique), `GRIST_REF_DOC_ID` (référentiel national « TERRITEAU – PTGE » : registre des projets et ouverture `/ptge/<code>`) et `GRIST_FORMULAIRES` (liens de partage des formulaires Grist, JSON).
+2. Saisir dans Render les variables secrètes : `GRIST_API_KEY` (Grist › Profil › API, clé d'un compte **propriétaire** du référentiel : elle seule lit les mots de passe d'accès des PTGE), `GRIST_REF_DOC_ID` (référentiel national « TERRITEAU – PTGE » : registre des projets et ouverture `/ptge/<code>`) et `GRIST_FORMULAIRES` (liens de partage des formulaires Grist, JSON).
 3. Le registre est alors enregistré dans la table `Etat_application` du référentiel : il survit aux redémarrages de Render. Pour un PTGE du référentiel, les séances, propositions, contestations et le journal sont aussi reportés dans les tables `Seances`, `Propositions`, `Contestations` et `Journal`.
 
 `GRIST_DOC_ID` désigne l'ancien document « registres des projets ». Il ne sert plus que si `GRIST_REF_DOC_ID` est absent, ou pour un retour arrière avec `TERRITEAU_REGISTRES_ANCIEN=1`.
 
-Si le référentiel Grist est configuré, la connexion se fait par e-mail et code personnel (droits lus dans Grist). Sinon, `MOT_DE_PASSE` protège les modifications.
+Accès quand le référentiel Grist est configuré (28/12/2026) :
+- **consulter** un PTGE, territoires de démonstration compris, demande son mot de passe d'accès commun, saisi par le SGPE dans la fiche Grist du PTGE (colonne `Mot_de_passe_acces`, lisible du seul SGPE). Fiche sans mot de passe : seules les personnes identifiées ayant le droit de lecture l'ouvrent ;
+- **enregistrer** demande l'identification personnelle : e-mail et mot de passe, saisi par le SGPE dans `Utilisateurs.Nouveau_mot_de_passe` (l'application le remplace par son empreinte et vide la case à la première identification) ; les droits sont ceux de `Droits_PTGE` (tout pour le rôle SGPE) ;
+- `MOT_DE_PASSE` est alors ignoré. Sans référentiel (poste de développement, essai Coolify), la consultation est libre et `MOT_DE_PASSE` protège les modifications.
 
 Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`. Sur Coolify (`NON_INDEXE=1`, fixé dans `docker-compose.coolify.yml`), toutes les réponses portent aussi l'en-tête `X-Robots-Tag: noindex, nofollow`, et `/robots.txt` laisse passer les robots pour qu'ils puissent lire cette consigne.
 

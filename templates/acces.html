@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}Accès au PTGE{% endblock %}
+{% block contenu %}
+<div class="fr-container fr-mt-4w fr-mb-6w" style="max-width: 34rem">
+  <h1 class="fr-h3">Accès au PTGE {{ nom_ptge }}</h1>
+  <p class="fr-text--sm">Le site TERRITEAU de chaque PTGE est réservé à ses participants. Saisissez le mot de passe d'accès
+    communiqué par l'animation du PTGE ou par le SGPE.</p>
+  {% if erreur_connexion %}<div class="fr-alert fr-alert--error fr-alert--sm fr-mb-2w"><p>{{ erreur_connexion }}</p></div>{% endif %}
+  {% if code %}
+  <form method="post" action="{{ url_for('acces_ptge') }}">
+    <input type="hidden" name="suite" value="{{ suite }}"><input type="hidden" name="code" value="{{ code }}">
+    <div class="fr-input-group">
+      <label class="fr-label" for="mot_de_passe">Mot de passe d'accès au PTGE</label>
+      <input class="fr-input" type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required autofocus>
+    </div>
+    <button class="fr-btn" type="submit">Accéder</button>
+  </form>
+  {% else %}
+  <div class="fr-alert fr-alert--info fr-alert--sm"><p>Choisissez un PTGE dans la liste en haut de page.</p></div>
+  {% endif %}
+  <p class="fr-text--sm fr-mt-4w">Pour <strong>enregistrer</strong> des modifications, il faut en plus vous identifier avec votre
+    e-mail et votre mot de passe personnel. Si vous avez un compte, l'identification ouvre aussi directement les PTGE auxquels vous
+    êtes rattaché·e : <a href="{{ url_for('identification', suite=suite) }}">s'identifier</a>.</p>
+  <p class="fr-text--xs">Pour consulter un autre PTGE, choisissez-le dans la liste en haut de page.</p>
+</div>
+{% endblock %}

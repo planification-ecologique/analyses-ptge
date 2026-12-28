@@ -85,12 +85,31 @@ def utilisateur(g, email: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def chiffrer_mots_de_passe(g) -> int:
+    """Mots de passe personnels saisis par le SGPE dans Utilisateurs.Nouveau_mot_de_passe (28/12/2026) : remplacés par leur
+    empreinte (Empreinte_code) et effacés, pour qu'aucun ne reste en clair. Renvoie le nombre de comptes traités."""
+    maj = [{"id": u["id"], "Empreinte_code": empreinte(u["Nouveau_mot_de_passe"].strip()), "Nouveau_mot_de_passe": ""}
+           for u in g.lire("Utilisateurs") if (u.get("Nouveau_mot_de_passe") or "").strip()]
+    if maj:
+        g.modifier("Utilisateurs", maj)
+    return len(maj)
+
+
 def identifier(g, email: str, code: str) -> Dict[str, Any]:
-    """Renvoie l'utilisateur si l'e-mail est connu, le compte actif et le code exact ; sinon Refus (message neutre)."""
+    """Renvoie l'utilisateur si l'e-mail est connu, le compte actif et le mot de passe exact ; sinon Refus (message neutre).
+    Le mot de passe saisi par le SGPE respecte la casse ; les anciens codes générés (XXXX-XXXX…) restent acceptés en majuscules."""
+    chiffrer_mots_de_passe(g)
     u = utilisateur(g, email)
-    if not u or not u.get("Actif") or not code_valide((code or "").strip().upper(), u.get("Empreinte_code") or ""):
-        raise Refus("E-mail ou code personnel incorrect, ou compte inactif.")
+    code = (code or "").strip()
+    emp = (u or {}).get("Empreinte_code") or ""
+    if not u or not u.get("Actif") or not (code_valide(code, emp) or code_valide(code.upper(), emp)):
+        raise Refus("E-mail ou mot de passe incorrect, ou compte inactif.")
     return u
+
+
+def mot_de_passe_acces(g, code: str) -> str:
+    """Mot de passe commun d'accès au site TERRITEAU du PTGE (colonne lisible du seul SGPE) ; vide s'il n'est pas défini."""
+    return (fiche(g, code).get("Mot_de_passe_acces") or "").strip()
 
 
 # ---------------------------------------------------------------------------------------------

@@ -6,7 +6,8 @@ Depuis la fiche d'un PTGE dans Grist, le lien **URL TERRITEAU** (`https://app-pt
 
 - **Clé Grist.** L'application lit et écrit Grist **uniquement côté serveur**, avec la clé du compte technique (`GRIST_API_KEY`). Le navigateur ne reçoit jamais la clé.
 - **Droits.** Le code du PTGE dans l'adresse n'est **pas une autorisation**. Le serveur identifie la personne, puis relit ses droits dans `Utilisateurs` et `Droits_PTGE`. Ce sont les mêmes droits que ceux des règles d'accès de Grist.
-- **Identification.** La personne saisit son e-mail et un **code personnel** remis par le SGPE. Grist ne conserve que l'**empreinte** du code (PBKDF2 salé, colonne `Utilisateurs.Empreinte_code`), lisible du seul SGPE.
+- **Accès au PTGE (28/12/2026).** Chaque PTGE, démonstrations comprises, s'ouvre avec un **mot de passe commun**, saisi par le SGPE dans la fiche Grist (`PTGE.Mot_de_passe_acces`, en clair, lisible du seul SGPE par règle d'accès). Changer ce mot de passe ferme dans les deux minutes les accès ouverts avec l'ancien. Une personne identifiée ayant le droit de lecture n'a pas à le saisir.
+- **Identification.** Pour enregistrer, la personne saisit son e-mail et un **mot de passe personnel** remis par le SGPE (saisi dans `Utilisateurs.Nouveau_mot_de_passe`, chiffré puis effacé par l'application ; les anciens codes générés par `referentiel_grist.codes` restent valables). Grist ne conserve que l'**empreinte** du code (PBKDF2 salé, colonne `Utilisateurs.Empreinte_code`), lisible du seul SGPE.
   - Après 5 essais erronés, la connexion est bloquée 15 minutes.
   - Le cahier des charges prévoit OAuth ou ProConnect quand l'instance le permettra. Seul le module d'identification changera alors (`connecteur.identifier`).
 - **Lecture seule.** Une personne qui a seulement le droit de lecture consulte et fait des calculs sans les enregistrer : tout enregistrement est refusé (erreur 403).
