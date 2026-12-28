@@ -444,3 +444,5 @@ a.a-renseigner { background-image: none; text-decoration: underline dotted; curs
 .repere-detail > summary { cursor: pointer; color: #000091; margin-top: .25rem; }
 .repere-liste dd .nature { margin-left: .25rem; }
 
+/* Boutons de zoom des cartes : sans le trait de soulignement que le DSFR dessine sous tous les liens */
+.leaflet-bar a { background-image: none; }
