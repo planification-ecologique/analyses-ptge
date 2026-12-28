@@ -46,7 +46,7 @@ La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes`
 
 Si le référentiel Grist est configuré, la connexion se fait par e-mail et code personnel (droits lus dans Grist). Sinon, `MOT_DE_PASSE` protège les modifications.
 
-Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`.
+Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`. Sur Coolify (`NON_INDEXE=1`, fixé dans `docker-compose.coolify.yml`), toutes les réponses portent aussi l'en-tête `X-Robots-Tag: noindex, nofollow`, et `/robots.txt` laisse passer les robots pour qu'ils puissent lire cette consigne.
 
 Aucune clé ni mot de passe ne doit être écrit dans le dépôt. Les parcelles RPG (`donnees/rpg/*.gpkg`) et certains caches de calcul ne sont pas versionnés : ils se régénèrent avec `outils/`. Les livrables Word/PDF ont été retirés le 09/12/2026.
 

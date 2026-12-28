@@ -11,6 +11,7 @@ services:
       MOT_DE_PASSE: ${MOT_DE_PASSE:?}
       SECRET_KEY: ${SECRET_KEY:?}
       SESSION_SECURISEE: "1"          # cookie de session en https seulement (automatique sur Render, pas ici)
+      NON_INDEXE: "1"                 # en-tête « noindex » sur toutes les réponses : le site reste hors des moteurs de recherche
       TERRITEAU_TERRITOIRE: ${TERRITEAU_TERRITOIRE:-garonne_amont}
       # Facultatives. Sans clé ni document Grist, le registre est un fichier dans le volume « etat ».
       GRIST_API_KEY: ${GRIST_API_KEY:-}
