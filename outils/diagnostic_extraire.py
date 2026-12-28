@@ -239,12 +239,13 @@ def hydrometrie(T):
 def onde(T):
     """Réseau ONDE (OFB) : stations et observations des campagnes estivales (mai à septembre)."""
     b = ",".join(str(round(x, 4)) for x in T.bbox)
-    st = [s for s in hubeau("v1/ecoulement/stations", {"bbox": b}) if T.dedans(s.get("longitude"), s.get("latitude"))]
+    st = [s for s in hubeau("v1/ecoulement/stations", {"bbox": b}) or [] if s and T.dedans(s.get("longitude"), s.get("latitude"))]
     codes = {s["code_station"] for s in st}
     obs = []
     for dep in T.deps:
         obs += [o for o in hubeau("v1/ecoulement/observations", {"code_departement": dep, "fields":
-                "code_station,date_observation,code_ecoulement,libelle_ecoulement,libelle_type_campagne"}) if o["code_station"] in codes]
+                "code_station,date_observation,code_ecoulement,libelle_ecoulement,libelle_type_campagne"}) or []
+                if o and o.get("code_station") in codes and o.get("date_observation")]
     par_an = defaultdict(lambda: defaultdict(int))
     assec_station = defaultdict(int)
     for o in obs:
@@ -531,7 +532,7 @@ def vigieau(zip_chemin, idents):
                 break
             morceau = tampon[a:b] if b >= 0 else tampon[a:]
             tampon = tampon[b:] if b >= 0 else ""
-            code = morceau[21:26]
+            code = morceau[20:25]          # {"commune":{"code":"01001",…
             if code in poids:
                 txt = morceau.rstrip().rstrip(",").rstrip("]").rstrip()
                 rec = json.loads(txt)
