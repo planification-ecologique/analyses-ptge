@@ -44,6 +44,9 @@ LECTURE_LIBRE = {"api_variante", "connexion", "identification", "static"}
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER") or os.environ.get("SESSION_SECURISEE")))
 
+# Déploiement Coolify : en-tête X-Robots-Tag « noindex » sur toutes les réponses (voir ne_pas_indexer et robots)
+NON_INDEXE = os.environ.get("NON_INDEXE") == "1"
+
 
 _BRUT: dict = {}
 
@@ -2294,7 +2297,17 @@ def reinitialiser():
 @app.route("/robots.txt")
 def robots():
     """Les pages publiques ne doivent pas être indexées (prototype)."""
+    if NON_INDEXE:   # un robot bloqué ici ne lirait jamais l'en-tête noindex : on le laisse passer
+        return app.response_class("User-agent: *\nAllow: /\n", mimetype="text/plain")
     return send_from_directory(app.static_folder, "robots.txt", mimetype="text/plain")
+
+
+@app.after_request
+def ne_pas_indexer(reponse):
+    """Consigne pour toutes les réponses, exports, fichiers et erreurs compris (la balise meta ne couvre que les pages)."""
+    if NON_INDEXE:
+        reponse.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return reponse
 
 
 @app.errorhandler(404)

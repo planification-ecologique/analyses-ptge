@@ -1,0 +1,34 @@
+# Déploiement Coolify : ressource « Docker Compose », ce fichier, domaine sur le service « web » (port 8000).
+# Les valeurs se saisissent dans Coolify, jamais ici. Mode d'emploi : README, « Déployer sur Coolify ».
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      # Obligatoires : le déploiement échoue si l'une manque. Sans MOT_DE_PASSE, tout visiteur pourrait modifier le projet.
+      MOT_DE_PASSE: ${MOT_DE_PASSE:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      SESSION_SECURISEE: "1"          # cookie de session en https seulement (automatique sur Render, pas ici)
+      NON_INDEXE: "1"                 # en-tête « noindex » sur toutes les réponses : le site reste hors des moteurs de recherche
+      TERRITEAU_TERRITOIRE: ${TERRITEAU_TERRITOIRE:-garonne_amont}
+      # Facultatives. Sans clé ni document Grist, le registre est un fichier dans le volume « etat ».
+      GRIST_API_KEY: ${GRIST_API_KEY:-}
+      GRIST_REF_DOC_ID: ${GRIST_REF_DOC_ID:-}
+      GRIST_FORMULAIRES: ${GRIST_FORMULAIRES:-}
+      GRIST_SERVEUR: ${GRIST_SERVEUR:-https://docs.getgrist.com}
+    volumes:
+      - etat:/app/etat
+    healthcheck:
+      # Un fichier statique : les pages lisent Grist et répondent 500 s'il est injoignable, ce qui retirerait tout le site.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/static/robots.txt', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 512m
+    cpus: 1
+
+volumes:
+  etat:

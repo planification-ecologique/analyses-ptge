@@ -27,6 +27,15 @@ Sans `MOT_DE_PASSE`, la consultation et la modification restent ouvertes. En loc
 
 La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes` ou `gabarit`) fixe le territoire chargé au démarrage.
 
+## Déployer sur Coolify
+
+1. Coolify › nouvelle ressource › ce dépôt, branche `main`, type **Docker Compose**, fichier `docker-compose.coolify.yml`.
+2. Domaine sur le service `web`, avec le port du conteneur : `https://<domaine>:8000` (le site répond ensuite sur `https://<domaine>`).
+3. Saisir les variables obligatoires : `MOT_DE_PASSE` et `SECRET_KEY` (valeur aléatoire fixe, par exemple `openssl rand -hex 32`). Le déploiement échoue si l'une manque.
+4. Choisir où est enregistré le registre :
+   - **essai à côté de Render** : laisser `GRIST_API_KEY` et `GRIST_REF_DOC_ID` vides. Le registre est un fichier dans le volume `etat`, conservé d'un déploiement à l'autre, et Grist n'est ni lu ni modifié ;
+   - **remplacement de Render** : reprendre `GRIST_API_KEY`, `GRIST_REF_DOC_ID` et `GRIST_FORMULAIRES` de Render, puis arrêter Render. Deux instances ouvertes à la saisie sur le même Grist s'écrasent : chacune réécrit le registre entier. Les liens « Ouvrir dans TERRITEAU » du Grist (`referentiel_grist/schema.py`) sont à passer à la nouvelle adresse.
+
 ## Déployer sur Render
 
 1. Render › New › Blueprint › ce dépôt (`render.yaml`).
@@ -37,7 +46,7 @@ La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes`
 
 Si le référentiel Grist est configuré, la connexion se fait par e-mail et code personnel (droits lus dans Grist). Sinon, `MOT_DE_PASSE` protège les modifications.
 
-Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`.
+Les pages HTML portent `<meta name="robots" content="noindex, nofollow">`. `/robots.txt` répond `User-agent: *` et `Disallow: /`. Sur Coolify (`NON_INDEXE=1`, fixé dans `docker-compose.coolify.yml`), toutes les réponses portent aussi l'en-tête `X-Robots-Tag: noindex, nofollow`, et `/robots.txt` laisse passer les robots pour qu'ils puissent lire cette consigne.
 
 Aucune clé ni mot de passe ne doit être écrit dans le dépôt. Les parcelles RPG (`donnees/rpg/*.gpkg`) et certains caches de calcul ne sont pas versionnés : ils se régénèrent avec `outils/`. Les livrables Word/PDF ont été retirés le 09/12/2026.
 
