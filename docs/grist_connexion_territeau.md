@@ -1,6 +1,6 @@
 # Connexion entre le référentiel Grist et TERRITEAU (phase 3)
 
-Depuis la fiche d'un PTGE dans Grist, le lien **URL TERRITEAU** (`https://app-ptge.onrender.com/ptge/<code>`) ouvre ce PTGE dans l'application. Les données sont préremplies depuis Grist, et les modifications faites dans TERRITEAU y sont renvoyées avec leur historique.
+Depuis la fiche d'un PTGE dans Grist, le lien **URL TERRITEAU** (`https://territeau.planification.dev/ptge/<code>`) ouvre ce PTGE dans l'application. Les données sont préremplies depuis Grist, et les modifications faites dans TERRITEAU y sont renvoyées avec leur historique.
 
 ## Principes de sécurité
 

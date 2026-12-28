@@ -209,7 +209,7 @@ Format des colonnes : `Id` (Type) — libellé ; *formule* si colonne calculée 
   - `Date_derniere_synchronisation` (DateTime)
   - `Statut_synchronisation` (Choice)
   - `Source_recensement` (Text)
-  - `URL_TERRITEAU` (Text) — *formule* : `"https://app-ptge.onrender.com/ptge/" + ($Code or "")`
+  - `URL_TERRITEAU` (Text) — *formule* : `"https://territeau.planification.dev/ptge/" + ($Code or "")`
   - `Nb_livrables` (Int) — *formule* : `len(Livrables.lookupRecords(PTGE=$id))`
   - `Renseignement_pct` (Numeric) — *formule* : `blocs = [Sous_bassins, Volumes, Types_exploitation, Hypotheses, Leviers_valeurs] return round(100.0 * sum(1 for t in blocs if t.lookupOne(PTGE=$id)) / len(blocs…`
   - `Annee_emergence` (Int) — Année d'émergence — *formule* : `import re m = re.search(r"(19|20)\d\d", $Date_emergence or "") return int(m.group(0)) if m else None`
@@ -954,7 +954,7 @@ Format des colonnes : `Id` (Type) — libellé ; *formule* si colonne calculée 
   - `PTGE` (Ref:PTGE)
   - `Scenario_parent` (Ref:Scenarios)
   - `Seance` (Ref:Seances)
-  - `Lien_TERRITEAU` (Text) — *formule* : `"https://app-ptge.onrender.com/ptge/" + ($PTGE.Code or "") + "?scenario=" + ($Code or "")`
+  - `Lien_TERRITEAU` (Text) — *formule* : `"https://territeau.planification.dev/ptge/" + ($PTGE.Code or "") + "?scenario=" + ($Code or "")`
   - `Version_diagnostic` (Ref:Livrables) — Version du diagnostic
   - `Sources_donnees` (RefList:Sources) — Sources des données
   - `Hypotheses_climat` (Text) — Hypothèses climatiques

@@ -136,7 +136,7 @@ T.append(Table("PTGE", "A. Recensement et suivi", "Registre national des PTGE (u
     Col("Calculable_TERRITEAU", "Bool", "Un jeu de données suffisant existe pour lancer les calculs."),
     Col("Jeu_donnees_TERRITEAU", "Text", "Identifiant du jeu de données de l'application (ex. garonne_amont)."),
     Col("Document_Grist_ID", "Text", "Document Grist dédié, si l'option « un document par PTGE » est retenue."),
-    Col("URL_TERRITEAU", "Text", "Lien d'ouverture dans l'application.", lien=True, formula='"https://app-ptge.onrender.com/ptge/" + ($Code or "")'),
+    Col("URL_TERRITEAU", "Text", "Lien d'ouverture dans l'application.", lien=True, formula='"https://territeau.planification.dev/ptge/" + ($Code or "")'),
     Col("Date_derniere_synchronisation", "DateTime", "Dernière synchronisation avec TERRITEAU."),
     Col("Statut_synchronisation", "Choice", "Résultat de la dernière synchronisation.", choices=["ok", "erreur", "jamais"]),
     Col("Nb_livrables", "Int", "Nombre de livrables recensés.", formula="len(Livrables.lookupRecords(PTGE=$id))"),
@@ -392,7 +392,7 @@ T.append(Table("Scenarios", "D. Analyse", "Scénarios enregistrés (référence,
     Col("Identifiant_simulation", "Text", "Identifiant de la dernière simulation enregistrée."),
     Col("Definition_complete", "Text", "Définition complète au format du moteur (JSON) pour rejouer le scénario."),
     Col("Lien_TERRITEAU", "Text", "Ouvre le scénario dans l'application (droits vérifiés par l'application).", lien=True,
-        formula='"https://app-ptge.onrender.com/ptge/" + ($PTGE.Code or "") + "?scenario=" + ($Code or "")')]))
+        formula='"https://territeau.planification.dev/ptge/" + ($PTGE.Code or "") + "?scenario=" + ($Code or "")')]))
 NATURES_ACTION = ["économie d'eau", "mobilisation de stock existant", "nouveau stockage", "substitution", "solution fondée sur la nature",
                   "restauration des milieux", "connaissance et suivi", "gouvernance et animation", "autre"]
 FINANCEURS = ["Agence de l'eau", "Région", "Département", "État", "FEADER", "autre fonds européen", "intercommunalité",
