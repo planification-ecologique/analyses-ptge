@@ -14,6 +14,7 @@ sous-bassins est entièrement rattachée à son sous-bassin principal ; les dern
 (déclarations en cours de traitement).
 
     python outils/recuperer_bnpe_hubeau.py garonne_amont 2012 2023
+    python outils/recuperer_bnpe_hubeau.py garonne_amont 2012 2023 IND     (industrie ; AEP, CAN de même)
 
 Sortie : donnees/prelevements/<id>_bnpe_hubeau.json
          {meta, annees, perimetre: {annee: m³}, sous_bassins: {code hydro: {annee: m³}}, ouvrages: {annee: nb}}
@@ -35,13 +36,15 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DON = os.path.join(RACINE, "donnees")
 CTX = ssl.create_default_context(cafile=certifi.where())
 API = "https://hubeau.eaufrance.fr/api/v1/prelevements/chroniques"
+LIBELLES = {"IRR": "irrigation", "AEP": "eau potable", "IND": "industrie et activités économiques (hors irrigation, hors énergie)",
+            "CAN": "canaux"}
 
 
-def chronique(departement: str, annee: int) -> list:
-    """Toutes les lignes d'irrigation d'un département pour une année (pagination de l'API)."""
+def chronique(departement: str, annee: int, usage: str = "IRR") -> list:
+    """Toutes les lignes d'un usage (IRR, AEP, IND, CAN) d'un département pour une année (pagination de l'API)."""
     out, page = [], 1
     while True:
-        q = urllib.parse.urlencode({"code_departement": departement, "annee": annee, "code_usage": "IRR", "size": 5000,
+        q = urllib.parse.urlencode({"code_departement": departement, "annee": annee, "code_usage": usage, "size": 5000,
                                     "page": page, "fields": "code_ouvrage,code_commune_insee,annee,volume"})
         for essai in range(3):
             try:
@@ -58,14 +61,14 @@ def chronique(departement: str, annee: int) -> list:
         page += 1
 
 
-def main(ident: str, debut: int, fin: int) -> dict:
+def main(ident: str, debut: int, fin: int, usage: str = "IRR") -> dict:
     com = pd.read_csv(os.path.join(DON, "perimetres", f"{ident}_communes.csv"), sep=None, engine="python", dtype={"code": str})
     com["code"] = com["code"].str.zfill(5)
     deps = sorted(com["codeDepartement"].astype(str).str.zfill(2).unique())
     sb_de = dict(zip(com["code"], com["sous_bassin"]))
     res = {"perimetre": {}, "sous_bassins": {}, "ouvrages": {}}
     for an in range(debut, fin + 1):
-        lignes = [l for d in deps for l in chronique(d, an) if l.get("code_commune_insee") in sb_de and l.get("volume")]
+        lignes = [l for d in deps for l in chronique(d, an, usage) if l.get("code_commune_insee") in sb_de and l.get("volume")]
         res["perimetre"][str(an)] = round(sum(l["volume"] for l in lignes))
         res["ouvrages"][str(an)] = len({l["code_ouvrage"] for l in lignes})
         for l in lignes:
@@ -75,17 +78,18 @@ def main(ident: str, debut: int, fin: int) -> dict:
     for s in res["sous_bassins"].values():
         for k in s:
             s[k] = round(s[k])
-    res["meta"] = {"source": "BNPE (OFB, agences de l'eau), API Hub'Eau « Prélèvements en eau », usage irrigation",
+    res["meta"] = {"source": "BNPE (OFB, agences de l'eau), API Hub'Eau « Prélèvements en eau », usage " + LIBELLES.get(usage, usage),
+                   "code_usage": usage,
                    "url": "https://hubeau.eaufrance.fr/page/api-prelevements-eau", "extraction": time.strftime("%Y-%m-%d"),
                    "unite": "m³ prélevés dans l'année", "rattachement": "commune du point de prélèvement, sous-bassin principal de la commune",
                    "communes": len(com), "departements": deps}
     res["annees"] = [str(a) for a in range(debut, fin + 1)]
     dest = os.path.join(DON, "prelevements")
     os.makedirs(dest, exist_ok=True)
-    with open(os.path.join(dest, f"{ident}_bnpe_hubeau.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(dest, f"{ident}_bnpe_hubeau.json" if usage == "IRR" else f"{ident}_bnpe_hubeau_{usage.lower()}.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     return res
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
+    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), *(sys.argv[4:5]))

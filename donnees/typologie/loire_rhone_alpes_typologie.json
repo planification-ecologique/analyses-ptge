@@ -1,0 +1,244 @@
+{
+ "types": [
+  {
+   "id": "T1",
+   "n_calcule": 257,
+   "sau": 119.0,
+   "irr_ha": 46.7,
+   "irr_total_ha": 12021,
+   "sol": "moyen",
+   "ru_mm": 98,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.765,
+    "42425": 0.081,
+    "42445": 0.066,
+    "69445": 0.046,
+    "42168": 0.041,
+    "69194": 0.001,
+    "63425": 0.001
+   },
+   "sous_bassins": {
+    "K06": 0.511,
+    "K07": 0.489
+   },
+   "irrigue": {
+    "mais_grain": 45.3,
+    "soja": 0.2,
+    "sorgho": 1.2
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 74700.0,
+   "uta": 1.6,
+   "aides": 31000.0,
+   "charges_structure": 72700.0,
+   "annuites": 33100.0,
+   "modele_regional": "mais_soja"
+  },
+  {
+   "id": "T3",
+   "n_calcule": 105,
+   "sau": 95.4,
+   "irr_ha": 23.0,
+   "irr_total_ha": 2408,
+   "sol": "superficiel",
+   "ru_mm": 67,
+   "pra": "42189",
+   "pra_detail": {
+    "42189": 0.431,
+    "42193": 0.285,
+    "69445": 0.13,
+    "42425": 0.064,
+    "42445": 0.035,
+    "42192": 0.022,
+    "42190": 0.021,
+    "42191": 0.009,
+    "43425": 0.003,
+    "42170": 0.001
+   },
+   "sous_bassins": {
+    "K08": 0.578,
+    "K09": 0.384,
+    "K10": 0.034
+   },
+   "irrigue": {
+    "mais_grain": 21.4,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 36600.0,
+   "uta": 1.43,
+   "aides": 24800.0,
+   "charges_structure": 58200.0,
+   "annuites": 26500.0,
+   "modele_regional": "mais"
+  },
+  {
+   "id": "T4",
+   "n_calcule": 33,
+   "sau": 114.4,
+   "irr_ha": 27.3,
+   "irr_total_ha": 895,
+   "sol": "moyen",
+   "ru_mm": 93,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.673,
+    "42425": 0.081,
+    "42189": 0.075,
+    "42445": 0.063,
+    "69445": 0.062,
+    "42168": 0.035,
+    "42192": 0.004,
+    "42190": 0.004,
+    "42191": 0.001,
+    "69194": 0.001,
+    "63425": 0.001,
+    "43425": 0.0,
+    "42170": 0.0
+   },
+   "sous_bassins": {
+    "K07": 0.423,
+    "K06": 0.404,
+    "K08": 0.1,
+    "K09": 0.066
+   },
+   "irrigue": {
+    "mais_grain": 13.7,
+    "mais_fourrage": 13.7
+   },
+   "pluvial": {
+    "prairie": 52.2,
+    "ble": 26.1,
+    "tournesol": 8.7
+   },
+   "v_attribue": 43300.0,
+   "uta": 1.92,
+   "aides": 44000.0,
+   "charges_structure": 93300.0,
+   "annuites": 39200.0,
+   "modele_regional": "mais_fourrages"
+  },
+  {
+   "id": "T5",
+   "n_calcule": 0,
+   "sau": 105.8,
+   "irr_ha": 0.0,
+   "sol": "moyen",
+   "pra": "42193",
+   "sous_bassins": {
+    "K06": 0.351,
+    "K07": 0.34,
+    "K09": 0.127,
+    "K08": 0.105,
+    "K05": 0.06,
+    "K10": 0.018
+   },
+   "irrigue": {},
+   "pluvial": {
+    "ble": 52.9,
+    "tournesol": 31.8,
+    "prairie": 21.2
+   },
+   "v_attribue": 0,
+   "uta": 1.3,
+   "aides": 27500.0,
+   "charges_structure": 64600.0,
+   "annuites": 29400.0,
+   "modele_regional": "RICA GC"
+  },
+  {
+   "id": "T6",
+   "n_calcule": 1278,
+   "sau": 114.6,
+   "irr_ha": 0.0,
+   "sol": "superficiel",
+   "pra": "42193",
+   "sous_bassins": {
+    "K07": 0.267,
+    "K09": 0.261,
+    "K06": 0.249,
+    "K08": 0.119,
+    "K05": 0.066,
+    "K10": 0.038
+   },
+   "irrigue": {},
+   "pluvial": {
+    "prairie": 114.6
+   },
+   "v_attribue": 0,
+   "uta": 1.3,
+   "aides": 54400.0,
+   "charges_structure": 48000.0,
+   "annuites": 27700.0,
+   "modele_regional": "RICA bovins viande"
+  }
+ ],
+ "controle": {
+  "surface_irriguee_ha": 15324,
+  "part_t4_communes_elevage": 0.06,
+  "cible_t4": 0.058,
+  "volume_bnpe_2018_m3": 24457804.0,
+  "prelevement_moyen_m3_ha": 1596,
+  "terres_labourables_rpg_ha": 35560,
+  "herbe_rpg_ha": 150671,
+  "labours_irrigants_ha": 40036,
+  "herbe_irrigants_ha": 4329,
+  "rica_gc_moyenne": {
+   "production": 177.95,
+   "ebe": 89.65,
+   "indemnites_assurance": 4.75,
+   "subventions": 27.549999999999997,
+   "sau": 105.85,
+   "uta": 1.3,
+   "fermage": 11.25,
+   "utans": 1.2,
+   "amortissements": 27.9,
+   "approvisionnement": 55.900000000000006,
+   "personnel": 1.6,
+   "charges_externes": 49.45,
+   "charges_financieres": 1.55,
+   "impots": 2.3
+  },
+  "rica_bv_moyenne": {
+   "production": 89.55,
+   "ebe": 55.2,
+   "indemnites_assurance": 1.15,
+   "subventions": 54.4,
+   "sau": 114.55000000000001,
+   "uta": 1.3,
+   "fermage": 9.75,
+   "utans": 1.3,
+   "amortissements": 26.05,
+   "approvisionnement": 41.75,
+   "personnel": 0.6,
+   "charges_externes": 36.55,
+   "charges_financieres": 1.6,
+   "impots": 1.15
+  },
+  "rica_pcpe_moyenne": {
+   "production": 176.64999999999998,
+   "ebe": 74.05,
+   "indemnites_assurance": 2.7,
+   "subventions": 41.75,
+   "sau": 108.45,
+   "uta": 1.95,
+   "fermage": 11.05,
+   "utans": 1.4,
+   "amortissements": 35.599999999999994,
+   "approvisionnement": 58.55,
+   "personnel": 12.5,
+   "charges_externes": 63.0,
+   "charges_financieres": 1.55,
+   "impots": 1.95
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "loire_rhone_alpes",
+  "nom": "PTGE Loire en Rhône-Alpes",
+  "description": "Bassin de la Loire dans le département de la Loire et ses marges : de l'aval de la Semène (Ondaine, barrage de Grangent) au Trambouzan, avec la plaine du Forez, l'Aix et les affluents des monts du Forez et du Lyonnais (sous-secteurs K06 à K09, zones K056 à K059 et K100).",
+  "bbox_wgs84": [3.6, 45.15, 4.7, 46.25],
+  "departements": ["42", "69", "43", "63"],
+  "strict": {
+    "libelle": "Périmètre strict (bassin versant)",
+    "sous_secteurs_hydro": ["K06", "K07", "K08", "K09"],
+    "zones_hydro_ajoutees": ["K056", "K057", "K058", "K059", "K100"],
+    "zones_hydro_exclues": [],
+    "noms_sous_bassins": {"K05": "Loire de la Semène au barrage de Grangent (Ondaine)", "K10": "Loire du Rhins au Trambouzan"},
+    "commentaire": "Zones hydrographiques BD Carthage (Sandre) comprises à 99 % ou plus dans le contour Gest'eau du PTGE (3 994 km² ; le Département annonce 4 000 km²). Calcul TERRITEAU du 27/12/2026, à comparer aux unités de gestion de l'étude HMUC."
+  },
+  "elargi": {"libelle": "Périmètre élargi (identique)", "perimetres_gestion_collective": [], "commentaire": "Aucun périmètre de gestion collective (OUGC) connu sur le périmètre : à vérifier."},
+  "seuil_commune": 0.01,
+  "controle": "Comparer au nombre de communes annoncé par le Département de la Loire (297 communes, page PTGE du site loire.fr).",
+  "sources": ["Sandre, zones hydrographiques BD Carthage 2017", "Sandre, périmètres de gestion collective (sa:PGC_FXX)", "Sandre, communes 2025", "Gest'eau, couche Ptge (07/12/2026)"],
+  "a_valider": "Remplacer les sous-bassins par les unités de gestion de l'étude HMUC (validée par la CLE le 12 juin 2025)."
+}

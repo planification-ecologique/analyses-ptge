@@ -1,0 +1,144 @@
+{
+ "id": "loire_rhone_alpes",
+ "code_ptge": "PTGE04011",
+ "nom": "Loire en Rhône-Alpes",
+ "structure_porteuse": "Département de la Loire",
+ "ougc": "Non disponible : existence d'un OUGC ou d'une AUP non vérifiée (étude HMUC non lue)",
+ "etape_ptge": 2,
+ "agence_eau": "loire_bretagne",
+ "referentiel_rica": "rica_auvergne_rhone_alpes.json",
+ "region_rica": "Auvergne-Rhône-Alpes",
+ "mention_aup": "volumes prélevables non disponibles",
+ "sous_bassins": [
+  {
+   "id": "loire_amont",
+   "nom": "Loire de l'Ondaine au Gand (sud de la plaine du Forez)",
+   "codes": [
+    "K05",
+    "K06"
+   ],
+   "description": "Ondaine, barrage de Grangent, sud de la plaine du Forez et ses affluents (Furan, Coise, Mare…). Agglomération stéphanoise.",
+   "part_retours_etiage": 0.5
+  },
+  {
+   "id": "plaine_forez",
+   "nom": "Loire du Gand à l'Aix (plaine du Forez)",
+   "codes": [
+    "K07"
+   ],
+   "description": "Plaine du Forez : la plus grande part des prélèvements d'irrigation déclarés (BNPE 2018).",
+   "part_retours_etiage": 0.5
+  },
+  {
+   "id": "aix",
+   "nom": "Aix et ses affluents",
+   "codes": [
+    "K08"
+   ],
+   "description": "Bassin de l'Aix (monts de la Madeleine et du Forez).",
+   "part_retours_etiage": 0.4
+  },
+  {
+   "id": "roannais",
+   "nom": "Loire de l'Aix au Trambouzan (Roannais)",
+   "codes": [
+    "K09",
+    "K10"
+   ],
+   "description": "Plaine roannaise, Rhins, Sornin ; prise d'eau du canal de Roanne à Digoin (à vérifier).",
+   "part_retours_etiage": 0.4
+  }
+ ],
+ "sous_bassin_par_defaut": "plaine_forez",
+ "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). Non issue de l'étude HMUC du PTGE : À REMPLACER.",
+ "reduction": {
+  "ougc": [
+   {
+    "nom": "Périmètre du PTGE (volumes autorisés non disponibles)",
+    "codes_bnpe": "reste",
+    "vp_actuel_mm3": null,
+    "vp_cible_mm3": null
+   }
+  ],
+  "annee": 2018
+ },
+ "reduction_nature": "hypothese_provisoire",
+ "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence faute de volume prélevable connu. Ce n'est pas un volume prélevable. Les volumes prélevables issus de l'étude HMUC (validée par la CLE le 12 juin 2025) n'ont pas pu être lus : aucune réduction appliquée. HYPOTHÈSE À REMPLACER.",
+ "note_aep": "BNPE 2018. Le Département indique que 60 % de la population de la Loire dépend de 10 barrages pour l'eau potable (page PTGE, loire.fr).",
+ "note_canaux": "BNPE 2018 (prises des canaux) : 74,2 Mm³ dans le Roannais (sous-secteur K09), en grande partie restitués ; nature de la prise à vérifier.",
+ "milieux": {
+  "doe_m3s": null,
+  "jours_sous_doe_actuel": null,
+  "jours_sous_doe_note": "Non disponible : point nodal, DOE et fréquence de respect à lire dans l'étude HMUC (non lue) et le SDAGE Loire-Bretagne.",
+  "masses_eau_etat_moyen_ou_mauvais": null,
+  "zones_humides_ha": null
+ },
+ "eau_note": "Tarifs des réseaux collectifs à obtenir (canal du Forez notamment, à vérifier).",
+ "typologie": {
+  "T2": [],
+  "T1": [
+   "K06",
+   "K07"
+  ],
+  "note": "Réseau collectif non représenté faute de périmètre vérifié (canal du Forez, à vérifier) : T2 absent. T1 = plaine du Forez (K06, K07) ; T3 = Aix, Roannais et marges ; part des communes d'élevage vers T4."
+ },
+ "noms_types": {
+  "T1": [
+   "Grandes cultures irriguées de la plaine du Forez",
+   "Plaine du Forez",
+   "individuel",
+   {
+    "Enrouleur-canon": 0.7,
+    "Pivot": 0.3
+   },
+   "Pompage sur cours d'eau"
+  ],
+  "T2": [
+   "(absent)",
+   "(absent)",
+   "asa",
+   {
+    "Enrouleur-canon": 1.0
+   },
+   "ASA"
+  ],
+  "T3": [
+   "Grandes cultures irriguées de l'Aix et du Roannais",
+   "Aix et Roannais irrigués",
+   "individuel",
+   {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "Retenue collinaire"
+  ],
+  "T4": [
+   "Polyculture-élevage avec maïs irrigué",
+   "Polyculture-élevage",
+   "individuel",
+   {
+    "Enrouleur-canon": 1.0
+   },
+   "Pompage sur cours d'eau"
+  ],
+  "T5": [
+   "Grandes cultures en sec",
+   "Grandes cultures sec",
+   "aucun",
+   {},
+   ""
+  ],
+  "T6": [
+   "Élevage herbivore des monts du Forez et du Lyonnais",
+   "Élevage herbivore",
+   "aucun",
+   {},
+   ""
+  ]
+ },
+ "enjeux": [],
+ "programme_fichier": null,
+ "part_mais_semence": {},
+ "references_regionales": "RICA Auvergne-Rhône-Alpes 2021-2022 (DRAAF). Typologie des irrigants : structure d'Occitanie reprise faute de typologie régionale publiée (ESTIMATION). Matériel et ressource par type repris de l'Isle : À VÉRIFIER.",
+ "note": "Configuration du PTGE Loire en Rhône-Alpes (ouverture du 27/12/2026), sans les livrables du PTGE (étude HMUC non lue). Sources : Sandre, BNPE, RPG 2024, RA 2020, RICA AURA, page PTGE du Département de la Loire. Enjeux non renseignés : à reprendre du diagnostic."
+}

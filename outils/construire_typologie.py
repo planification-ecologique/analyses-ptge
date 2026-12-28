@@ -80,8 +80,15 @@ def charger(ident="garonne_amont", annee_rpg=2024):
     ru = {c: a / b for c, (a, b) in ru.items() if b > 0}
     bnpe = json.load(open(os.path.join(DON, "prelevements", f"{ident}_bnpe_2018.json"), encoding="utf-8"))
     typo = json.load(open(os.path.join(REF, "typologie_irrigantes_occitanie_2020.json"), encoding="utf-8"))
-    rica = json.load(open(os.path.join(REF, "rica_occitanie.json"), encoding="utf-8"))
+    rica = json.load(open(os.path.join(REF, fichier_rica(ident)), encoding="utf-8"))
     return com, pra, otex, rpg, ra, ru, bnpe, typo, rica
+
+
+def fichier_rica(ident):
+    """Référentiel RICA régional du territoire (clé « referentiel_rica » de la configuration ; Occitanie par défaut)."""
+    f = os.path.join(DON, "configurations", f"{ident}.json")
+    cfg = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+    return cfg.get("referentiel_rica", "rica_occitanie.json")
 
 
 def classe_sol(ru_mm):

@@ -1,0 +1,146 @@
+{
+ "source": {
+  "2022": "DRAAF Auvergne-Rhône-Alpes, SRISE (2024). Agreste L'Essentiel n° 17 : RICA, résultats 2022 en Auvergne-Rhône-Alpes, p. 2 (moyenne pondérée par exploitation, euros 2022). https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/17_essentiel_rica__2022-2.pdf",
+  "2021": "DRAAF Auvergne-Rhône-Alpes, SRISE (2023). Agreste L'Essentiel n° 16 : RICA, résultats 2021 en Auvergne-Rhône-Alpes, p. 2 (euros 2021). https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/16_essentiel_rica__2021.pdf"
+ },
+ "unite": "k€ par exploitation (SAU en ha, UTA en unités)",
+ "note": "Saisie manuelle du tableau publié (27/12/2026), contrôlée par les soldes : valeur ajoutée et EBE recalculés à 0,3 k€ près. UTA = ETP ; utans = ETP moins salariés. Le bulletin 2023 (n° 19) n'a pas pu être téléchargé (erreur 404) : à ajouter. Pas de typologie des irrigants publiée pour la région.",
+ "orientations": {
+  "grandes_cultures": {
+   "2022": {
+    "sau": 106.8,
+    "uta": 1.3,
+    "utans": 1.2,
+    "production": 188.9,
+    "approvisionnement": 62.6,
+    "charges_externes": 51.5,
+    "subventions": 28.2,
+    "indemnites_assurance": 6.3,
+    "fermage": 11.3,
+    "impots": 2.7,
+    "personnel": 1.3,
+    "ebe": 93.8,
+    "amortissements": 28.2,
+    "charges_financieres": 1.6
+   },
+   "2021": {
+    "sau": 104.9,
+    "uta": 1.3,
+    "utans": 1.2,
+    "production": 167.0,
+    "approvisionnement": 49.2,
+    "charges_externes": 47.4,
+    "subventions": 26.9,
+    "indemnites_assurance": 3.2,
+    "fermage": 11.2,
+    "impots": 1.9,
+    "personnel": 1.9,
+    "ebe": 85.5,
+    "amortissements": 27.6,
+    "charges_financieres": 1.5
+   }
+  },
+  "bovins_viande": {
+   "2022": {
+    "sau": 116.2,
+    "uta": 1.3,
+    "utans": 1.3,
+    "production": 95.8,
+    "approvisionnement": 44.0,
+    "charges_externes": 36.7,
+    "subventions": 54.5,
+    "indemnites_assurance": 1.5,
+    "fermage": 10.1,
+    "impots": 1.2,
+    "personnel": 0.6,
+    "ebe": 59.1,
+    "amortissements": 26.0,
+    "charges_financieres": 1.6
+   },
+   "2021": {
+    "sau": 112.9,
+    "uta": 1.3,
+    "utans": 1.3,
+    "production": 83.3,
+    "approvisionnement": 39.5,
+    "charges_externes": 36.4,
+    "subventions": 54.3,
+    "indemnites_assurance": 0.8,
+    "fermage": 9.4,
+    "impots": 1.1,
+    "personnel": 0.6,
+    "ebe": 51.3,
+    "amortissements": 26.1,
+    "charges_financieres": 1.6
+   }
+  },
+  "polyculture_polyelevage": {
+   "2022": {
+    "sau": 107.7,
+    "uta": 1.9,
+    "utans": 1.4,
+    "production": 186.6,
+    "approvisionnement": 63.9,
+    "charges_externes": 66.8,
+    "subventions": 40.6,
+    "indemnites_assurance": 3.4,
+    "fermage": 11.1,
+    "impots": 2.0,
+    "personnel": 12.2,
+    "ebe": 74.6,
+    "amortissements": 35.8,
+    "charges_financieres": 1.5
+   },
+   "2021": {
+    "sau": 109.2,
+    "uta": 2.0,
+    "utans": 1.4,
+    "production": 166.7,
+    "approvisionnement": 53.2,
+    "charges_externes": 59.2,
+    "subventions": 42.9,
+    "indemnites_assurance": 2.0,
+    "fermage": 11.0,
+    "impots": 1.9,
+    "personnel": 12.8,
+    "ebe": 73.5,
+    "amortissements": 35.4,
+    "charges_financieres": 1.6
+   }
+  },
+  "bovins_lait": {
+   "2022": {
+    "sau": 92.4,
+    "uta": 2.0,
+    "utans": 1.7,
+    "production": 223.9,
+    "approvisionnement": 88.1,
+    "charges_externes": 64.4,
+    "subventions": 47.2,
+    "indemnites_assurance": 2.7,
+    "fermage": 8.9,
+    "impots": 1.4,
+    "personnel": 5.7,
+    "ebe": 105.3,
+    "amortissements": 48.7,
+    "charges_financieres": 3.2
+   },
+   "2021": {
+    "sau": 86.2,
+    "uta": 1.9,
+    "utans": 1.6,
+    "production": 183.1,
+    "approvisionnement": 70.4,
+    "charges_externes": 57.2,
+    "subventions": 42.4,
+    "indemnites_assurance": 1.5,
+    "fermage": 8.1,
+    "impots": 1.4,
+    "personnel": 5.4,
+    "ebe": 84.4,
+    "amortissements": 43.6,
+    "charges_financieres": 2.7
+   }
+  }
+ }
+}

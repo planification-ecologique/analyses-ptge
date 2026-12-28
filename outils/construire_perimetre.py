@@ -73,7 +73,9 @@ def construire(ident: str) -> dict:
     # 1. Périmètre strict : zones hydrographiques
     zh = wfs_sandre("sa:ZoneHydro_FXX_Carthage2017", bbox)
     st = conf["strict"]
-    zh = zh[zh["CdSousSecteurHydro"].isin(st["sous_secteurs_hydro"]) & ~zh["CdZoneHydro"].isin(st.get("zones_hydro_exclues", []))]
+    # zones_hydro_ajoutees : zones isolées d'un sous-secteur partiellement compris dans le PTGE (ex. Loire en Rhône-Alpes)
+    zh = zh[(zh["CdSousSecteurHydro"].isin(st["sous_secteurs_hydro"]) | zh["CdZoneHydro"].isin(st.get("zones_hydro_ajoutees", [])))
+            & ~zh["CdZoneHydro"].isin(st.get("zones_hydro_exclues", []))]
     zh = zh.to_crs(L93)
     strict = zh.union_all().buffer(0)
 
