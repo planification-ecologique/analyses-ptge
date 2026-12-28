@@ -65,8 +65,9 @@ et ajoute les données régionales (RICA, références de coûts).
 
 ## 3. Passage de l'existant à cette structure
 
-Aujourd'hui l'application écrit **un registre JSON par PTGE** dans la table `Registres` (et un `Journal`). C'est simple et déjà opérationnel.
-Proposition en trois temps, sans rien casser :
+Depuis le 28/12/2026, l'application écrit **un registre JSON par territoire** dans la table `Etat_application` du référentiel. Les séances, propositions,
+contestations et le journal sont aussi écrits ligne à ligne dans leurs tables. L'ancien document « registres » (table `Registres`) ne sert plus qu'au retour arrière.
+Proposition initiale en trois temps, sans rien casser :
 
 1. **Garder le registre JSON** et ajouter les tables `PTGE`, `Livrables`, `Acces` (recensement national, droits).
 2. **Écrire en clair** les tables les plus utiles hors application : `Volumes`, `Leviers_valeurs`, `Hypotheses`, `Etapes`, `Resultats`,
