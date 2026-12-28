@@ -1,0 +1,82 @@
+{# Détails de la partie 4 repris de l'ancienne page « Résultats et comparaison » (supprimée le 28/12/2026) et tableau des
+{% import "_macros.html" as m with context %}
+   sept effets sur l'eau (arbitrage D5 : jamais additionnés). Importé par analyse_phase.html. #}
+
+{% macro effets_eau(effets_eau, T) -%}
+{% set cles = (effets_eau.values()|first or {}).keys()|list %}
+<div class="fr-table tableau-compact"><table><caption>Effets sur l'eau de chaque scénario face au scénario sans projet (année médiane, Mm³ par an)</caption>
+  <thead><tr><th>Effet</th><th>Périmètre</th>{% for sid in effets_eau %}<th class="num">{{ T[sid].nom }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for k in cles %}{% set ex = (effets_eau.values()|first)[k] %}
+    <tr><td>{{ ex.libelle }} {{ m.source(ex.definition ~ " Unité : " ~ ex.unite ~ ". Période : " ~ ex.periode ~ ".", ex.libelle) }}</td><td class="fr-text--xs">{{ ex.perimetre }}</td>
+      {% for sid, eff in effets_eau.items() %}{% set x = eff[k] %}<td class="num">
+        {% if x.valeur is none %}<span class="fr-text--xs">{{ 'non modélisé' if x.perimetre == 'Non modélisé' else '–' }}</span>
+        {% elif k == 'nouveau_stockage' %}capacité {{ (x.capacite/1e6)|n(2) }}<br><span class="fr-text--xs">stocké {{ (x.stocke/1e6)|n(2) }} · mobilisé {{ (x.mobilise/1e6)|n(2) }}</span>
+        {% else %}{{ (x.valeur/1e6)|n(2, True) }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="fr-text--xs">Chaque ligne a sa définition (icône) ; les lignes ne s'additionnent pas. Le coût par m³ n'est calculé que pour le prélèvement évité.
+  Les effets sur les débits et le déficit au point nodal sont présentés à part, ci-dessous.</p>
+{%- endmacro %}
+
+{% macro hydrologie(hydro, T, g_deficit) -%}
+<h3 class="fr-h6 fr-mt-3w">Volumes et déficit au point nodal, année sèche 1 sur 5</h3>
+<p class="fr-text--sm">Le déficit compare le débit à l'étiage au débit d'objectif (DOE). Il n'est calculé que si le PTGE dispose d'un bilan hydrologique (PGE, étude HMUC) saisi dans ses données.</p>
+{% if g_deficit %}<div class="graphe-detail"><canvas data-graph='{{ g_deficit }}' role="img" aria-label="Déficit à l'étiage au point nodal, par scénario"></canvas></div>{% endif %}
+<div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Volumes et déficit par scénario (année sèche 1 sur 5)</caption>
+  <thead><tr><th>Scénario</th><th class="num">Besoin des cultures</th><th class="num">Volume attribué à l'irrigation</th><th class="num">Prélevé par l'irrigation</th>
+    <th class="num">Consommé (non restitué)</th><th class="num">Depuis un stockage</th><th class="num">Eau potable</th><th class="num">Industrie</th>
+    <th class="num">Prélèvements tous usages</th><th class="num">Déficit au point nodal</th></tr></thead>
+  <tbody>{% for h in hydro %}<tr><th>{{ 'Situation actuelle' if h.id == 'actuel' else ('S0 · Sans projet' if h.id == 'S0' else h.id ~ ' · ' ~ (T[h.id].nom if h.id in T else h.id)) }}</th>
+    <td class="num">{{ h.besoin|n(1) }}</td><td class="num">{{ h.attribue|n(1) }}</td>
+    <td class="num">{{ h.preleve_agri|n(1) }}</td>
+    <td class="num">{{ h.consomme_agri|n(1) }}</td><td class="num">{{ h.depuis_stockage|n(1) }}</td><td class="num">{{ h.aep|n(1) }}</td><td class="num">{{ h.industrie|n(1) }}</td>
+    <td class="num">{{ h.preleve_total|n(1) }}</td>
+    <td class="num">{% if h.deficit is none %}<span class="a-renseigner">à renseigner</span>{% else %}{{ h.deficit|n(1) }}{% if h.id == 'actuel' %}<br><span class="fr-text--xs">historique</span>{% endif %}{% if h.respect %} <span class="fr-badge fr-badge--sm fr-badge--success fr-badge--no-icon">DOE respecté</span>{% endif %}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="fr-text--xs">Millions de m³. Eau potable : prélèvements déclarés (BNPE), augmentés de 4 % à l'horizon (hypothèse démographique forfaitaire, à remplacer par une projection locale), moins les fuites évitées par les scénarios. Industrie : prélèvements déclarés, constants faute de projection.</p>
+{%- endmacro %}
+
+{% macro revenus_types(tab, tids, ids, T, an, ANNEES, lien) -%}
+<h3 class="fr-h6 fr-mt-3w">Revenu et volume prélevé par exploitation type</h3>
+<form method="get" class="fr-mb-1w no-print">{% for k, v in request.args.items() if k != 'annee' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <label class="fr-label" for="an">Type d'année</label>
+  <select class="fr-select" id="an" name="annee" style="max-width:16rem" onchange="this.form.submit()">{% for a, lib in ANNEES[1:] %}<option value="{{ a }}" {% if a == an %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select></form>
+<div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Revenu et volume par type</caption>
+  <thead><tr><th>Type</th>{% for sid in ids %}<th class="num">{{ T[sid].nom if sid in T else ('Sans projet' if sid == 'S0' else sid) }} : revenu (€)</th>{% endfor %}{% for sid in ids %}<th class="num">{{ sid }} : prélevé (m³)</th>{% endfor %}</tr></thead>
+  <tbody>{% for t in tids %}<tr><td>{{ tab['S0'][t].court }} <span class="fr-text--xs">({{ tab['S0'][t].n|n }})</span></td>
+    {% for sid in ids %}{% set x = tab[sid][t] %}<td class="num" {% if x.sous_seuil %}style="color:#CE0500"{% endif %}>{{ x.revenu|n }}{% if sid != 'S0' %}<br>{{ m.delta(x.revenu - tab['S0'][t].revenu, 1, 0) }}{% endif %}</td>{% endfor %}
+    {% for sid in ids %}<td class="num">{{ tab[sid][t].volume_preleve|n }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<p class="fr-text--xs">En rouge : sous le seuil de revenu.</p>
+{%- endmacro %}
+
+{% macro filieres(fil, ids, T) -%}
+<h3 class="fr-h6 fr-mt-3w" id="t-filieres">Filières (année médiane)</h3>
+<div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Filières</caption>
+  <thead><tr><th>Filière</th>{% for sid in ids %}<th class="num">{{ T[sid].nom if sid in T else ('Sans projet' if sid == 'S0' else sid) }}</th>{% endfor %}<th>Seuil</th></tr></thead>
+  <tbody>{% for k, f in fil['S0'].items() %}<tr><td>{{ f.libelle }}</td>{% for sid in ids %}{% set x = fil[sid][k] %}<td class="num" {% if x.sous_seuil %}style="color:#CE0500;font-weight:700"{% endif %}>{{ x.volume|n }} {{ x.unite }}<br><span class="fr-text--xs">{{ (x.part_actuel*100)|n }} % de l'actuel</span></td>{% endfor %}
+    <td>{{ (f.seuil_part*100)|n }} % {{ m.statut(f.statut_seuil) }}</td></tr>{% endfor %}</tbody></table></div>
+{%- endmacro %}
+
+{% macro prix_mais(prix, nom) -%}
+{% if prix and prix.points %}
+<h3 class="fr-h6 fr-mt-3w">Prix du maïs grain</h3>
+<div class="fr-table tableau-compact"><table><caption>{{ nom }} selon le prix du maïs (prix central {{ prix.base|n(0) }} €/t ; référence recalculée au même prix)</caption>
+  <thead><tr><th class="num">Prix (€/t)</th><th class="num">Écart au central</th><th class="num">Revenu des irrigants, référence (M€/an)</th><th class="num">Revenu des irrigants, scénario (M€/an)</th><th class="num">VAN irrigants (M€)</th><th class="num">VAN collectivité (M€)</th><th class="num">Exploitations sous le seuil</th></tr></thead>
+  <tbody>{% for p in prix.points %}<tr{% if p.facteur == 1 %} style="font-weight:700"{% endif %}><td class="num">{{ p.prix|n(0) }}</td><td class="num">{{ ((p.facteur - 1)*100)|round(0)|int }} %</td>
+    <td class="num">{{ p.revenu_ref|mill(1) }}</td><td class="num">{{ p.revenu|mill(1) }}</td><td class="num">{{ p.van_privee|mill(1) }}</td><td class="num">{{ p.van_eco|mill(1) }}</td><td class="num">{{ p.nb_sous_seuil|n(0) }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="fr-text--sm">{% if prix.robuste %}Le signe de la VAN pour la collectivité ne change pas entre −30 % et +30 % sur le prix du maïs.{% else %}Le signe de la VAN pour la collectivité change selon le prix du maïs : la conclusion dépend de cette hypothèse.{% endif %}</p>
+{% endif %}
+{%- endmacro %}
+
+{% macro climat(croise, horizon) -%}
+{% if croise %}
+<h3 class="fr-h6 fr-mt-3w">Avec et sans changement climatique</h3>
+<p class="fr-text--sm">Chaque scénario est calculé deux fois ; les écarts sont mesurés à la référence du <strong>même</strong> climat. « Sans changement climatique » prolonge le climat actuel : il isole ce que le programme apporte indépendamment du réchauffement.</p>
+<div class="fr-table tableau-compact"><table><caption>Croisement scénario × climat (horizon {{ horizon }})</caption>
+  <thead><tr><th rowspan="2">Scénario</th>{% for c, lib in croise.climats %}<th colspan="3" class="fr-text--xs">{{ lib }}</th>{% endfor %}</tr>
+    <tr>{% for c, lib in croise.climats %}<th class="num">VAN collectivité (M€)</th><th class="num">Écart de revenu (M€/an)</th><th class="num">Déficit au point nodal (Mm³)</th>{% endfor %}</tr></thead>
+  <tbody>{% for l in croise.lignes %}<tr><td>{{ l.id }} · {{ l.nom }}</td>{% for c, lib in croise.climats %}{% set x = l.climats.get(c) %}
+    <td class="num">{{ x.van_eco|mill(1) if x and x.van_eco is not none else '–' }}</td><td class="num">{{ x.d_revenu|mill(2) if x and l.id != 'S0' else '–' }}</td>
+    <td class="num">{% if x and x.deficit is not none %}{{ x.deficit|mill(1) }}{% if x.respect %} ✓{% endif %}{% else %}–{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="fr-text--xs">✓ : DOE respecté 4 années sur 5. Sans changement climatique, le déficit de départ est le déficit historique du livrable.</p>
+{% endif %}
+{%- endmacro %}

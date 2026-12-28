@@ -101,14 +101,14 @@ PHASES_INRAE = [
 
 # Matrice des 4 cas (INRAE § 2.2, p. 31-32)
 CAS = [
-    {"cas": 1, "eco": "souhaitable", "fin": "rentable", "verdict": "Réalisable",
-     "texte": "Crée de la valeur pour tous. Peut se faire sans aide particulière."},
-    {"cas": 2, "eco": "souhaitable", "fin": "non rentable", "verdict": "À aider",
-     "texte": "Utile à la collectivité mais perdant pour certains acteurs : trouver des compensations (aides, formation, tarifs différenciés)."},
-    {"cas": 3, "eco": "non souhaitable", "fin": "rentable", "verdict": "À dissuader",
-     "texte": "Rentable pour quelques-uns, détruit de la valeur pour la collectivité. Vérifier par l'analyse multicritère les bénéfices non chiffrés."},
-    {"cas": 4, "eco": "non souhaitable", "fin": "non rentable", "verdict": "Non réalisable",
-     "texte": "Ni utile à la collectivité, ni rentable pour les acteurs : à ne pas retenir."},
+    {"cas": 1, "eco": "souhaitable", "fin": "rentable", "verdict": "Bénéfique pour la société et rentable pour les irrigants",
+     "texte": "Crée de la valeur pour la collectivité et pour les exploitants. Le guide le qualifie de « réalisable »."},
+    {"cas": 2, "eco": "souhaitable", "fin": "non rentable", "verdict": "Bénéfique pour la société, non rentable pour les irrigants",
+     "texte": "Utile à la collectivité mais perdant pour certains acteurs : le guide évoque des compensations (aides, formation, tarifs différenciés)."},
+    {"cas": 3, "eco": "non souhaitable", "fin": "rentable", "verdict": "Rentable pour les irrigants, coût net pour la société",
+     "texte": "Rentable pour quelques-uns, coût net pour la collectivité. Les bénéfices non chiffrés se lisent dans l'analyse multicritère."},
+    {"cas": 4, "eco": "non souhaitable", "fin": "non rentable", "verdict": "Coût net pour la société et pour les irrigants",
+     "texte": "Coût net pour la collectivité et pour les exploitants, hors bénéfices non chiffrés (analyse multicritère)."},
 ]
 
 # --------------------------------------------------------------------------------------------------------------------

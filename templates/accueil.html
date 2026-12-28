@@ -23,7 +23,7 @@
           {% if loop.index0 == gesteau.rang %}aria-current="step"{% endif %}><span>{{ ph }}</span></li>
       {% endfor %}
     </ol>
-    <p class="fr-text--xs fr-mb-0">Avancement : <strong>{{ gesteau.etat }}</strong>{% if gesteau.validation %} · approuvé par le préfet le {{ gesteau.validation }}{% endif %} (maj le {{ gesteau.date_court }})
+    <p class="fr-text--xs fr-mb-0">Avancement : <strong>{{ gesteau.etat }}</strong>{% if gesteau.validation %} · approuvé par le préfet le {{ gesteau.validation }}{% endif %} (Gest'eau, {{ gesteau.date_court }})
       {{ m.source("Étape lue dans le recensement national des PTGE (Gest'eau), puis complétée dans le référentiel Grist à partir des livrables du PTGE trouvés sur Gest'eau ou en ligne.") }}</p>
     {% else %}
     <p class="fr-text--sm">Fiche Gest'eau non rattachée.</p>

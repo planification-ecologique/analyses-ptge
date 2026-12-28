@@ -109,3 +109,31 @@
   window.addEventListener("hashchange", ouvrir);
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", ouvrir); } else { ouvrir(); }
 })();
+// Sommaire « Sur cette page » des parties de l'analyse (refonte lot 4, 28/12/2026) : construit à partir des titres de niveau 2,
+// affiché à partir de trois sections ; ne retire rien de la page.
+document.addEventListener("DOMContentLoaded", function () {
+  var nav = document.querySelector("[data-sommaire]");
+  if (!nav) return;
+  var titres = Array.prototype.filter.call(document.querySelectorAll(".analyse-phase h2"), function (h) {
+    return !h.closest(".guide-bas") && !h.closest("details") && h.offsetParent !== null;
+  });
+  if (titres.length < 3) return;
+  var p = document.createElement("p");
+  p.className = "sommaire-titre";
+  p.textContent = "Sur cette page";
+  var ul = document.createElement("ul");
+  titres.forEach(function (h, i) {
+    if (!h.id) h.id = "section-" + (i + 1);
+    var copie = h.cloneNode(true);
+    copie.querySelectorAll(".source-goutte, .fr-badge, .fr-sr-only").forEach(function (x) { x.remove(); });
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.href = "#" + h.id;
+    a.textContent = copie.textContent.replace(/\s+/g, " ").trim();
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+  nav.appendChild(p);
+  nav.appendChild(ul);
+  nav.hidden = false;
+});

@@ -53,10 +53,10 @@ PHASES: List[Dict[str, Any]] = [
          ("Modèles technico-économiques de simulation (plutôt que d'optimisation) pour chaque type.", "p. 63"),
          ("Filières : flux, enjeux liés à l'irrigation, volumes et valeurs, réintroduits dans le simulateur.", "p. 64-66"),
      ],
-     "rubriques": [("phase", {"n": 2, "_ancre": "d-hypotheses"}, "Hypothèses et trajectoire tendancielle"), ("analyses", {"onglet": "hydrologie"}, "Besoins et volumes, déficit au point nodal"),
+     "rubriques": [("phase", {"n": 2, "_ancre": "d-hypotheses"}, "Hypothèses et trajectoire tendancielle"), ("phase", {"n": 4, "bloc": "eau"}, "Besoins et volumes, déficit au point nodal"),
                    ("diagnostic", {}, "Exploitations fragilisées sans projet")]},
     {"num": 3, "id": "avec_projet", "titre": "Caractérisation des scénarios", "court": "Scénarios", "partie": "§ 1.4 et § 3.5.3, phase 3",
-     "question": "Quels leviers, quels scénarios, et combien d'eau gagnent-ils ? (les coûts sont traités dans l'analyse économique et financière)",
+     "question": "Quels leviers, quels scénarios, et quels effets sur l'eau ? (les coûts sont traités dans l'analyse économique et financière)",
      "recommandations": [
          ("Scénarios de changement minimal (actions « classiques ») et de changement maximal (futur souhaité, backcasting) ; prévoir un marché à options selon leur nombre.", "p. 25-26"),
          ("Dimensionner et localiser chaque action : quelles exploitations, quel volume.", "p. 68"),
@@ -73,13 +73,13 @@ PHASES: List[Dict[str, Any]] = [
          ("Pas d'inflation générale ; seulement les hausses relatives (énergie +2 à 3 %/an).", "p. 73"),
          ("VAN détaillée par acteur, par action et par secteur ; une action à VAN négative est à retirer du programme.", "p. 73, 77"),
          ("Analyse financière (chaque acteur) : flux net de trésorerie actualisé sur 15-20 ans à 6-10 %, ou TRI, ou temps de retour.", "p. 34, 78"),
-         ("Croiser les deux : réalisable, à aider, à dissuader, non réalisable.", "p. 31-32"),
+         ("Croiser les deux : quatre cas selon que le projet est bénéfique pour la société et rentable pour les irrigants.", "p. 31-32"),
          ("Récupération des coûts des ouvrages (fonctionnement ; amortissement de la part non subventionnée).", "p. 35-36"),
          ("Risques : scénarios optimiste, moyen, pessimiste ; sensibilité (prix −20 %…) ; Monte-Carlo.", "p. 79"),
      ],
-     "rubriques": [("analyses", {"onglet": "financier"}, "VAN, financements et coût-efficacité"), ("analyses", {"onglet": "exploitations"}, "Revenu des exploitations"),
-                   ("analyses", {"onglet": "territoire"}, "Filières et économie territoriale"), ("analyses", {"onglet": "hydrologie"}, "Volumes prélevables respectés ?"),
-                   ("analyses", {"onglet": "sensibilite"}, "Sensibilité et robustesse")]},
+     "rubriques": [("phase", {"n": 4, "bloc": "public"}, "VAN, financements et coût-efficacité"), ("phase", {"n": 4, "bloc": "acteurs"}, "Revenu des exploitations"),
+                   ("phase", {"n": 4, "bloc": "acteurs", "_ancre": "t-filieres"}, "Filières et économie territoriale"), ("phase", {"n": 4, "bloc": "eau"}, "Volumes prélevables respectés ?"),
+                   ("phase", {"n": 4, "bloc": "sensibilite"}, "Sensibilité et robustesse")]},
     {"num": 5, "id": "autres_effets", "titre": "Autres effets", "partie": "Chapitre 4",
      "question": "Que la VAN ne dit-elle pas ?",
      "recommandations": [
@@ -89,7 +89,7 @@ PHASES: List[Dict[str, Any]] = [
          ("Effets sociaux : équité, cohésion du territoire, tensions.", "p. 84"),
          ("Grille multicritère pondérée par les parties prenantes ou le COPIL.", "p. 81, 84"),
      ],
-     "rubriques": [("analyses", {"onglet": "amc"}, "Multicritère et répartition des effets"), ("analyses", {"onglet": "hydrologie"}, "Déficit d'étiage")]},
+     "rubriques": [("phase", {"n": 5, "_ancre": "t-matrice"}, "Multicritère et répartition des effets"), ("phase", {"n": 4, "bloc": "eau"}, "Déficit d'étiage")]},
     {"num": 6, "id": "restitution", "titre": "Restitution", "partie": "§ 3.5.5, phase 5",
      "question": "Comment rendre les résultats compréhensibles et discutables ?",
      "recommandations": [
@@ -103,8 +103,7 @@ PHASES: List[Dict[str, Any]] = [
 ]
 
 # Page de l'application -> sous-onglet (pour la navigation)
-PAGE_PHASE = {"projet": 0, "donnees": 0, "carte": 1, "typologie": 1, "diagnostic": 1, "hypotheses": 2,
-              "leviers": 3, "scenarios": 3, "examen_scenario": 3, "analyses": 4, "rapport": 6}
+PAGE_PHASE = {"donnees": 0, "diagnostic": 1, "leviers": 3, "scenarios": 3, "examen_scenario": 3, "rapport": 6}
 
 
 for _p in PHASES:
@@ -538,7 +537,8 @@ def chiffres(n: int, data: Dict[str, Any], etat: Dict[str, Any], calc: Dict[str,
             lignes.append({"id": sid, "nom": noms.get(sid), "origine": s.get("origine"), "statut": s.get("statut"),
                            "n_leviers": len(s.get("leviers", {})) or len((s.get("programme") or {}).get("actions", [])),
                            "capex": _m(ev.get("capex")), "aides": _m(ev.get("aides")), "om": _m(ev.get("om")),
-                           "cout_public": _m(ev.get("cout_public")), "vol": _m(ev.get("vol_gagne")), "erc": _m(ev.get("erc"))})
+                           "cout_public": _m(ev.get("cout_public")), "erc": _m(ev.get("erc")),
+                           "prel_evite": _m((ev.get("effets_eau") or {}).get("prelevements", {}).get("valeur"))})
         return [{"id": "couts", "titre": "Scénarios avec projet et leurs coûts", "tableau": lignes, "erc_pct": ctx["majoration_erc"] * 100}]
     if n == 4:
         couts = chiffres(3, data, etat, calc, ref)
@@ -549,7 +549,8 @@ def chiffres(n: int, data: Dict[str, Any], etat: Dict[str, Any], calc: Dict[str,
             cas = None if ve is None or vp is None else (1 if ve >= 0 and vp >= 0 else 2 if ve >= 0 else 3 if vp >= 0 else 4)
             pn = calc["res"][sid].get("point_nodal")
             lignes.append({"id": sid, "nom": noms.get(sid), "van_eco": _m(ve), "van_privee": _m(vp), "cas": cas,
-                           "cout_m3": (ev["cout_public"] / ev["vol_gagne"] / ctx["duree_analyse"]) if ev.get("vol_gagne") else None,
+                           "cout_m3": (ev["cout_public"] / ev["effets_eau"]["prelevements"]["valeur"] / ctx["duree_analyse"])
+                           if ev.get("effets_eau") and (ev["effets_eau"]["prelevements"]["valeur"] or 0) > 0 else None,
                            "deficit": _m(pn["deficit"]) if pn else None, "respect": pn["respect"] if pn else None,
                            "tri_eco": ev.get("tri_eco"), "retour_eco": ev.get("retour_eco"), "tri_prive": ev.get("tri_prive"),
                            "retour_prive": ev.get("retour_prive"), "aide_eq": ev.get("aide_equilibre_irrigants")})
@@ -590,7 +591,7 @@ def a_completer(n: int, data: Dict[str, Any], etat: Dict[str, Any], calc: Dict[s
             "Hausse relative des prix de l'énergie (+2 à 3 %/an) dans la chronique"],
         5: ["Effets sur les autres usages (lot 6) et coût d'opportunité hydroélectrique (lot 4)",
             "Indicateur de fréquence de traitement (IFT) à la place des dépenses phytosanitaires"],
-        6: ["Restitution avec les financeurs, la DDT(M) et la DREAL : à inscrire dans Animation"],
+        6: ["Restitution avec les financeurs, la DDT(M) et la DREAL : à consigner dans Grist (séances et décisions)"],
     }[n]
     if n == 0 and not etat.get("cout_etude"):
         out.insert(0, "Coût de l'étude économique (à saisir dans « Proportionnalité de l'analyse »)")
@@ -724,7 +725,7 @@ PARAM_LIB = {"adoption": "adoption", "aide": "aide", "deploiement": "déploiemen
 
 
 def synthese_scenarios(data, etat, calc) -> List[Dict[str, Any]]:
-    """Un cadre par scénario : leviers et paramètres, eau gagnée (économisée et mobilisée). Les coûts sont dans la partie 4."""
+    """Un cadre par scénario : leviers et paramètres, effets sur l'eau (sept catégories distinctes). Les coûts sont dans la partie 4."""
     lib = {l["id"]: l["libelle"] for l in data["leviers"]}
     out = []
     for s in etat["scenarios"]:
@@ -748,8 +749,8 @@ def synthese_scenarios(data, etat, calc) -> List[Dict[str, Any]]:
         prog = s.get("programme") or {}
         out.append({"id": s["id"], "nom": s["nom"], "description": s.get("description", ""), "statut": s.get("statut"),
                     "origine": s.get("origine"), "leviers": params, "n_actions": len(prog.get("actions") or []),
-                    "vol_economise": _m(ev.get("vol_economise")), "vol_mobilise": _m(ev.get("vol_mobilise")),
-                    "vol_gagne": _m(ev.get("vol_gagne")), "ajustement_vp": s.get("ajustement_vp_pct")})
+                    "effets": [(x["libelle"], _m(x["valeur"]), x["definition"], x["perimetre"]) for x in (ev.get("effets_eau") or {}).values()],
+                    "ajustement_vp": s.get("ajustement_vp_pct")})
     return out
 
 # --- Parties 4 à 6 : explications vulgarisées des résultats (gouttes) et graphiques d'écart -----------------
@@ -761,13 +762,15 @@ EXPL_ECO = {
     "tri_eco": "Taux de rentabilité interne : le taux d'actualisation pour lequel la VAN serait nulle. S'il dépasse le taux retenu "
                "pour la société, le projet est rentable pour elle. « – » : la VAN reste négative quel que soit le taux.",
     "retour": "Délai de retour : première année où le cumul des gains actualisés dépasse le cumul des coûts. « – » : jamais pendant la durée de l'analyse.",
-    "cout_m3": "Coût public par mètre cube gagné et par an : coût public actualisé ÷ eau gagnée chaque année ÷ durée de l'analyse. "
-               "Il permet de comparer des actions très différentes (goutte-à-goutte, retenue, changement de cultures).",
+    "cout_m3": "Coût public par mètre cube de prélèvement évité et par an : coût public actualisé ÷ prélèvement évité dans le milieu "
+               "chaque année (année médiane) ÷ durée de l'analyse. Calculé seulement sur cet effet : les autres effets sur l'eau "
+               "(besoins, consommation nette, substitution, stockage) ont chacun leur unité et ne sont pas additionnés.",
     "deficit": "Volume qui manquerait encore à la rivière au point nodal, une année sèche sur cinq, pour respecter le débit "
                "d'objectif d'étiage : déficit sans projet, moins l'effet des prélèvements en moins et des actions du programme.",
     "cas": "Les quatre cas du guide INRAE (p. 31-32) croisent la VAN économique (bon pour la société ?) et la VAN financière des "
-           "irrigants (rentable pour eux ?). 1. réalisable ; 2. à aider (bon pour la société mais pas pour les irrigants) ; "
-           "3. à dissuader (rentable pour eux mais coûteux pour la société) ; 4. non réalisable.",
+           "irrigants (rentable pour eux ?). 1. bénéfique pour la société et rentable pour les irrigants ; 2. bénéfique pour la "
+           "société, non rentable pour les irrigants ; 3. rentable pour les irrigants, coût net pour la société ; 4. coût net pour les deux. "
+           "Ces cas décrivent une situation, ils ne valent pas décision.",
     "van_privee": "Flux net de trésorerie actualisé (FNTA) des irrigants : ce que les exploitants gagnent ou perdent en trésorerie "
                   "avec le scénario, aides comprises, sur leur propre horizon (plus court) et avec un taux plus élevé, car un "
                   "exploitant raisonne à 15-20 ans et emprunte cher.",

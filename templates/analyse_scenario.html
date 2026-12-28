@@ -9,7 +9,7 @@
   <h1 class="fr-h3 fr-mb-1w">{{ s.id }} · {{ s.nom }} {{ m.scenario_badge(s) }}</h1>
   <p class="fr-mb-1w">{{ s.description }}</p>
   <p class="fr-text--sm">
-    Origine : {% if s.origine == 'programme' %}programme d'actions adopté (livrable, Grist){% elif s.origine == 'agora' or s.cree_atelier %}créé en atelier (Animation){% if s.parent %}, à partir de {{ s.parent }}{% endif %}{% else %}construit par TERRITEAU{% endif %}
+    Origine : {% if s.origine == 'programme' %}programme d'actions adopté (livrable, Grist){% elif s.origine == 'agora' or s.cree_atelier %}construit en séance{% if s.parent %}, à partir de {{ s.parent }}{% endif %}{% else %}construit par TERRITEAU{% endif %}
     {% if s.nature %} · nature : changement {{ {'minimal': 'minimal', 'intermediaire': 'intermédiaire', 'maximal': 'maximal'}.get(s.nature, s.nature) }}{% endif %}
     {% if s.statut_grist %} · statut dans Grist : « {{ s.statut_grist }} »{% endif %}</p>
 
@@ -17,7 +17,7 @@
   <p>La référence est le scénario sans projet : elle ne s'examine pas, elle sert de point de comparaison. Voir <a href="{{ url_for('phase', n=2) }}">2. Sans projet</a>.</p>
   {% else %}
   {% set x = examen %}{% set ev = x.ev %}
-  {% set cas = {1: ('Réalisable', 'success'), 2: ('À aider', 'info'), 3: ('À dissuader', 'warning'), 4: ('Non réalisable', 'error')}[x.cas] %}
+  {% set cas = CAS_INRAE[x.cas|string] %}
 
   <div class="fr-grid-row fr-grid-row--gutters chiffres">
     <div class="fr-col-12 fr-col-md-6 fr-col-lg-3"><section class="panneau"><p class="fr-text--xs fr-mb-1v">VAN économique ({{ ev.duree }} ans, {{ (calc.ctx.taux_actualisation_collectif*100)|n(1) }} %)</p>
@@ -117,11 +117,15 @@
   {% endif %}
 
   <form method="post" action="{{ url_for('examiner_scenario', sid=sid) }}" class="panneau-gris fr-mt-4w">
+    <h2 class="fr-h6">Décisions du PTGE sur ce scénario</h2>
+    {% if decisions is none %}<p class="fr-text--sm">Les décisions des instances (COPIL, comité de pilotage, CLE) se consignent dans Grist, table « Décisions », en choisissant ce scénario. Ouvrez le PTGE depuis le référentiel pour les voir ici.</p>
+    {% elif not decisions %}<p class="fr-text--sm">Aucune décision enregistrée dans Grist sur ce scénario.</p>
+    {% else %}<ul class="fr-text--sm">{% for d in decisions %}<li><strong>{{ d.instance or 'Instance non précisée' }}</strong>{% if d.date %}, {{ d.date|date_grist }}{% endif %} : {{ d.objet }}{% if d.decision %} – {{ d.decision }}{% endif %}{% if d.statut %} ({{ d.statut }}){% endif %}</li>{% endfor %}</ul>{% endif %}
     <h2 class="fr-h6">Suites de l'examen</h2>
     <ul class="fr-btns-group fr-btns-group--inline-md">
       {% if sid != 'S0' and s.origine != 'programme' and s.statut != 'verifie' %}<li><button class="fr-btn fr-icon-check-line fr-btn--icon-left" name="verifier" value="1">Marquer « vérifié » par le bureau d'études</button></li>{% endif %}
       <li><button class="fr-btn fr-btn--secondary fr-icon-upload-line fr-btn--icon-left" name="resultats" value="1" {% if not grist %}disabled title="PTGE non ouvert depuis le référentiel Grist"{% endif %}>Enregistrer les résultats dans Grist</button></li>
-      {% if s.origine == 'agora' or s.cree_atelier %}<li><a class="fr-btn fr-btn--tertiary" href="{{ url_for('construire_scenario', ouvert=sid) }}">Modifier dans Animation</a></li>{% endif %}
+      {% if sid != 'S0' and s.origine != 'programme' %}<li><a class="fr-btn fr-btn--tertiary" href="{{ url_for('scenarios', edit=sid) }}">Modifier le paramétrage</a></li>{% endif %}
     </ul>
     <p class="fr-text--xs fr-mb-0">Les résultats (VAN, volume prélevé, déficit, critères multicritères) vont dans la table Resultats de Grist, rattachés au scénario, avec la date et l'empreinte des données.
       {% if not grist %}Ouvrez le PTGE depuis le référentiel pour les enregistrer.{% endif %}</p>

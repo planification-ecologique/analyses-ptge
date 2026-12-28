@@ -9,7 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from . import service, textes
+from . import scenario as S, service, textes
 
 BLEU = PatternFill("solid", fgColor="000091")
 GRIS = PatternFill("solid", fgColor="EEEEEE")
@@ -90,8 +90,10 @@ def classeur(data: Dict[str, Any], e: Dict[str, Any], calc: Dict[str, Any]) -> b
                     + [(calc["res"][i]["point_nodal"]["deficit"] / 1e6 if calc["res"][i].get("point_nodal") else None) for i in ids])
     for lib, f in [("VAN économique (M€)", lambda ev: ev["van_eco"] / 1e6), ("VAN y compris effets induits (M€)", lambda ev: ev["van_induit"] / 1e6),
                    ("VAN financière des irrigants (M€)", lambda ev: ev["van_privee"] / 1e6), ("Coût public actualisé (M€)", lambda ev: ev["cout_public"] / 1e6),
-                   ("Investissements (M€)", lambda ev: ev["capex"] / 1e6), ("Coût par m³ gagné (€/m³)", lambda ev: ev["cout_m3"]),
-                   ("Volume gagné en année médiane (Mm³)", lambda ev: ev["vol_gagne"] / 1e6)]:
+                   ("Investissements (M€)", lambda ev: ev["capex"] / 1e6), ("Coût par m³ de prélèvement évité (€/m³)", lambda ev: ev["effets_eau"]["prelevements"]["cout_m3"]),
+                   ] + [(f"{x[1]} en année médiane (Mm³/an)", (lambda k: lambda ev: (ev["effets_eau"][k]["valeur"] / 1e6
+                                                                                    if ev["effets_eau"][k]["valeur"] is not None else None))(x[0]))
+                        for x in S.EFFETS_EAU]:
         rows.append([lib, f"{int(calc['ctx']['duree_analyse'])} ans", None] + [(f(calc["ev"][i]) if calc["ev"].get(i) else None) for i in ids])
     for i, row in enumerate(rows, 2):
         for j, v in enumerate(row, 1):

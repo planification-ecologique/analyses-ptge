@@ -36,7 +36,8 @@
       {% for c in cartes %}<td class="num">{{ c.lignes[i].valeur|n(1 if c.lignes[i].valeur|abs < 100 else 0) }}</td>{% endfor %}</tr>{% endfor %}
       <tr><td>VAN économique (M€)</td>{% for c in cartes %}<td class="num">{{ c.ev.van_eco|mill(1) if c.ev else '–' }}</td>{% endfor %}</tr>
       <tr><td>VAN financière des irrigants (M€)</td>{% for c in cartes %}<td class="num">{{ c.ev.van_privee|mill(1) if c.ev else '–' }}</td>{% endfor %}</tr>
-      <tr><td>Coût par m³ gagné (€/m³)</td>{% for c in cartes %}<td class="num">{{ c.ev.cout_m3|n(2) if c.ev and c.ev.cout_m3 else '–' }}</td>{% endfor %}</tr></tbody></table></div>
+      <tr><td>Coût par m³ de prélèvement évité (€/m³)</td>{% for c in cartes %}{% set pe = (c.ev.effets_eau or {}).get('prelevements') if c.ev else none %}<td class="num">{{ pe.cout_m3|n(2) if pe and pe.cout_m3 is not none else '–' }}</td>{% endfor %}</tr>
+      {% set c1 = (cartes|selectattr('ev')|list or [none])[0] %}{% if c1 and c1.ev.effets_eau %}{% for k, x0 in c1.ev.effets_eau.items() %}<tr><td>{{ x0.libelle }} (Mm³/an, année médiane)</td>{% for c in cartes %}{% set x = c.ev.effets_eau[k] if c.ev else none %}<td class="num">{{ (x.valeur/1e6)|n(2, True) if x and x.valeur is not none else '–' }}</td>{% endfor %}</tr>{% endfor %}{% endif %}</tbody></table></div>
 
   <h2 class="fr-h4">3. Qui paie, qui gagne ?</h2>
   {% for sid, lignes in acteurs.items() %}

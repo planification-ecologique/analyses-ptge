@@ -6,7 +6,7 @@
 <p class="fr-text--sm">Valeurs du modèle qui reposent sur une estimation ou une source hors territoire, avec l'organisme à solliciter.
   Saisissez la valeur obtenue et sa source : elle remplace la valeur de référence dans tous les calculs du PTGE.
   {% if lien %}<strong>Ce PTGE est ouvert depuis le référentiel : chaque saisie est écrite dans Grist (table Hypotheses), avec sa version et le journal des modifications.</strong>
-  {% else %}La saisie est gardée dans le registre du projet (Grist en déploiement), avec le journal des modifications.{% endif %}
+  {% else %}La saisie est gardée dans le registre du projet, avec le journal des modifications.{% endif %}
   Les contacts sont des organismes et des rôles, jamais des personnes nommées.</p>
 {% if message %}<div class="fr-alert fr-alert--info fr-alert--sm fr-mb-2w"><p>{{ message }}</p></div>{% endif %}
 
@@ -18,7 +18,7 @@
   {% for l in lignes %}
   <tr id="x-{{ l.cle|replace('.', '-') }}">
     <td>{{ l.theme }}</td>
-    <td>{{ l.libelle }} {% if l.source %}{{ m.source(l.source) }}{% endif %}<br><code class="fr-text--xs">{{ l.cle }}</code></td>
+    <td>{{ l.libelle }} {% if l.source %}{{ m.source(l.source) }}{% endif %}</td>
     <td class="num">{{ l.defaut if l.defaut is not none else '–' }} {{ l.unite }}</td>
     <td class="fr-text--xs">{{ l.pourquoi }}</td>
     <td class="fr-text--xs"><strong>{{ l.organisme }}</strong><br>{{ l.role }}</td>
@@ -45,7 +45,7 @@
 <p class="fr-text--sm">Ces valeurs valent pour tous les PTGE. Elles se corrigent dans Grist (table Referentiel_irrigation) par la personne habilitée au référentiel national ;
   TERRITEAU les relit à l'ouverture.</p>
 <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Valeurs estimées du référentiel national</caption>
-  <thead><tr><th scope="col">Code</th><th scope="col">Donnée</th><th scope="col">Valeur</th><th scope="col">Précision</th></tr></thead>
-  <tbody>{% for r in nationales %}<tr><td><code class="fr-text--xs">{{ r.code }}</code></td><td>{{ r.libelle }}</td><td class="num">{{ r.valeur }} {{ r.unite }}</td><td class="fr-text--xs">{{ r.precision }}</td></tr>{% endfor %}</tbody>
+  <thead><tr><th scope="col">Donnée</th><th scope="col">Valeur</th><th scope="col">Précision</th></tr></thead>
+  <tbody>{% for r in nationales %}<tr><td>{{ r.libelle }}</td><td class="num">{{ r.valeur }} {{ r.unite }}</td><td class="fr-text--xs">{{ r.precision }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

@@ -58,9 +58,8 @@
       <a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left" href="{{ url_for('connexion', suite=request.path) }}">Se connecter</a>
       {% endif %}
       <ul class="fr-btns-group entete-espaces">
-        <li><a class="fr-btn fr-icon-home-4-line {% if espace == 'accueil' %}espace-actif{% endif %}" href="{{ url_for('accueil') }}">Accueil</a></li>
-        <li><a class="fr-btn fr-icon-compass-3-line {% if espace == 'boussole' %}espace-actif{% endif %}" href="{{ url_for('phase', n=0) }}">Analyse</a></li>
-        <li><a class="fr-btn fr-icon-team-line {% if espace == 'agora' %}espace-actif{% endif %}" href="{{ url_for('animation') }}" title="Animation – espace participatif">Animation</a></li>
+        <li><a class="fr-btn fr-icon-map-pin-2-line {% if espace == 'accueil' %}espace-actif{% endif %}" href="{{ url_for('accueil') }}">Comprendre le territoire</a></li>
+        <li><a class="fr-btn fr-icon-git-branch-line {% if espace == 'boussole' %}espace-actif{% endif %}" href="{{ url_for('phase', n=0) }}">Construire et comparer les scénarios</a></li>
       </ul>
     </div></div>
   </div></div></div>
@@ -77,10 +76,6 @@
         {% endfor %}
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('expertise') }}" {% if page == 'expertise' %}aria-current="page"{% endif %}>Données à expertiser</a></li>
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('methode') }}" {% if page == 'methode' %}aria-current="page"{% endif %}>Méthode</a></li>
-      {% elif espace == 'agora' %}
-        {% for cible, lib, exp in [('animation','Suivi de la démarche',False),('preparer','Préparer un atelier',False),('construire_scenario','Construire un scénario',False),('seance','Animer une séance',False),('repartition','Répartition de l\'eau',True),('registre','Propositions et engagements',False)] %}
-        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for(cible) }}" {% if page == cible %}aria-current="page"{% endif %}>{{ lib }}{% if exp %} <span class="fr-badge fr-badge--sm fr-badge--new fr-ml-1v">expérimental</span>{% endif %}</a></li>
-        {% endfor %}
       {% endif %}
     </ul></nav>
   </div></div>

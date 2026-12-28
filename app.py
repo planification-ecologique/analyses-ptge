@@ -151,6 +151,21 @@ def connecte() -> bool:
     return not MOT_DE_PASSE or session.get("connecte") is True
 
 
+# Refonte lot 4 (28/12/2026) : l'espace Animation sort de la navigation. Ses pages redirigent vers la partie 3 « Scénarios »,
+# où l'on enregistre un scénario construit avec les acteurs (case « construit en séance ») ; les décisions se consignent dans
+# Grist (table Decisions, liée au scénario). Le code et les registres sont conservés (aucune donnée supprimée).
+PAGES_ANIMATION = {"animation", "atelier_gestion", "preparer", "animer", "compte_rendu", "seance", "repartition", "registre",
+                   "synthese", "construire_scenario"}
+
+
+@app.before_request
+def rediriger_animation():
+    if request.method == "GET" and request.endpoint in PAGES_ANIMATION:
+        if request.endpoint == "construire_scenario":
+            return redirect(url_for("scenarios", edit=request.args.get("ouvert")) if request.args.get("ouvert") else url_for("scenarios"))
+        return redirect(url_for("phase", n=3) + "#t-scen")
+
+
 @app.before_request
 def proteger_ecriture():
     if request.method == "POST" and request.endpoint not in LECTURE_LIBRE and not connecte():
@@ -399,6 +414,55 @@ def param_levier(k, v):
 
 app.jinja_env.filters["param_levier"] = lambda v, k: param_levier(k, v)
 app.jinja_env.globals["param_levier"] = param_levier
+
+
+def libelle_levier(lid):
+    """Libellé d'un levier du moteur à partir de son code (fuites_aep -> « Réduction des fuites… »)."""
+    try:
+        return next((l["libelle"] for l in D()["leviers"] if l["id"] == lid), lid)
+    except Exception:
+        return lid
+
+
+app.jinja_env.globals["libelle_levier"] = libelle_levier
+
+# Refonte lot 4 (28/12/2026) : les textes de sources et de méthode viennent des jeux de données et gardent des références
+# techniques (scripts, noms de tables, codes). Elles sont réécrites à l'affichage, hors champs de saisie, sans toucher aux données.
+_TECH = [
+    (re.compile(r"Repris du (?:gabarit|démonstrateur) \(valeur générique\) ?: ?à valider pour "), "Valeur générique, à valider pour "),
+    (re.compile(r"[;,]?\s*voir docs/[\w./-]+"), ""),
+    (re.compile(r"\s*\((?:outils|docs)/[\w./-]+\)"), ""),
+    (re.compile(r"\s*:?\s*\b(?:outils|docs)/[\w./-]+"), ""),
+    (re.compile(r"(?:référentiel|méthode) app_cout_irrigation_v3"), "référentiel national des coûts de l'irrigation"),
+    (re.compile(r"app_cout_irrigation_v3"), "référentiel national des coûts de l'irrigation"),
+    (re.compile(r"table Grist Referentiel_irrigation"), "référentiel des coûts de l'irrigation, dans Grist"),
+    (re.compile(r"\(table Referentiel_irrigation\)"), "(référentiel des coûts de l'irrigation)"),
+    (re.compile(r"\s*\(Hypotheses_ref\)"), ""),
+    (re.compile(r"sa:\w+,?\s*"), ""),
+    (re.compile(r"\s*\(\s*\)"), ""),
+    (re.compile(r" \((?:[a-z]+_)+[a-z0-9]+\)"), ""),
+    (re.compile(r"« ((?:[a-z]+_)+[a-z0-9]+) »"), lambda x: "« " + x.group(1).replace("_", " ") + " »"),
+]
+_HORS_TEXTE = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<input\b[^>]*>|<select\b.*?</select>)", re.S | re.I)
+
+
+def nettoyer_mentions(html: str) -> str:
+    morceaux = _HORS_TEXTE.split(html)
+    for i in range(0, len(morceaux), 2):
+        t = morceaux[i]
+        for rx, r in _TECH:
+            t = rx.sub(r, t)
+        morceaux[i] = t
+    return "".join(morceaux)
+
+
+@app.after_request
+def mentions_lisibles(rep):
+    if rep.mimetype == "text/html" and not rep.direct_passthrough:
+        rep.set_data(nettoyer_mentions(rep.get_data(as_text=True)))
+    return rep
+from moteur.acb import CAS as _CAS_INRAE  # noqa: E402
+app.jinja_env.globals["CAS_INRAE"] = _CAS_INRAE
 IRRIGATION = os.path.normpath(os.path.join(ICI, ".."))
 
 
@@ -587,7 +651,8 @@ def contexte_global():
             "couleur": couleur, "ANNEES": service.ANNEES, "LIEN_GRIST": lien_grist(), "GRIST_PTGE": D().get("_grist"),
             "UTILISATEUR": session.get("utilisateur"), "ALERTE_GRIST": g.get("alerte_grist"), "GUIDE": GI,
             "REFERENTIEL": Grist.disponible(), "FORMULAIRES": {x["cle"]: x["url"] for x in formulaires()},
-            "PEUT_MODIFIER": connecte(), "CHAMPS_TYPE": R.champs_type, "LIRE_CHAMP": R.lire_champ,
+            "PEUT_MODIFIER": connecte(), "CHAMPS_TYPE": lambda t: R.champs_type(t, D()["cultures"]),
+            "NOM_SB": lambda k: next((x["nom"] for x in D()["territoire"]["sous_bassins"] if x["id"] == k), k), "LIRE_CHAMP": R.lire_champ,
             "FINANCEURS": lambda e_: GI.financeurs_ptge(D(), e_), "FINANCEURS_TYPES": GI.FINANCEURS_TYPES, "LIENS_EAU": GI.LIENS_EAU,
             "FILIERES": lambda e_: GI.filieres_ptge(D(), e_), "NON_MARCHANDS": __import__("moteur.catalogue", fromlist=["x"]).NON_MARCHANDS}
 
@@ -1148,6 +1213,22 @@ def construire_scenario():
                            seances=e.get("seances") or [])
 
 
+def _decisions_du_scenario(sid: str):
+    """Décisions du PTGE (table Grist Decisions) qui portent sur ce scénario : None si le PTGE n'est pas ouvert depuis Grist."""
+    lien = lien_grist()
+    if not lien:
+        return None
+    try:
+        cl = referentiel_grist()
+        sc = cl.lire("Scenarios", {"PTGE": [lien["ptge_id"]], "Code": [sid]})
+        if not sc:
+            return []
+        return [{"objet": d.get("Objet"), "instance": d.get("Instance"), "date": d.get("Date_decision"), "decision": d.get("Decision"),
+                 "statut": d.get("Statut_validation")} for d in cl.lire("Decisions", {"PTGE": [lien["ptge_id"]], "Scenario_concerne": [sc[0]["id"]]})]
+    except Exception:   # Grist indisponible : la fiche reste lisible
+        return None
+
+
 @app.route("/analyse/scenario/<sid>")
 def examen_scenario(sid):
     """Fiche d'examen d'un scénario : coûts et bénéfices, VAN, TRI, cas du guide, récupération des coûts."""
@@ -1170,6 +1251,7 @@ def examen_scenario(sid):
                                                      next(x for x in D()["types"] if x["id"] == tid), calc["ctx"]["part_ci_structure"]))
                           for tid, t in calc["res"][sid]["annees"]["mediane"]["types"].items()]
         ctx["g_chron"] = _graphique_chronique(ctx["examen"], calc["ctx"]) if ctx["examen"].get("chronique") else None
+    ctx["decisions"] = _decisions_du_scenario(sid)
     return render_template("analyse_scenario.html", **ctx)
 
 
@@ -1409,17 +1491,8 @@ def synthese(sid):
 # =============================================================================================
 @app.route("/analyse")
 def projet():
-    """Ancien tableau de bord de l'Analyse, masqué (refonte du 08/12/2026) : redirigé vers 0. Cadrage ; ?ancienne=1 le rouvre."""
-    if not request.args.get("ancienne"):
-        return redirect(url_for("phase", n=0))
-    e = etat()
-    hyp = D()["hypotheses"]
-    stats = {}
-    for h in hyp:
-        st = e.get("statuts_valeurs", {}).get(h["cle"], h["statut"])
-        stats[st] = stats.get(st, 0) + 1
-    return render_template("boussole_projet.html", page="projet", espace="boussole", e=e, stats=stats, n_hyp=len(hyp),
-                           manques=accueil_mod.a_completer(D(), g.ref))
+    """Ancienne entrée de l'Analyse : redirige vers 0. Cadrage (page en double supprimée le 28/12/2026)."""
+    return redirect(url_for("phase", n=0))
 
 
 LIBELLES_DONNEES = {"capex_expl": "investissement par exploitation (€)", "capex_ha": "investissement (€/ha)", "capex_m3": "investissement (€/m³)",
@@ -1641,15 +1714,8 @@ def perimetre_conf(ident="garonne_amont"):
 
 @app.route("/analyse/carte")
 def carte():
-    """Carte du territoire : périmètre réel du PTGE (Sandre), sous-bassins et communes.
-    Indicateurs par commune : RPG, irrigation (RA 2020), besoins en eau (CropWat) ; BNPE et résultats de scénarios à venir."""
-    if not request.args.get("ancienne"):   # masquée : la carte est dans 1. Année zéro
-        return redirect(url_for("phase", n=1) + "#t-carte")
-    cc = contexte_carte()
-    if cc is None:
-        return render_template("base.html", page="carte", espace="boussole",
-                               erreur=f"Pas encore de cartographie pour le PTGE {g.ref['nom']} : importez le périmètre dans « Données et territoire ».")
-    return render_template("boussole_carte.html", page="carte", espace="boussole", **cc)
+    """Ancienne page carte : la carte est dans 1. Année zéro (page en double supprimée le 28/12/2026)."""
+    return redirect(url_for("phase", n=1) + "#t-carte")
 
 
 def contexte_carte():
@@ -1711,22 +1777,15 @@ def perimetre_geojson(fichier):
 
 @app.route("/analyse/typologie")
 def typologie():
-    if not request.args.get("ancienne"):   # masquée : les fiches des types sont dans 1. Année zéro
-        return redirect(url_for("phase", n=1) + "#t-types")
-    e = etat()
-    calc = service.calculer(D(), e)
-    return render_template("boussole_typologie.html", page="typologie", espace="boussole", e=e, types=D()["types"],
-                           act=calc["actuel"]["annees"]["mediane"]["types"], cultures=D()["cultures"])
+    """Ancienne page typologie : les fiches des types sont dans 1. Année zéro (page en double supprimée le 28/12/2026)."""
+    return redirect(url_for("phase", n=1) + "#t-types")
 
 
 @app.route("/analyse/hypotheses")
 def hypotheses():
-    if not request.args.get("ancienne"):   # masquée : hypothèses, trajectoires et courbes sont dans 2. Sans projet
-        m = request.args.get("message")
-        return redirect(url_for("phase", n=2, message=m) if m else url_for("phase", n=2))
-    e = etat()
-    return render_template("boussole_hypotheses.html", page="hypotheses", espace="boussole", e=e, hyp=D()["hypotheses"], cadres=S.CADRES,
-                           data=D(), g_traj=graphe_trajectoires(e), cultures=D()["cultures"], message=request.args.get("message"))
+    """Ancienne page hypothèses : elles sont dans 2. Sans projet (page en double supprimée le 28/12/2026)."""
+    m = request.args.get("message")
+    return redirect(url_for("phase", n=2, message=m) if m else url_for("phase", n=2))
 
 
 def graphe_trajectoires(e):
@@ -1822,7 +1881,7 @@ def scenarios():
     e = etat()
     calc = service.calculer(D(), e)
     return render_template("boussole_scenarios.html", page="scenarios", espace="boussole", e=e, leviers=D()["leviers"],
-                           scenarios=service.scenarios_ordonnes(e), calc=calc, edit=request.args.get("edit"))
+                           scenarios=service.scenarios_ordonnes(e), calc=calc, edit=request.args.get("edit"), seances=e.get("seances") or [])
 
 
 @app.post("/analyse/scenario")
@@ -1842,6 +1901,12 @@ def maj_scenario():
     sc["nom"] = request.form.get("nom") or sid
     sc["description"] = request.form.get("description", "")
     sc["ajustement_vp_pct"] = float(request.form.get("ajustement_vp_pct") or 0)
+    if sid != "S0" and "nom" in request.form and request.form.get("description") is not None:   # formulaire de paramétrage
+        if request.form.get("en_seance"):
+            sc["origine"], sc["cree_atelier"] = "agora", True
+            sc["seance"] = int(request.form.get("seance") or 0) or sc.get("seance")
+        elif sc.get("origine") == "agora":
+            sc["origine"] = "boussole"
     if sc.get("origine") == "agora" and request.form.get("verifier"):
         sc["statut"] = "verifie"
     lev = {}
@@ -1871,55 +1936,15 @@ def maj_scenario():
 
 @app.route("/analyse/analyses")
 def analyses():
-    e = etat()
-    calc = service.calculer(D(), e)
+    """Ancienne page « Résultats et comparaison » (supprimée le 28/12/2026) : son contenu est dans 4. Analyse économique et
+    financière (blocs eau, acteurs, coût public, sensibilité) et 5. Autres effets (multicritère)."""
     onglet = request.args.get("onglet", "hydrologie")
-    if onglet == "amc":   # le multicritère est dans la partie 5 « Autres effets » (chapitre 4 du guide)
+    if onglet == "amc":
         return redirect(url_for("phase", n=5) + "#t-matrice")
-    ids = [s["id"] for s in service.scenarios_ordonnes(e) if s["id"] in calc["res"]]
-    sc = request.args.get("scenario") or (ids[1] if len(ids) > 1 else "S0")
-    ctx = {"page": "analyses", "espace": "boussole", "e": e, "calc": calc, "onglet": onglet, "ids": ids, "sc": sc,
-           "noms": {s["id"]: s["nom"] for s in e["scenarios"]}}
-    if onglet == "hydrologie":
-        ctx["hydro"] = service.tableau_hydrologie(calc, ids)
-        pn = [h for h in ctx["hydro"] if h["deficit"] is not None]
-        if pn:
-            ctx["g_deficit"] = graphique("bar", [h["id"] for h in pn], [{"label": "Déficit à l'étiage (Mm³, 1 année sur 5)",
-                                         "data": [round(h["deficit"], 1) for h in pn],
-                                         "backgroundColor": [couleur(h["id"], i) for i, h in enumerate(pn)]}], legende=False, ratio=2.6)
-    elif onglet == "exploitations":
-        an = request.args.get("annee", "mediane")
-        ctx["an"] = an
-        ctx["tab"] = {sid: calc["res"][sid]["annees"][an]["types"] for sid in ids}
-        tids = list(calc["res"]["S0"]["annees"][an]["types"])
-        ctx["tids"] = tids
-        ctx["g"] = graphique("bar", [calc["res"]["S0"]["annees"][an]["types"][t]["court"] for t in tids],
-                             [{"label": ctx["noms"].get(sid, sid), "data": [round(calc["res"][sid]["annees"][an]["types"][t]["revenu"]) for t in tids],
-                               "backgroundColor": couleur(sid, i)} for i, sid in enumerate(ids)], titre_y="Revenu disponible (€ / exploitation)", ratio=2.6)
-    elif onglet == "financier":
-        ctx["acteurs"] = {sid: service.acteurs(calc, sid) for sid in ids if sid != "S0"}
-        pts = [{"label": ctx["noms"].get(sid, sid), "data": [{"x": round(calc["ev"][sid]["van_privee"] / 1e6, 2), "y": round(calc["ev"][sid]["van_eco"] / 1e6, 2)}],
-                "backgroundColor": couleur(sid, i), "pointRadius": 9} for i, sid in enumerate(ids) if sid != "S0"]
-        ctx["g_quad"] = graphique("scatter", [], pts, ratio=1.3, extra={"scales": {
-            "x": {"title": {"display": True, "text": "VAN financière des irrigants (M€)"}},
-            "y": {"title": {"display": True, "text": "VAN économique pour la collectivité (M€)"}}}})
-        ctx["leviers_ce"] = S.cout_efficacite_leviers(calc["ctx"], next(s for s in e["scenarios"] if s["id"] == sc), calc["res"]["S0"]) if sc != "S0" else []
-    elif onglet == "territoire":
-        ctx["fil"] = {sid: calc["res"][sid]["annees"]["mediane"]["filieres"] for sid in ids}
-    elif onglet == "amc":
-        ctx["criteres"] = CRITERES
-        ctx["colleges"] = D()["colleges"]
-    elif onglet == "sensibilite":
-        if sc != "S0":
-            sens = S.sensibilite(D(), e.get("valeurs"), e["reference"], next(s for s in e["scenarios"] if s["id"] == sc))
-            ctx["sens"] = sens
-            ctx["g_sens"] = graphique("bar", [x["parametre"] for x in sens], [
-                {"label": "Hypothèse basse", "data": [round((x["bas"] - x["centre"]) / 1e6, 2) for x in sens], "backgroundColor": "#CE614A"},
-                {"label": "Hypothèse haute", "data": [round((x["haut"] - x["centre"]) / 1e6, 2) for x in sens], "backgroundColor": "#000091"}],
-                horizontal=True, ratio=2.0)
-            ctx["prix"] = service.sensibilite_prix(D(), e, sc)
-        ctx["croise"] = service.croisement_climat(D(), e)
-    return render_template("boussole_analyses.html", **ctx)
+    bloc = {"hydrologie": "eau", "exploitations": "acteurs", "territoire": "acteurs", "financier": "public",
+            "sensibilite": "sensibilite"}.get(onglet, "eau")
+    sc = request.args.get("scenario")
+    return redirect(url_for("phase", n=4, bloc=bloc, focus=sc) if sc else url_for("phase", n=4, bloc=bloc))
 
 
 @app.post("/analyse/cadrage")
@@ -2019,6 +2044,29 @@ def maj_effets_qualitatifs():
     if not connecte():
         abort(403)
     e = etat()
+    if request.form.get("matrice"):   # toute la matrice en une fois (refonte lot 4) : seules les cases changées sont enregistrées
+        n = 0
+        for k, v in request.form.items():
+            if not k.startswith("note:"):
+                continue
+            _, sid, eid = k.split(":", 2)
+            d = e.setdefault("effets_qualitatifs", {}).setdefault(sid, {})
+            if request.form.get(f"retablir:{sid}:{eid}"):
+                if d.pop(eid, None) is not None:
+                    n += 1
+                continue
+            try:
+                note = max(-2, min(2, int(v)))
+            except ValueError:
+                continue
+            justif = request.form.get(f"justif:{sid}:{eid}", "").strip()
+            avant = d.get(eid)
+            if note != int(request.form.get(f"init:{sid}:{eid}", note)) or (justif and justif != (avant or {}).get("justif", "")):
+                d[eid] = {"note": note, "justif": justif, "auteur": auteur(), "date": E.maintenant()[:10]}
+                n += 1
+        if n:
+            E.enregistrer(e, f"Effets qualitatifs mis à jour ({n} cases)", auteur())
+        return redirect(url_for("phase", n=5) + "#t-qualitatif")
     sid, eid = request.form.get("scenario", ""), request.form.get("enjeu", "")
     d = e.setdefault("effets_qualitatifs", {}).setdefault(sid, {})
     if request.form.get("effacer"):
@@ -2168,9 +2216,9 @@ def _page_economie(e, calc, noms, ids):
         out["effets"] = el
         L = el["leviers"]
         if L:
-            et = [x["libelle"] for x in L] + (["Interactions"] if abs(el["interaction_vol"]) > 1e3 else [])
-            vv = [x["vol_gagne"] / 1e6 for x in L] + ([el["interaction_vol"] / 1e6] if abs(el["interaction_vol"]) > 1e3 else [])
-            out["g_eau"] = _cascade(et, vv, "Scénario", titre_y="Mm³ par an (année médiane)")
+            et = [x["libelle"] for x in L] + (["Interactions"] if abs(el["interaction_prel"]) > 1e3 else [])
+            vv = [x["prel_evite"] / 1e6 for x in L] + ([el["interaction_prel"] / 1e6] if abs(el["interaction_prel"]) > 1e3 else [])
+            out["g_eau"] = _cascade(et, vv, "Scénario", titre_y="Prélèvement évité, Mm³ par an (année médiane)")
             et = [x["libelle"] for x in L] + (["Interactions"] if abs(el["interaction_cout"]) > 1e3 else [])
             cc = [x["cout_public"] / 1e6 for x in L] + ([el["interaction_cout"] / 1e6] if abs(el["interaction_cout"]) > 1e3 else [])
             out["g_cout"] = _cascade(et, cc, "Scénario", couleurs=("#B34000", "#18753C"), titre_y="Coût public actualisé (M€)")
@@ -2197,6 +2245,27 @@ def _page_economie(e, calc, noms, ids):
     if bloc == "societe" and focus:
         ex = GI.examen(focus, D(), e, calc)
         out["g_chron"] = _graphique_chronique(ex, calc["ctx"]) if ex.get("chronique") else None
+    # détails repris de l'ancienne page « Résultats et comparaison » (supprimée le 28/12/2026)
+    tous = ["S0"] + [s for s in choix if s != "S0"]
+    if bloc == "eau":
+        out["effets_eau"] = {s: calc["ev"][s]["effets_eau"] for s in choix if (calc["ev"].get(s) or {}).get("effets_eau")}
+        out["hydro"] = service.tableau_hydrologie(calc, tous)
+        pn = [h for h in out["hydro"] if h["deficit"] is not None]
+        if pn:
+            out["g_deficit"] = graphique("bar", [h["id"] for h in pn], [{"label": "Déficit à l'étiage (Mm³, 1 année sur 5)",
+                                         "data": [round(h["deficit"], 1) for h in pn],
+                                         "backgroundColor": [couleur(h["id"], i) for i, h in enumerate(pn)]}], legende=False, ratio=2.6)
+    if bloc == "acteurs":
+        an = request.args.get("annee") if request.args.get("annee") in calc["res"]["S0"]["annees"] else "mediane"
+        out["an"] = an
+        out["tab"] = {s: calc["res"][s]["annees"][an]["types"] for s in tous}
+        out["tids"] = list(calc["res"]["S0"]["annees"][an]["types"])
+        out["fil"] = {s: calc["res"][s]["annees"]["mediane"]["filieres"] for s in tous}
+        out["ids_detail"] = tous
+    if bloc == "sensibilite":
+        if focus:
+            out["prix"] = service.sensibilite_prix(D(), e, focus)
+        out["croise"] = service.croisement_climat(D(), e)
     return out
 
 

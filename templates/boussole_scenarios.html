@@ -7,7 +7,7 @@
   <h1 class="fr-h3">Composer les scénarios</h1>
   <div class="fr-notice fr-notice--info fr-mb-2w"><div class="fr-container"><div class="fr-notice__body"><p class="fr-notice__title fr-text--sm">
     Les scénarios ne prédisent pas l'avenir : ils servent à tester collectivement des hypothèses et ne fixent pas les droits à l'eau.</p></div></div></div>
-  <p>Un scénario combine des leviers, chacun avec un taux d'adoption, un taux d'aide et une durée de déploiement. Les variantes construites en séance dans AGORA arrivent ici avec le statut « exploratoire » : le bureau d'études les vérifie avant de les présenter comme résultats.</p>
+  <p>Un scénario combine des leviers, chacun avec un taux d'adoption, un taux d'aide et une durée de déploiement. Un scénario construit avec les acteurs en séance s'enregistre ici (case « construit avec les acteurs en séance ») ; le bureau d'études le vérifie avant de le présenter comme résultat.</p>
 
   {% for s in scenarios %}
   {% set ev = calc.ev.get(s.id) %}
@@ -34,9 +34,9 @@
       <div class="fr-table tableau-compact"><table><caption>Actions du programme ({{ prog.actions|length }}) – {{ prog.source }}</caption>
         <thead><tr><th>Code</th><th>Action</th><th>Nature</th><th>Prise en compte</th><th class="num">Coût moyen (k€ HT)</th><th class="num">Aides (plafond 80 %)</th><th class="num">Effet annoncé sur le déficit (Mm³)</th></tr></thead>
         <tbody>{% for a in prog.actions %}<tr><td>{{ a.code }}</td><td class="fr-text--xs">{{ a.intitule }}</td><td class="fr-text--xs">{{ a.nature }}</td>
-          <td class="fr-text--xs">{% if a.traduite %}levier « {{ a.levier }} » (calculé par le moteur){% else %}coût et effet du livrable{% endif %}</td>
+          <td class="fr-text--xs">{% if a.traduite %}simulé ({{ libelle_levier(a.levier) }}){% else %}coût et effet du livrable{% endif %}</td>
           <td class="num">{{ (a.cout/1000)|n(0) if a.cout is not none else 'non chiffré' }}</td>
-          <td class="num">{{ (a.taux_aide*100)|round(0)|int }} %{% if a.taux_aide_brut > a.taux_aide %} <span class="fr-text--xs">({{ (a.taux_aide_brut*100)|round(0)|int }} % recensés)</span>{% endif %}</td>
+          <td class="num">{{ (a.taux_aide*100)|round(0)|int }} %{% if a.taux_aide_brut > a.taux_aide %} {{ m.source("Les financements recensés pour cette action atteignent " ~ (a.taux_aide_brut*100)|round(0)|int ~ " % : le taux retenu est plafonné à " ~ (a.taux_aide*100)|round(0)|int ~ " %.", "Taux d'aide") }}{% endif %}</td>
           <td class="num">{{ a.effet_deficit_m3|mill(2) if a.effet_deficit_m3 else '' }}</td></tr>{% endfor %}</tbody></table></div>
       {% else %}
       <form method="post" action="{{ url_for('maj_scenario') }}">
@@ -45,6 +45,10 @@
           <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group"><label class="fr-label" for="nom-{{ s.id }}">Nom</label><input class="fr-input" id="nom-{{ s.id }}" name="nom" value="{{ s.nom }}"></div></div>
           <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group"><label class="fr-label" for="desc-{{ s.id }}">Description</label><input class="fr-input" id="desc-{{ s.id }}" name="description" value="{{ s.description }}"></div></div>
           <div class="fr-col-12 fr-col-md-2"><div class="fr-input-group"><label class="fr-label" for="vp-{{ s.id }}">Ajustement du volume prélevable (%)</label><input class="fr-input" type="number" step="1" id="vp-{{ s.id }}" name="ajustement_vp_pct" value="{{ s.ajustement_vp_pct or 0 }}"></div></div>
+          {% if s.id != 'S0' %}<div class="fr-col-12 fr-col-md-6"><div class="fr-checkbox-group"><input type="checkbox" id="seance-{{ s.id }}" name="en_seance" value="1" {% if s.origine == 'agora' %}checked{% endif %}>
+            <label class="fr-label" for="seance-{{ s.id }}">Construit avec les acteurs en séance<span class="fr-hint-text">Le scénario est enregistré comme « proposé en séance ».</span></label></div></div>
+          {% if seances %}<div class="fr-col-12 fr-col-md-6"><div class="fr-select-group"><label class="fr-label" for="seance-id-{{ s.id }}">Séance</label>
+            <select class="fr-select" id="seance-id-{{ s.id }}" name="seance"><option value="">–</option>{% for se in seances %}<option value="{{ se.id }}" {% if s.seance == se.id %}selected{% endif %}>{{ se.date }} · {{ se.titre }}</option>{% endfor %}</select></div></div>{% endif %}{% endif %}
         </div>
         {% if s.id == 'S0' %}<p class="fr-text--sm">La référence ne comporte aucun levier ; ses hypothèses se règlent dans <a href="{{ url_for('phase', n=2) }}">Hypothèses et référence</a>.</p>
         {% else %}

@@ -1016,6 +1016,57 @@ def temps_retour(flux: List[float], taux: float) -> Optional[int]:
     return None
 
 
+# Effets sur l'eau (arbitrage D5, 28/12/2026) : sept catégories, chacune avec sa définition, jamais additionnées entre elles.
+# « vol_gagne » et « cout_m3 » (somme d'économies et de volumes mobilisés) restent calculés pour la compatibilité des exports
+# anciens mais ne sont plus affichés.
+EFFETS_EAU = [
+    ("besoins", "Réduction des besoins en eau", "Besoin d'irrigation des cultures pour atteindre 95 % du rendement maximal (V95), "
+     "référence moins scénario.", "Agriculture irriguée"),
+    ("prelevements", "Réduction des prélèvements", "Volume prélevé dans le milieu (cours d'eau et nappes) par l'irrigation, l'eau potable "
+     "et l'industrie, hors eau prise dans une retenue ou issue de la REUT, référence moins scénario.", "Usages modélisés"),
+    ("consommation", "Réduction de la consommation nette", "Eau prélevée et non restituée au milieu (évapotranspirée par les cultures), "
+     "référence moins scénario.", "Agriculture irriguée"),
+    ("restitutions", "Évolution des restitutions au milieu", "Retours au milieu pendant l'étiage (pertes des réseaux et drainage "
+     "revenant au cours d'eau), scénario moins référence : une valeur négative signifie moins d'eau rendue.", "Agriculture irriguée"),
+    ("substitution", "Substitution d'une ressource par une autre", "Volume prélevé à l'étiage dans une ressource de substitution "
+     "(retenue remplie hors étiage, eaux usées traitées) au lieu du milieu, scénario moins référence.", "Agriculture irriguée"),
+    ("stocks_existants", "Mobilisation de stocks existants", "Volume lâché depuis des ouvrages existants (barrages, réserves) au profit "
+     "des usages ou du soutien d'étiage.", "Non modélisé"),
+    ("nouveau_stockage", "Création de nouvelles capacités de stockage", "Capacité créée, volume effectivement stocké l'année "
+     "considérée (capacité × taux de remplissage) et volume effectivement mobilisé (livré aux exploitations raccordées).",
+     "Retenues du scénario"),
+]
+
+
+def effets_eau(res: Dict[str, Any], ref: Dict[str, Any], annee: str = "mediane") -> Dict[str, Dict[str, Any]]:
+    """Les sept effets d'un scénario sur l'eau face à la référence, en m³ par an, pour un type d'année (médiane par défaut).
+    Chaque valeur garde sa définition et son périmètre ; aucune somme n'est calculée."""
+    h, hr = res["annees"][annee]["hydro"], ref["annees"][annee]["hydro"]
+    o, orf = res["annees"][annee]["offre"], ref["annees"][annee]["offre"]
+    val = {
+        "besoins": hr["besoin_v95"] - h["besoin_v95"],
+        "prelevements": hr["preleve_milieu_total"] - h["preleve_milieu_total"],
+        "consommation": hr["consomme_agri"] - h["consomme_agri"],
+        "restitutions": h["retours_etiage_agri"] - hr["retours_etiage_agri"],
+        "substitution": h["depuis_stockage"] - hr["depuis_stockage"],
+        "stocks_existants": None,
+        "nouveau_stockage": (o["retenue"] - orf["retenue"]) or 0.0,
+    }
+    cap = None
+    lev = res.get("leviers") or {}
+    if "retenue" in lev:
+        cap = lev["retenue"].get("volume_mm3", 0) * 1e6
+    out = {}
+    for cle, lib, definition, perimetre in EFFETS_EAU:
+        out[cle] = {"libelle": lib, "definition": definition, "perimetre": perimetre, "unite": "m³/an",
+                    "periode": "année " + {"mediane": "médiane", "seche": "sèche", "tres_seche": "très sèche"}.get(annee, annee),
+                    "valeur": val[cle]}
+    out["nouveau_stockage"].update({"capacite": cap, "stocke": o["retenue"] if cap else None,
+                                    "mobilise": (h["retenue_livree"] - hr["retenue_livree"]) if cap else None,
+                                    "valeur": o["retenue"] if cap else None})
+    return out
+
+
 def evaluer(ctx, res: Dict[str, Any], ref: Dict[str, Any], scenario: Optional[Dict[str, Any]] = None,
             ref_def: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Écarts à la référence et indicateurs économiques et financiers.
@@ -1084,6 +1135,11 @@ def evaluer(ctx, res: Dict[str, Any], ref: Dict[str, Any], scenario: Optional[Di
     cout_annuel = sum(x["capex"] * annualisation(r, x["duree"]) for x in couts["par_levier"].values()) + couts["om"]
     cout_m3 = cout_annuel / vol_gagne if vol_gagne > 0 else None
 
+    effets = effets_eau(res, ref)
+    # coût par m³ : seulement pour un effet physique précis (D5), ici le prélèvement évité dans le milieu, dénominateur explicite
+    pe = effets["prelevements"]["valeur"]
+    effets["prelevements"]["cout_m3"] = cout_annuel / pe if pe and pe > 0 else None
+
     # répartition des pertes entre types (dispersion des écarts de revenu en %)
     dist = {}
     for tid, t in res["types_esp"].items():
@@ -1094,7 +1150,7 @@ def evaluer(ctx, res: Dict[str, Any], ref: Dict[str, Any], scenario: Optional[Di
     return {"delta": d, "delta_annees": d_annees, "flux_eco": flux_eco, "van_eco": van_eco, "van_induit": van_induit,
             "van_privee": van_priv, "delta_ebe_irrigants": d_ebe_irr, "cout_public": cout_public,
             "cout_annuel": cout_annuel, "vol_economise": vol_economise, "vol_mobilise": vol_mobilise,
-            "vol_gagne": vol_gagne, "cout_m3": cout_m3, "deploiement": deploiement, "valeur_residuelle": residuel, "duree": N, "ecarts_revenu_pct": dist,
+            "vol_gagne": vol_gagne, "cout_m3": cout_m3, "effets_eau": effets, "deploiement": deploiement, "valeur_residuelle": residuel, "duree": N, "ecarts_revenu_pct": dist,
             "flux_net_eco": flux_net, "flux_net_prive": flux_p, "chronique": chron,
             "tri_eco": tri(flux_net), "tri_prive": tri(flux_p), "retour_eco": temps_retour(flux_net, r),
             "retour_prive": temps_retour(flux_p, rp), "aide_equilibre_irrigants": aide_equilibre,
@@ -1142,10 +1198,12 @@ def cout_efficacite_leviers(ctx, scenario, ref, ref_def: Optional[Dict[str, Any]
         ev = evaluer(ctx, res, ref, sc, ref_def)
         out.append({"id": lid, "libelle": ctx["leviers"][lid]["libelle"], "famille": ctx["leviers"][lid]["famille"],
                     "vol_gagne": ev["vol_gagne"], "cout_annuel": ev["cout_annuel"], "cout_m3": ev["cout_m3"],
+                    "effets_eau": ev["effets_eau"], "prel_evite": ev["effets_eau"]["prelevements"]["valeur"],
+                    "cout_m3_prel": ev["effets_eau"]["prelevements"]["cout_m3"],
                     "van_eco": ev["van_eco"], "van_privee": ev["van_privee"], "cout_public": ev["cout_public"],
                     "delta_revenu": ev["delta"]["revenu"], "quadrant": ev["quadrant"],
                     "aide_equilibre_irrigants": ev["aide_equilibre_irrigants"]})
-    out.sort(key=lambda x: (x["cout_m3"] is None, x["cout_m3"] or 0))
+    out.sort(key=lambda x: (x["cout_m3_prel"] is None, x["cout_m3_prel"] or 0))
     return out
 
 

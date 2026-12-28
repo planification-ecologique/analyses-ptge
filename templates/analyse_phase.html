@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
+{% import "_resultats_detail.html" as RD with context %}
 {% block titre %}{{ ph.num }}. {{ ph.titre }}{% endblock %}
 {% block entete %}{% if carte %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endif %}{% endblock %}
 
@@ -38,12 +39,12 @@
 <div class="fr-table tableau-compact fr-mb-0"><table>
   <caption class="fr-sr-only">{{ gr.titre }}</caption>
   <thead><tr><th>Scénario</th><th>Origine</th><th class="num">Actions</th><th class="num">Investissement (M€)</th><th class="num">dont ERC (M€) {{ m.source("Majoration des investissements d'infrastructure (retenues, réutilisation, stockage) pour la séquence éviter-réduire-compenser : " ~ (gr.erc_pct|n(0)) ~ " % (guide p. 69-70). Littérature : 5 à 10 % du coût de l'opération (rapport CGEDD n° 011090-01, 2017) ; environ 16 % pour la retenue de Sivens (rapport CGEDD n° 009953-01, 2014). Testé en sensibilité.") }}</th><th class="num">dont aides (M€)</th>
-    <th class="num">Fonctionnement (M€/an)</th><th class="num">Coût public actualisé (M€)</th><th class="num">Eau gagnée (Mm³/an)</th><th>Détail</th></tr></thead>
+    <th class="num">Fonctionnement (M€/an)</th><th class="num">Coût public actualisé (M€)</th><th class="num">Prélèvements évités (Mm³/an) {{ m.source("Volume prélevé dans le milieu par l'irrigation, l'eau potable et l'industrie, référence moins scénario, année médiane. Les autres effets sur l'eau sont dans la partie 4, bloc « Impact sur la ressource en eau ».", "Prélèvements évités") }}</th><th>Détail</th></tr></thead>
   <tbody>{% for l in gr.tableau %}
     <tr><td class="col-scenario"><strong>{{ l.id }}</strong> {{ l.nom }}</td>
-      <td>{% if l.origine == 'programme' %}programme adopté{% elif l.origine == 'agora' %}créé en atelier{% else %}bureau d'études{% endif %}</td>
+      <td>{% if l.origine == 'programme' %}programme adopté{% elif l.origine == 'agora' %}construit en séance{% else %}bureau d'études{% endif %}</td>
       <td class="num">{{ l.n_leviers }}</td><td class="num">{{ l.capex|n(1) }}</td><td class="num">{{ l.erc|n(2) }}</td><td class="num">{{ l.aides|n(1) }}</td>
-      <td class="num">{{ l.om|n(2) }}</td><td class="num">{{ l.cout_public|n(1) }}</td><td class="num">{{ l.vol|n(1) }}</td>
+      <td class="num">{{ l.om|n(2) }}</td><td class="num">{{ l.cout_public|n(1) }}</td><td class="num">{{ l.prel_evite|n(2, True) if l.prel_evite is not none else '–' }}</td>
       <td><a class="fr-link fr-text--sm" href="{{ url_for('examen_scenario', sid=l.id) }}">Coûts et bénéfices</a></td></tr>
   {% endfor %}</tbody></table></div>
 {%- endmacro %}
@@ -52,7 +53,8 @@
 <div class="fr-container fr-mt-3w analyse-phase">
   <p class="fr-text--sm fr-mb-1v">Analyse · partie {{ ph.num }} sur {{ GUIDE.PHASES|length - 1 }}</p>
   <h1 class="fr-h2 fr-mb-1w">{{ ph.num }}. {{ ph.titre }}</h1>
-  <p class="fr-text--lead fr-mb-3w">{{ ph.question }}</p>
+  <p class="fr-text--lead fr-mb-2w">{{ ph.question }}</p>
+  <nav class="sommaire-page no-print fr-mb-3w" aria-label="Sur cette page" data-sommaire hidden></nav>
   {% if message %}<div class="fr-alert fr-alert--info fr-alert--sm fr-mb-3w"><p>{{ message }}</p></div>{% endif %}
   {% set G = {} %}{% for gr in groupes %}{% if gr.id %}{% set _ = G.update({gr.id: gr}) %}{% endif %}{% endfor %}
 
@@ -203,7 +205,7 @@
           <tr><th scope="row">Sol {{ m.source(SRC_TYPE.sol) }}</th><td>{{ t.sol }}</td></tr>
           <tr><th scope="row">Accès à l'eau {{ m.source(SRC_TYPE.acces) }}</th><td>{{ t.acces }}{% if t.source_eau %} ({{ t.source_eau }}){% endif %}</td></tr>
           <tr><th scope="row">Efficience {{ m.source(SRC_TYPE.efficience) }}</th><td>{{ (t.efficience*100)|n }} %{% if t.materiel %} · parc : {% for k, v in t.materiel.items() %}{{ k }} {{ (v*100)|n }} %{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</td></tr>
-          <tr><th scope="row">Sous-bassins {{ m.source(SRC_TYPE.sous_bassins) }}</th><td>{% for k, v in t.sous_bassins.items() %}{{ k }} {{ (v*100)|n }} %{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+          <tr><th scope="row">Sous-bassins {{ m.source(SRC_TYPE.sous_bassins) }}</th><td>{% for k, v in t.sous_bassins.items() %}{{ NOM_SB(k) }} {{ (v*100)|n }} %{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
           <tr><th scope="row">Assolement {{ m.source(SRC_TYPE.assolement) }}</th><td>{% for cu, ha in t.irrigue.items() %}{{ cultures[cu].libelle }} irrigué {{ ha|n(1) }} ha ; {% endfor %}{% for cu, ha in t.pluvial.items() %}{{ cultures[cu].libelle }} {{ ha|n(1) }} ha{% if not loop.last %} ; {% endif %}{% endfor %}</td></tr>
           <tr><th scope="row">Volume attribué {{ m.source(SRC_TYPE.v_attribue) }}</th><td>{{ t.v_attribue|n }} m³{% if t.taux_conso_hist %} (consommé à {{ (t.taux_conso_hist*100)|n }} % en moyenne){% endif %}</td></tr>
           {% if t.uta %}<tr><th scope="row">Travail (UTA) {{ m.source("Unités de travail annuel : nombre de personnes à temps plein sur l'exploitation, familiales et salariées (RICA par type).") }}</th><td>{{ t.uta|n(1) }}</td></tr>{% endif %}
@@ -218,7 +220,7 @@
           {% if r.part_sous_seuil is defined %}<tr><th scope="row">Part sous le seuil {{ m.source("Les revenus des exploitations d'un même type sont dispersés autour du revenu moyen : on suppose une loi normale dont l'écart-type vaut la moitié de l'EBE moyen (hypothèse « dispersion des revenus », à caler sur les quartiles du RICA). On compte donc la part des exploitations du type sous le seuil, et non tout ou rien.", "Part sous le seuil") }}</th><td>{{ (r.part_sous_seuil*100)|n }} %</td></tr>{% endif %}
         </tbody></table></div>
       <p class="fr-text--xs fr-mb-0 fr-mt-1v">Situation actuelle, année médiane, en € par exploitation.{% if t.modifie_localement %} <strong>Fiche modifiée localement.</strong>{% endif %}</p>
-      {% call m.depliant("Modifier les paramètres de la fiche", "animateur ou bureau d'études ; les valeurs précédentes sont gardées") %}
+      {% call m.depliant("Modifier les paramètres de la fiche") %}
         {% set mods = (e.types_modifs or {}).get(t.id, {}) %}
         <form method="post" action="{{ url_for('maj_type', tid=t.id) }}">
           <div class="fr-table tableau-compact fr-mb-1w"><table><caption class="fr-sr-only">Paramètres modifiables du type {{ t.id }}</caption>
@@ -414,7 +416,7 @@
       <thead><tr><th>Paramètre</th><th class="num">Valeur</th><th>Source</th><th>Modifier</th></tr></thead>
       <tbody>{% for h in hyp %}{% set v = e.valeurs.get(h.cle, h.valeur) %}
         {% set st = e.get('statuts_valeurs', {}).get(h.cle, h.statut) %}{% set reg = (e.hypotheses_registre or {}).get(h.cle, {}) %}{% set pv = GRIST_PTGE.provenance.get('hyp:' + h.cle, {}) if GRIST_PTGE else {} %}
-        <tr id="h-{{ h.cle|replace('.', '-') }}"><td>{{ h.libelle }} {{ m.source("Statut : " ~ (STATUTS[st].libelle if st in STATUTS else (st or '–')) ~ ". Échelle : " ~ (h.echelle or '–') ~ ". Méthode : " ~ (h.methode or '–') ~ ". Confiance : " ~ (CONFIANCE[h.confiance] if h.confiance in CONFIANCE else '–') ~ ". Plage plausible : " ~ (h.min if h.min is not none else '?') ~ " à " ~ (h.max if h.max is not none else '?') ~ " " ~ (h.unite or '') ~ "." ~ (" Validation : " ~ reg.etat ~ (" (" ~ reg.instance ~ ")" if reg.instance else '') ~ "." if reg.etat else '') ~ (" Provenance : " ~ pv.origine ~ (" · " ~ pv.statut if pv.statut else '') ~ (" · v" ~ pv.version if pv.version else '') ~ "." if pv.origine else ''), "Détail de l'hypothèse") }}<br><span class="fr-text--xs">{{ h.categorie }}</span></td>
+        <tr id="h-{{ h.cle|replace('.', '-') }}"><td>{{ h.libelle }} {{ m.source("Statut : " ~ (STATUTS[st].libelle if st in STATUTS else (st or '–')) ~ ". Échelle : " ~ (h.echelle or '–') ~ ". Méthode : " ~ (h.methode or '–') ~ ". Confiance : " ~ (CONFIANCE[h.confiance] if h.confiance in CONFIANCE else '–') ~ ". Plage plausible : " ~ (h.min if h.min is not none else '?') ~ " à " ~ (h.max if h.max is not none else '?') ~ " " ~ (h.unite or '') ~ "." ~ (" Validation : " ~ (ETATS_HYP[reg.etat][0] if reg.etat in ETATS_HYP else reg.etat) ~ (" (" ~ reg.instance ~ ")" if reg.instance else '') ~ "." if reg.etat else '') ~ (" Provenance : " ~ pv.origine ~ (" · " ~ pv.statut if pv.statut else '') ~ (" · v" ~ pv.version if pv.version else '') ~ "." if pv.origine else ''), "Détail de l'hypothèse") }}<br><span class="fr-text--xs">{{ h.categorie }}</span></td>
           <td class="num">{{ v }} {{ h.unite }}{% if h.cle in e.valeurs %}<br><span class="fr-text--xs">défaut {{ h.valeur }}</span>{% endif %}</td>
           <td class="fr-text--xs">{{ e.get('sources_valeurs', {}).get(h.cle) or h.source }}{% if h.annee %} ({{ h.annee }}){% endif %}</td>
           <td>{% if PEUT_MODIFIER and h.valeur is number %}
@@ -441,7 +443,7 @@
       {% endfor %}</tbody></table></div>
     {% call m.depliant("Courbes rendement-volume provisoires", "pour le bureau d'études : Y0, Ymax, V95 par sol", id="d-courbes") %}
       <p class="fr-text--xs">Rendement selon le volume apporté : Y(V) = Y0 + (Ymax − Y0)(1 − e<sup>−kV</sup>), k = ln 20 / V95. Utilisées seulement
-        quand l'abaque (CropWat provisoire, puis OPTIRRIG) ne couvre pas la culture ; voir <code>docs/OPTIRRIG.md</code>.</p>
+        quand l'abaque (CropWat provisoire, puis OPTIRRIG) ne couvre pas la culture.</p>
       <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Courbes rendement-volume</caption>
         <thead><tr><th>Culture</th>{% for s in ['superficiel','moyen','profond'] %}<th class="num">Sol {{ s }} : Y0 / Ymax / V95</th>{% endfor %}</tr></thead>
         <tbody>{% for cid, c in cultures.items() %}<tr><td>{{ c.libelle }} ({{ c.unite }})</td>
@@ -548,14 +550,15 @@
     <div class="scen-grille">
       {% for s in scen %}
       <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">
-        <p class="fr-text--xs fr-mb-0">{{ s.id }} · {% if s.origine == 'programme' %}programme adopté{% elif s.origine == 'agora' %}créé en atelier{% else %}scénario type{% endif %} {{ m.validation(s.statut) }}</p>
+        <p class="fr-text--xs fr-mb-0">{{ s.id }} · {% if s.origine == 'programme' %}programme adopté{% elif s.origine == 'agora' %}construit en séance{% else %}scénario type{% endif %} {{ m.validation(s.statut) }}</p>
         <h3 class="fr-h6 fr-mb-1v">{{ s.nom }}</h3>
         <p class="fr-text--xs">{{ s.description|truncate(220) }}</p>
         {% if s.leviers %}<ul class="fr-text--xs fr-mb-1w">{% for lib, p in s.leviers %}<li><strong>{{ lib }}</strong>{% if p %} : {{ p }}{% endif %}</li>{% endfor %}</ul>
         {% elif s.n_actions %}<p class="fr-text--xs">{{ s.n_actions }} actions du programme.</p>{% endif %}
         {% if s.ajustement_vp %}<p class="fr-text--xs">Volume prélevable : {{ s.ajustement_vp }} %</p>{% endif %}
-        <p class="scen-eau fr-mb-0">Eau gagnée : <strong>{{ s.vol_gagne|n(1) if s.vol_gagne is not none else '–' }} Mm³/an</strong>
-          {{ m.source("Économisée (prélèvements en moins) : " ~ (s.vol_economise|n(2) if s.vol_economise is not none else '–') ~ " Mm³/an ; mobilisée (stockage, substitution, réutilisation) : " ~ (s.vol_mobilise|n(2) if s.vol_mobilise is not none else '–') ~ " Mm³/an. Comparaison au scénario sans projet, année moyenne.") }}</p>
+        {% if s.effets %}<dl class="scen-eau fr-text--xs fr-mb-0">{% for lib, v, definition, perimetre in s.effets if v %}
+          <div><dt>{{ lib }} {{ m.source(definition ~ " Périmètre : " ~ perimetre ~ ". Année médiane, face au scénario sans projet.", lib) }}</dt><dd><strong>{{ v|n(2, True) }} Mm³/an</strong></dd></div>{% endfor %}</dl>
+        <p class="fr-text--xs fr-mb-0">Effets distincts, non additionnés ; ceux qui sont nuls ne sont pas affichés.</p>{% endif %}
         {% if PEUT_MODIFIER and s.origine != 'programme' %}<a class="fr-link fr-text--xs" href="{{ url_for('scenarios', edit=s.id) }}">Modifier le paramétrage</a>{% endif %}
       </article>
       {% endfor %}
@@ -565,7 +568,7 @@
       <div class="fr-input-group fr-col fr-mb-0"><label class="fr-label" for="nouveau">Créer un scénario</label><input class="fr-input" id="nouveau" name="nom" placeholder="Nom du scénario" required></div>
       <button class="fr-btn fr-icon-add-line fr-btn--icon-left">Créer</button>
     </form>{% endif %}
-    <p class="fr-text--xs fr-mt-1w">Un scénario peut aussi être proposé en atelier : <a href="{{ url_for('construire_scenario') }}">Animation, construire un scénario</a>.</p>
+    <p class="fr-text--xs fr-mt-1w">Un scénario construit avec les acteurs en séance s'enregistre ici : cochez « construit en séance » dans son paramétrage.</p>
   </section>
 
 {# =================================================================== 4. ÉCONOMIQUE ET FINANCIÈRE #}
@@ -592,7 +595,7 @@
     {# 1. société #}
     <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='societe') }}">
       <h3 class="fr-h6 fr-mb-1v">Pour la société <span class="fr-text--xs">VAN économique</span></h3>
-      <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set l = T[sid] %}<strong>{{ l.nom }}</strong> : {{ l.van_eco|n(1, True) }} M€{% if l.cas %} ({{ {1:'réalisable',2:'à aider',3:'à dissuader',4:'non réalisable'}[l.cas] }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set l = T[sid] %}<strong>{{ l.nom }}</strong> : {{ l.van_eco|n(1, True) }} M€{% if l.cas %} (cas {{ l.cas }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
       <div class="graphe-encadre"><canvas data-graph='{{ g_van }}' role="img" aria-label="VAN économique par scénario"></canvas></div>
       <p class="fr-text--xs fr-mb-0">Positive : le scénario crée plus de valeur ajoutée (agriculture et filières) qu'il ne coûte.</p></a></div>
     {# 2. irrigants #}
@@ -609,16 +612,16 @@
     {# 4. coût public #}
     <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='public') }}">
       <h3 class="fr-h6 fr-mb-1v">Coût public et coût-efficacité</h3>
-      <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set v = calc.ev[sid] %}<strong>{{ T[sid].nom }}</strong> : {{ (v.cout_public/1e6)|n(1) }} M€{% if v.cout_m3 is not none %}, {{ v.cout_m3|n(2) }} €/m³{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set v = calc.ev[sid] %}<strong>{{ T[sid].nom }}</strong> : {{ (v.cout_public/1e6)|n(1) }} M€{% set pe = (v.effets_eau or {}).get('prelevements') %}{% if pe and pe.cout_m3 is not none %}, {{ pe.cout_m3|n(2) }} € par m³ de prélèvement évité{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
       {% if g_cout %}<div class="graphe-encadre"><canvas data-graph='{{ g_cout }}' role="img" aria-label="Cascade du coût public par action"></canvas></div>
-      <p class="fr-text--xs fr-mb-0">Cascade : coût public actualisé de chaque action de {{ T[focus].nom }}. €/m³ : coût annuel complet par m³ de prélèvement évité (à besoin constant) ou mobilisé.</p>
+      <p class="fr-text--xs fr-mb-0">Cascade : coût public actualisé de chaque action de {{ T[focus].nom }}. € par m³ : coût annuel complet (investissement annualisé et fonctionnement) ÷ prélèvement évité dans le milieu.</p>
       {% else %}<p class="fr-text--xs fr-mb-0">Pas de détail par action pour {{ T[focus].nom }} (programme lu dans un livrable).</p>{% endif %}</a></div>
     {# 5. eau #}
     <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='eau') }}">
       <h3 class="fr-h6 fr-mb-1v">Impact sur la ressource en eau</h3>
       {% if eau_focus %}<p class="fr-text--sm fr-mb-1w"><strong>{{ T[focus].nom }}</strong>, année sèche 1/5 : prélèvements agricoles {{ eau_focus.preleve|n(2, True) }} Mm³, impact net à l'étiage {{ eau_focus.etiage|n(2, True) }} Mm³.</p>{% endif %}
-      {% if g_eau %}<div class="graphe-encadre"><canvas data-graph='{{ g_eau }}' role="img" aria-label="Cascade de l'eau gagnée par action"></canvas></div>{% endif %}
-      <p class="fr-text--xs fr-mb-0">Cascade : prélèvement évité à besoin constant ou volume mobilisé, action par action (année médiane). L'efficience ne crée pas d'eau à redistribuer : elle baisse le prélèvement pour un même besoin.</p></a></div>
+      {% if g_eau %}<div class="graphe-encadre"><canvas data-graph='{{ g_eau }}' role="img" aria-label="Cascade du prélèvement évité par action"></canvas></div>{% endif %}
+      <p class="fr-text--xs fr-mb-0">Cascade : prélèvement évité dans le milieu, action par action (année médiane). Le détail présente les sept effets sur l'eau séparément (besoins, prélèvements, consommation nette, restitutions, substitution, stocks, nouveau stockage).</p></a></div>
     {# 6. sensibilité #}
     <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='sensibilite') }}">
       <h3 class="fr-h6 fr-mb-1v">Sensibilité et robustesse</h3>
@@ -659,7 +662,7 @@
     <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">VAN économique</caption>
       <thead><tr><th>Scénario</th><th class="num">VAN économique (M€) {{ m.source(EXPL_ECO.van_eco, "VAN économique") }}</th><th class="num">TRI économique {{ m.source(EXPL_ECO.tri_eco, "TRI") }}</th>
         <th class="num">Retour (ans) {{ m.source(EXPL_ECO.retour, "Délai de retour") }}</th><th class="num">Déficit d'étiage (Mm³) {{ m.source(EXPL_ECO.deficit, "Déficit au point nodal") }}</th><th>Cas du guide {{ m.source(EXPL_ECO.cas, "Les quatre cas") }}</th></tr></thead>
-      <tbody>{% for sid in choix %}{% set l = T[sid] %}{% set cas = {1: ('Réalisable', 'success'), 2: ('À aider', 'info'), 3: ('À dissuader', 'warning'), 4: ('Non réalisable', 'error')}.get(l.cas) %}
+      <tbody>{% for sid in choix %}{% set l = T[sid] %}{% set cas = CAS_INRAE.get(l.cas|string) if l.cas else none %}
         <tr><td class="col-scenario"><a href="{{ url_for('examen_scenario', sid=l.id) }}"><strong>{{ l.id }}</strong> {{ l.nom }}</a></td><td class="num">{{ l.van_eco|n(1) }}</td>
           <td class="num">{% if l.tri_eco is not none %}{{ (l.tri_eco*100)|n(1) }} %{% else %}–{% endif %}</td><td class="num">{{ l.retour_eco if l.retour_eco is not none else '–' }}</td>
           <td class="num">{{ valeur(l.deficit, '', 1) }}</td><td>{% if cas %}<span class="fr-badge fr-badge--sm fr-badge--{{ cas[1] }}">{{ l.cas }}. {{ cas[0] }}</span>{% endif %}</td></tr>
@@ -689,36 +692,41 @@
     <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Acteurs</caption><thead><tr><th>Acteur</th><th>Coûts</th><th>Bénéfices</th><th class="num">Solde (M€/an)</th></tr></thead>
       <tbody>{% for a in acteurs_eco[sid] %}<tr><td>{{ a.acteur }}</td><td class="fr-text--xs">{{ a.couts }}</td><td class="fr-text--xs">{{ a.benefices }}</td><td class="num">{{ a.solde|n(2, True) if a.solde is not none else 'non monétarisé' }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
 
+    {% if tab %}{{ RD.revenus_types(tab, tids, ids_detail, T, an, ANNEES, lien_eco) }}{% endif %}
+    {% if fil %}{{ RD.filieres(fil, ids_detail, T) }}{% endif %}
+
   {% elif bloc == 'public' %}
     {% if G.couts %}{{ table_couts(G.couts) }}{% endif %}
     {% if g_cout %}<h3 class="fr-h6 fr-mt-3w">Cascade du coût public de {{ T[focus].nom }}</h3><div class="graphe-detail"><canvas data-graph='{{ g_cout }}' role="img" aria-label="Cascade du coût public par action"></canvas></div>{% endif %}
     {% if effets and effets.leviers %}
     <div class="fr-table tableau-compact"><table><caption>Chaque action de {{ T[focus].nom }} évaluée seule</caption>
-      <thead><tr><th>Action</th><th class="num">Coût public actualisé (M€)</th><th class="num">Coût annuel complet (M€/an)</th><th class="num">Eau gagnée (Mm³/an)</th><th class="num">€ par m³</th><th class="num">VAN économique (M€)</th><th class="num">VAN financière des irrigants (M€)</th><th>Cas du guide (p. 31)</th><th class="num">Aide qui équilibre leur FNTA</th></tr></thead>
-      <tbody>{% for x in effets.leviers %}{% set q = x.quadrant %}<tr><td>{{ x.libelle }}</td><td class="num">{{ (x.cout_public/1e6)|n(2) }}</td><td class="num">{{ (x.cout_annuel/1e6)|n(2) }}</td><td class="num">{{ (x.vol_gagne/1e6)|n(2) }}</td>
-        <td class="num">{{ x.cout_m3|n(2) if x.cout_m3 is not none else '–' }}</td><td class="num">{{ (x.van_eco/1e6)|n(1, True) }}</td><td class="num">{{ (x.van_privee/1e6)|n(1, True) }}</td>
-        <td>{% if q %}<span class="fr-badge fr-badge--sm fr-badge--{{ {'1': 'success', '2': 'info', '3': 'warning', '4': 'error'}[q.cas] }}">{{ q.cas }}. {{ q.libelle }}</span>{% endif %}
+      <thead><tr><th>Action</th><th class="num">Coût public actualisé (M€)</th><th class="num">Coût annuel complet (M€/an)</th><th class="num">Prélèvement évité (Mm³/an)</th><th class="num">€ par m³ de prélèvement évité</th><th class="num">VAN économique (M€)</th><th class="num">VAN financière des irrigants (M€)</th><th>Cas du guide (p. 31)</th><th class="num">Aide qui équilibre leur FNTA</th></tr></thead>
+      <tbody>{% for x in effets.leviers %}{% set q = x.quadrant %}<tr><td>{{ x.libelle }}</td><td class="num">{{ (x.cout_public/1e6)|n(2) }}</td><td class="num">{{ (x.cout_annuel/1e6)|n(2) }}</td><td class="num">{{ (x.prel_evite/1e6)|n(2, True) }}</td>
+        <td class="num">{{ x.cout_m3_prel|n(2) if x.cout_m3_prel is not none else '–' }}</td><td class="num">{{ (x.van_eco/1e6)|n(1, True) }}</td><td class="num">{{ (x.van_privee/1e6)|n(1, True) }}</td>
+        <td>{% if q %}<span class="fr-badge fr-badge--sm fr-badge--{{ CAS_INRAE[q.cas][1] }}">cas {{ q.cas }}</span> <span class="fr-text--xs">{{ q.libelle }}</span>{% endif %}
           {% if x.id in NON_MARCHANDS %}<br><span class="fr-text--xs">sur les seuls effets marchands {{ m.source(NON_MARCHANDS[x.id], "Bénéfices non marchands") }}</span>{% endif %}</td>
         <td class="num">{% if x.aide_equilibre_irrigants is not none %}{{ (x.aide_equilibre_irrigants*100)|n(0) }} %{% else %}–{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-    <p class="fr-text--xs">Cas du guide : souhaitable (VAN économique ≥ 0) et rentable (VAN financière des irrigants ≥ 0) = 1 réalisable ; souhaitable non rentable = 2 à aider ;
-      rentable non souhaitable = 3 à dissuader ; ni l'un ni l'autre = 4 non réalisable. L'aide d'équilibre est le taux d'aide aux investissements des exploitants qui annule leur FNTA (annexe 6).</p>
-    <p class="fr-text--xs">€ par m³ : coût annuel complet (investissement annualisé et fonctionnement) par m³ de prélèvement évité à besoin constant ou de volume mobilisé, année médiane. La somme des actions seules diffère du scénario complet : c'est l'effet des interactions.</p>{% endif %}
+    <p class="fr-text--xs">Cas du guide INRAE (p. 31-32), selon la VAN économique (société) et la VAN financière des irrigants : {% for k, v in CAS_INRAE.items() %}{{ k }}. {{ v[0]|lower }}{% if not loop.last %} ; {% endif %}{% endfor %}. L'aide d'équilibre est le taux d'aide aux investissements des exploitants qui annule leur FNTA (annexe 6).</p>
+    <p class="fr-text--xs">€ par m³ : coût annuel complet (investissement annualisé et fonctionnement) ÷ prélèvement évité dans le milieu, année médiane ; non calculé quand l'action n'évite pas de prélèvement. La somme des actions seules diffère du scénario complet : c'est l'effet des interactions.</p>{% endif %}
 
   {% elif bloc == 'eau' %}
     {% if eau_focus %}<ul class="fr-text--sm">
       <li>Prélèvements agricoles en année sèche 1/5 : {{ eau_focus.preleve|n(2, True) }} Mm³ par rapport au scénario sans projet</li>
       <li>Impact net de l'agriculture sur le cours d'eau à l'étiage (prélèvement dans le milieu moins retours) : {{ eau_focus.etiage|n(2, True) }} Mm³</li>
       <li>Prélèvements de tous les usages dans le milieu : {{ eau_focus.milieu|n(2, True) }} Mm³ ; eau prise dans un stockage : {{ eau_focus.stock|n(2) }} Mm³</li></ul>{% endif %}
-    {% if g_eau %}<div class="graphe-detail"><canvas data-graph='{{ g_eau }}' role="img" aria-label="Cascade de l'eau gagnée par action"></canvas></div>{% endif %}
-    <p class="fr-text--xs">Bilan de volumes : TERRITEAU n'a pas encore de modèle hydrologique ; l'effet sur les débits au point nodal sera calculé quand un modèle sera branché (voir les améliorations). Détail par sous-bassin : <a href="{{ url_for('analyses', onglet='hydrologie') }}">hydrologie et volumes</a>.</p>
+    {% if effets_eau %}{{ RD.effets_eau(effets_eau, T) }}{% endif %}
+    {% if g_eau %}<h3 class="fr-h6 fr-mt-3w">Prélèvement évité par action de {{ T[focus].nom }}</h3><div class="graphe-detail"><canvas data-graph='{{ g_eau }}' role="img" aria-label="Cascade du prélèvement évité par action"></canvas></div>{% endif %}
+    {% if hydro %}{{ RD.hydrologie(hydro, T, g_deficit) }}{% endif %}
+    <p class="fr-text--xs">Bilan de volumes : TERRITEAU n'a pas de modèle hydrologique ; le déficit au point nodal est déduit du bilan du livrable (PGE, HMUC) et des prélèvements évités.</p>
 
   {% elif bloc == 'sensibilite' %}
     {% if sens %}<p class="fr-text--sm">VAN économique de {{ T[focus].nom }} : {{ (sens[0].centre/1e6)|n(1, True) }} M€ en valeur centrale. Écart à cette valeur quand une seule hypothèse change :</p>
     <div class="graphe-detail"><canvas data-graph='{{ g_sens }}' role="img" aria-label="Sensibilité de la VAN économique"></canvas></div>
     <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Sensibilité</caption><thead><tr><th>Hypothèse</th><th class="num">VAN basse (M€)</th><th class="num">VAN haute (M€)</th><th>Le signe change ?</th></tr></thead>
       <tbody>{% for x in sens %}<tr><td>{{ x.parametre }}</td><td class="num">{{ (x.bas/1e6)|n(1, True) }}</td><td class="num">{{ (x.haut/1e6)|n(1, True) }}</td><td>{{ 'oui' if (x.bas >= 0) != (x.haut >= 0) or (x.bas >= 0) != (x.centre >= 0) else 'non' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-    <p class="fr-text--xs">Autres tests : <a href="{{ url_for('analyses', onglet='sensibilite', scenario=focus) }}">prix du maïs et croisement climatique</a>.</p>
   {% endif %}
+    {{ RD.prix_mais(prix, T[focus].nom if focus in T else focus) }}
+    {{ RD.climat(croise, calc.ctx.reference.horizon) }}
   {% endif %}
 
 {# =================================================================== 5. AUTRES EFFETS #}
@@ -794,19 +802,22 @@
       Les cases grises sont des <strong>propositions</strong> déduites des actions du scénario (sens attendu d'après la littérature) ; les cases en gras
       sont des <strong>appréciations</strong> saisies et justifiées par le bureau d'études ou en atelier. Les notes ne s'additionnent pas.
       {{ m.source("Pistes pour monétariser certains effets plus tard : valeur tutélaire du carbone (rapport Quinet, France Stratégie), transfert de valeurs issues d'études de consentement à payer (base EVRI, études françaises sur les milieux aquatiques), coûts évités (traitement de l'eau potable). Le guide INRAE recommande de les présenter à part de la VAN.", "Et la monétarisation ?") }}</p>
+    {% set edition_q = PEUT_MODIFIER and request.args.get('edition') == 'qualitatif' %}
+    {% if PEUT_MODIFIER and not edition_q %}<p class="no-print"><a class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-edit-line fr-btn--icon-left" href="{{ url_for('phase', n=5, edition='qualitatif') }}#t-qualitatif">Modifier les appréciations</a></p>{% endif %}
+    {% if edition_q %}<form method="post" action="{{ url_for('maj_effets_qualitatifs') }}"><input type="hidden" name="matrice" value="1">{% endif %}
     <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Effets qualitatifs par scénario</caption>
       <thead><tr><th>Enjeu</th>{% for sid in qualitatif %}<th>{{ sid }} {{ noms.get(sid, '') }}</th>{% endfor %}</tr></thead>
       <tbody>{% for eid, lib, aide in QL.ENJEUX %}<tr><td>{{ lib }}<br><span class="fr-text--xs">{{ aide }}</span></td>
         {% for sid, g_ in qualitatif.items() %}{% set x = g_[eid] %}
         <td class="qual qual-{{ x.note }} {{ 'qual-saisie' if x.origine == 'saisie' else 'qual-prop' }}" title="{{ x.justif or ('proposition automatique' if x.origine == 'proposition' else '') }}">
-          <span class="qual-note">{{ QL.NOTES[x.note] }}</span>
-          {% if PEUT_MODIFIER %}<details class="qual-edit no-print"><summary class="fr-text--xs">modifier</summary>
-            <form method="post" action="{{ url_for('maj_effets_qualitatifs') }}"><input type="hidden" name="scenario" value="{{ sid }}"><input type="hidden" name="enjeu" value="{{ eid }}">
-              <select class="fr-select fr-mb-1v" name="note" aria-label="Note">{% for k, v in QL.NOTES.items() %}<option value="{{ k }}" {% if k == x.note %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
-              <textarea class="fr-input fr-mb-1v" name="justif" rows="2" aria-label="Justification" placeholder="Justification, source">{{ x.justif if x.origine == 'saisie' else '' }}</textarea>
-              <button class="fr-btn fr-btn--sm">Enregistrer</button>{% if x.origine == 'saisie' %} <button class="fr-btn fr-btn--sm fr-btn--tertiary" name="effacer" value="1">Revenir à la proposition</button>{% endif %}
-            </form></details>{% endif %}
+          {% if edition_q %}<input type="hidden" name="init:{{ sid }}:{{ eid }}" value="{{ x.note }}">
+            <select class="fr-select fr-mb-1v" name="note:{{ sid }}:{{ eid }}" aria-label="{{ lib }}, {{ noms.get(sid, sid) }}">{% for k, v in QL.NOTES.items() %}<option value="{{ k }}" {% if k == x.note %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+            <textarea class="fr-input fr-text--xs" name="justif:{{ sid }}:{{ eid }}" rows="2" aria-label="Justification" placeholder="Justification, source">{{ x.justif if x.origine == 'saisie' else '' }}</textarea>
+            {% if x.origine == 'saisie' %}<div class="fr-checkbox-group fr-checkbox-group--sm"><input type="checkbox" id="r-{{ sid }}-{{ eid }}" name="retablir:{{ sid }}:{{ eid }}" value="1"><label class="fr-label fr-text--xs" for="r-{{ sid }}-{{ eid }}">revenir à la proposition</label></div>{% endif %}
+          {% else %}<span class="qual-note">{{ QL.NOTES[x.note] }}</span>{% endif %}
         </td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% if edition_q %}<ul class="fr-btns-group fr-btns-group--inline-sm no-print"><li><button class="fr-btn fr-icon-save-line fr-btn--icon-left">Enregistrer les appréciations</button></li>
+      <li><a class="fr-btn fr-btn--tertiary" href="{{ url_for('phase', n=5) }}#t-qualitatif">Annuler</a></li></ul></form>{% endif %}
   </section>
 
   {% for gr in groupes if gr.grille %}

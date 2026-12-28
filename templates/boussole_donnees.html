@@ -5,8 +5,8 @@
 <div class="fr-container fr-mt-4w">
   {{ m.fil([('Analyse', url_for('phase', n=0)), ('0. Cadrage', url_for('phase', n=0)), ('Données et sources', None)]) }}
   <h1 class="fr-h3">Données et territoire · {{ REF.nom }}</h1>
-  <p>Référentiel unique du PTGE : toutes les pages d'AGORA et d'ANALYSE affichent ces éléments. Les corrections faites ici sont enregistrées
-     dans le registre du PTGE {% if GRIST %}<strong>dans Grist</strong>{% else %}(fichier local : Grist n'est pas configuré sur ce poste){% endif %}.</p>
+  <p>Référentiel unique du PTGE : toutes les pages de l'application affichent ces éléments. Les corrections faites ici sont enregistrées
+     dans le registre du PTGE {% if GRIST %}<strong>dans Grist</strong>{% else %}(sur ce poste : Grist n'est pas connecté){% endif %}.</p>
   {% if message %}<div class="fr-alert fr-alert--{{ 'error' if erreurs else 'success' }} fr-alert--sm fr-mb-3w"><p>{{ message }}</p>
     {% if erreurs %}<ul class="fr-text--sm">{% for x in erreurs %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
 
@@ -93,7 +93,7 @@
     <div class="fr-col-12 fr-col-md-5"><div class="panneau-gris">
       <h3 class="fr-h6">Grist</h3>
       {% if GRIST %}<p class="fr-text--sm">Connecté. Le registre de ce PTGE (hypothèses saisies, leviers, scénarios, séances, avancement) est lu et écrit dans le document Grist ; une modification faite dans Grist apparaît ici en moins de 20 secondes.</p>
-      {% else %}<p class="fr-text--sm">Non configuré sur ce poste (variables <code>GRIST_API_KEY</code> et <code>GRIST_DOC_ID</code>). Les saisies sont gardées dans un fichier local.</p>{% endif %}
+      {% else %}<p class="fr-text--sm">Grist n'est pas connecté : les saisies sont gardées sur ce poste.</p>{% endif %}
       <p class="fr-text--xs fr-mb-0">Sources du périmètre : {{ REF.sources|join(' ; ') or 'à documenter' }}</p>
     </div></div>
   </div>

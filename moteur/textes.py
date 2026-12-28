@@ -46,10 +46,10 @@ EXPLICATIONS = {
         "expertise": "Onglet « VAN » de l'export.",
     },
     "cout_m3": {
-        "titre": "Coût par m³ économisé ou mobilisé",
-        "comprendre": "Combien coûte, chaque année, un mètre cube gagné pour le territoire. Permet de classer les actions entre elles (coût-efficacité).",
-        "methode": "Coût annuel = investissements annualisés (2,5 %, durée de vie de chaque équipement) + fonctionnement. Volume gagné en année médiane = baisse du besoin des cultures (V95) + volume mobilisé (retenues × remplissage, REUT) + économies d'eau potable.",
-        "expertise": "Onglet « Leviers » de l'export ; chaque levier est aussi évalué seul face à la référence.",
+        "titre": "Coût par m³ de prélèvement évité",
+        "comprendre": "Combien coûte, chaque année, un mètre cube que l'on ne prélève plus dans les cours d'eau et les nappes. Les autres effets sur l'eau (besoins, consommation nette, substitution, stockage) ont leur propre unité : ils ne sont ni additionnés ni ramenés à un coût commun.",
+        "methode": "Coût annuel = investissements annualisés (2,5 %, durée de vie de chaque équipement) + fonctionnement. Dénominateur = prélèvement évité dans le milieu (irrigation, eau potable, industrie) en année médiane, face au scénario sans projet. Non calculé quand le scénario n'évite pas de prélèvement.",
+        "expertise": "Export Excel ; chaque action est aussi évaluée seule face à la référence (partie 4, bloc « Coût public »).",
     },
     "cout_public": {
         "titre": "Coût public",

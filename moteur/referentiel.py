@@ -175,12 +175,14 @@ CHAMPS_TYPE = [
 ]
 
 
-def champs_type(t: Dict[str, Any]) -> List[tuple]:
-    """Champs modifiables d'un type : champs simples, parts du parc de matériel, surfaces par culture."""
+def champs_type(t: Dict[str, Any], cultures: Optional[Dict[str, Any]] = None) -> List[tuple]:
+    """Champs modifiables d'un type : champs simples, parts du parc de matériel, surfaces par culture (libellé de la culture
+    quand ``cultures`` est fourni, sinon son code)."""
+    lib = lambda c: ((cultures or {}).get(c) or {}).get("libelle", c)  # noqa: E731
     out = list(CHAMPS_TYPE)
     out += [(f"materiel.{m}", f"Part du parc : {m}", "0-1") for m in (t.get("materiel") or {})]
-    out += [(f"irrigue.{c}", f"Surface irriguée : {c}", "ha") for c in (t.get("irrigue") or {})]
-    out += [(f"pluvial.{c}", f"Surface en sec : {c}", "ha") for c in (t.get("pluvial") or {})]
+    out += [(f"irrigue.{c}", f"Surface irriguée : {lib(c).lower()}", "ha") for c in (t.get("irrigue") or {})]
+    out += [(f"pluvial.{c}", f"Surface en sec : {lib(c).lower()}", "ha") for c in (t.get("pluvial") or {})]
     return out
 
 

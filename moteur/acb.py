@@ -70,9 +70,16 @@ def taux_subvention_equilibre(fnta_selon_s: Callable[[float], float], cible: flo
     return haut
 
 
+# Les quatre cas du guide INRAE (p. 31-32), avec des libellés descriptifs (refonte, 28/12/2026) : la grille et ses numéros sont
+# conservés, mais l'application décrit la situation sans la transformer en recommandation (« à dissuader », « non réalisable »).
+CAS = {"1": ("Bénéfique pour la société et rentable pour les irrigants", "success"),
+       "2": ("Bénéfique pour la société, non rentable pour les irrigants", "info"),
+       "3": ("Rentable pour les irrigants, coût net pour la société", "warning"),
+       "4": ("Coût net pour la société et pour les irrigants", "error")}
+
+
 def quadrant(van_eco: float, fnta_prive: float) -> Dict[str, str]:
-    """Les quatre cas du guide (p. 31) : souhaitable / rentable."""
+    """Les quatre cas du guide (p. 31) : souhaitable (VAN économique ≥ 0) / rentable (VAN financière des irrigants ≥ 0)."""
     souhaitable, rentable = van_eco >= 0, fnta_prive >= 0
-    cas = {(True, True): ("1", "Réalisable"), (True, False): ("2", "À aider"),
-           (False, True): ("3", "À dissuader"), (False, False): ("4", "Non réalisable")}[(souhaitable, rentable)]
-    return {"cas": cas[0], "libelle": cas[1]}
+    cas = {(True, True): "1", (True, False): "2", (False, True): "3", (False, False): "4"}[(souhaitable, rentable)]
+    return {"cas": cas, "libelle": CAS[cas][0]}

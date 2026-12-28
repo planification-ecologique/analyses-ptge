@@ -159,7 +159,7 @@ def construire(leviers: List[Dict[str, Any]], actions_axes, litterature: Dict[st
                  "couts": [], "cout_litt": None, "source_cout": "Fiches-actions du programme local", "eau": None, "eau_effet": [],
                  "source_eau": "Fiches-actions du programme local", "eco": [x for x in [ty.get("Effet_economique")] if x],
                  "non_marchand": None, "financeurs": None, "aide": None, "conditions": None, "reglages": [], "manques": [],
-                 "local": False, "origine": "type d'action national, pas encore simulé par le modèle"}
+                 "local": False, "origine": "type d'action national, non simulé"}
         f["id"] = f"typ-{ty['Code']}"
         f["code_type"] = ty["Code"]
         f["libelle"] = ty.get("Libelle") or f["libelle"]

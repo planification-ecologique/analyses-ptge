@@ -460,13 +460,14 @@ def effets_leviers(data, etat, calc, sid: str) -> Dict[str, Any]:
     interactions entre actions (écart entre le scénario complet et la somme des actions seules). Mis en cache."""
     sc = next((x for x in etat["scenarios"] if x["id"] == sid), None)
     if not sc or sid == "S0" or not sc.get("leviers"):
-        return {"leviers": [], "interaction_vol": 0.0, "interaction_cout": 0.0}
+        return {"leviers": [], "interaction_vol": 0.0, "interaction_prel": 0.0, "interaction_cout": 0.0}
     ref_def = next((x for x in etat["scenarios"] if x["id"] == "S0"), {"id": "S0", "leviers": {}})
 
     def f():
         lv = S.cout_efficacite_leviers(calc["ctx"], sc, calc["res"]["S0"], ref_def)
         ev = calc["ev"][sid]
         return {"leviers": lv, "interaction_vol": ev["vol_gagne"] - sum(x["vol_gagne"] for x in lv),
+                "interaction_prel": ev["effets_eau"]["prelevements"]["valeur"] - sum(x["prel_evite"] for x in lv),
                 "interaction_cout": ev["cout_public"] - sum(x["cout_public"] for x in lv)}
     return _memo(_cle("effets_leviers", sid, sc, etat.get("valeurs"), etat.get("reference")), f)
 

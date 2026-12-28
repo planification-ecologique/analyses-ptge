@@ -446,3 +446,12 @@ a.a-renseigner { background-image: none; text-decoration: underline dotted; curs
 
 /* Boutons de zoom des cartes : sans le trait de soulignement que le DSFR dessine sous tous les liens */
 .leaflet-bar a { background-image: none; }
+
+/* Sommaire « Sur cette page » des parties de l'analyse (refonte lot 4) */
+.sommaire-page { background: var(--background-alt-grey, #f6f6f6); padding: .75rem 1rem; border-radius: .25rem; }
+.sommaire-page .sommaire-titre { font-weight: 700; font-size: .875rem; margin: 0 0 .25rem; }
+.sommaire-page ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.sommaire-page li { font-size: .875rem; padding: 0; }
+.scen-eau div { display: flex; justify-content: space-between; gap: .5rem; }
+.scen-eau dt { font-weight: 400; }
+.scen-eau dd { margin: 0; white-space: nowrap; }

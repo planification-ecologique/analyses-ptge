@@ -130,12 +130,12 @@ def scenario(prog: Dict[str, Any], data: Dict[str, Any]) -> Dict[str, Any]:
     cout = sum(a["cout"] or 0 for a in hors)
     nb_nc = sum(1 for a in hors if a["cout"] is None)
     desc = (f"Programme d'actions adopté ({prog['programme']}), lu dans le livrable « {prog['source']} » ({prog['origine']}, statut "
-            f"« {prog['statut']} »). {len(prog['actions'])} actions : {len(prog['actions']) - len(hors)} traduites en leviers du moteur "
-            f"({', '.join(sorted(leviers)) or 'aucune'}), {len(hors)} prises par leur coût ({f'{cout / 1e6:.1f}'.replace('.', ',')} M€ HT"
+            f"« {prog['statut']} »). {len(prog['actions'])} actions : {len(prog['actions']) - len(hors)} simulées par TERRITEAU, "
+            f"{len(hors)} prises par leur coût ({f'{cout / 1e6:.1f}'.replace('.', ',')} M€ HT"
             + (f", {nb_nc} non chiffrées" if nb_nc else "") + ") et leur effet annoncé sur le déficit au point nodal.")
     return {"id": ID_SCENARIO, "nom": "PTGE adopté (" + prog["programme"] + ")", "description": desc, "origine": "programme",
             "statut": "propose", "leviers": leviers, "programme": prog,
-            "a_valider": "Paramètres des leviers traduits : valeurs par défaut de la bibliothèque, à remplacer par des sources primaires (lot 5)."}
+            "a_valider": "Paramètres des actions simulées : valeurs par défaut de la bibliothèque des leviers, à remplacer par les données du PTGE."}
 
 
 NATURES_INFRASTRUCTURE = ("nouveau stockage", "substitution")
