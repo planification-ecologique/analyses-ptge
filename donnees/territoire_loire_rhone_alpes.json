@@ -1,0 +1,2508 @@
+{
+ "territoire": {
+  "nom": "Loire en Rhône-Alpes",
+  "avertissement": "Données publiques assemblées pour l'analyse (RPG 2024, RA 2020, BNPE 2018, RICA Auvergne-Rhône-Alpes, volumes prélevables HMUC 2025 (gammes, non notifiés)). Typologie et paramètres génériques à valider en comité ; courbes de réponse à l'eau provisoires (CropWat) en attendant les abaques OPTIRRIG de l'INRAE.",
+  "surface_km2": null,
+  "structure_porteuse": "Département de la Loire",
+  "ougc": "Non disponible : OUGC non mentionné dans les livrables HMUC lus (irrigation collective portée par le Syndicat mixte d'irrigation du Forez et une vingtaine d'ASA) – à vérifier",
+  "code_ptge": "PTGE04011",
+  "etape_ptge": 2,
+  "perimetre": "Bassin de la Loire dans le département de la Loire et ses marges : de l'aval de la Semène (Ondaine, barrage de Grangent) au Trambouzan, avec la plaine du Forez, l'Aix et les affluents des monts du Forez et du Lyonnais (sous-secteurs K06 à K09, zones K056 à K059 et K100).",
+  "sous_bassins": [
+   {
+    "id": "loire_amont",
+    "nom": "Loire amont et sud de la plaine du Forez (UG 1-5)",
+    "description": "UG HMUC 1 Semène, 2 Ondaine, 3 Furan, 4 Mare-Bonson, 5 Coise. Barrages AEP (Plats, Cotatay, Pas du Riot) ; Grangent ; agglomération stéphanoise.",
+    "codes": [
+     "K05",
+     "K06"
+    ],
+    "part_retours_etiage": 0.5,
+    "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). L'étude HMUC n'a pas retenu les rejets dans le calcul des VP (rejets « à titre indicatif ») : pas de valeur HMUC à substituer.",
+    "aep_mm3": 20.72,
+    "irrigation_bnpe_2018_mm3": 7.6
+   },
+   {
+    "id": "plaine_forez",
+    "nom": "Plaine du Forez (UG 6-7)",
+    "description": "UG HMUC 6 Lignon (Anzon), 7 Loise-Toranche (Toranche, Goutarou). Canal du Forez : ≈ 6 300 ha irrigués (SMIF). UG prioritaire : Lignon.",
+    "codes": [
+     "K07"
+    ],
+    "part_retours_etiage": 0.5,
+    "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). L'étude HMUC n'a pas retenu les rejets dans le calcul des VP (rejets « à titre indicatif ») : pas de valeur HMUC à substituer.",
+    "aep_mm3": 3.38,
+    "irrigation_bnpe_2018_mm3": 15.04
+   },
+   {
+    "id": "aix",
+    "nom": "Aix et Isable (UG 8)",
+    "description": "UG HMUC 8 Aix-Isable (monts de la Madeleine et du Forez). Amont de l'Aix prioritaire.",
+    "codes": [
+     "K08"
+    ],
+    "part_retours_etiage": 0.4,
+    "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). L'étude HMUC n'a pas retenu les rejets dans le calcul des VP (rejets « à titre indicatif ») : pas de valeur HMUC à substituer.",
+    "aep_mm3": 1.59,
+    "irrigation_bnpe_2018_mm3": 0.63
+   },
+   {
+    "id": "roannais",
+    "nom": "Roannais (UG 9-10)",
+    "description": "UG HMUC 9 Renaison-Oudan (barrages AEP du Renaison), 10 Rhins-Rhodon-Trambouzan (Gand).",
+    "codes": [
+     "K09",
+     "K10"
+    ],
+    "part_retours_etiage": 0.4,
+    "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). L'étude HMUC n'a pas retenu les rejets dans le calcul des VP (rejets « à titre indicatif ») : pas de valeur HMUC à substituer.",
+    "aep_mm3": 11.11,
+    "irrigation_bnpe_2018_mm3": 1.19
+   }
+  ],
+  "agence_eau": "loire_bretagne",
+  "volume_prelevable_actuel_mm3": 24.46,
+  "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence. Ce n'est pas un volume prélevable. L'étude HMUC (2025) donne des VP théoriques par UG et par saison, nuls ou négatifs en été sur les affluents déficitaires et égaux aux prélèvements 2020 sur les UG à barrages et l'axe Loire ; ce sont des gammes à arbitrer en concertation, non notifiées. Aucune réduction n'est appliquée tant que la CLE n'a pas fixé les volumes : HYPOTHÈSE À REMPLACER.",
+  "volume_prelevable_nature": "prelevements_bnpe",
+  "volume_prelevable_annee": 2018,
+  "reduction_reglementaire_pct": 0.0,
+  "reduction_note": "Moyenne des réductions des OUGC (Périmètre du PTGE (volumes autorisés non disponibles) −0.0 %) pondérée par les prélèvements BNPE 2018 du périmètre (24.5 Mm³).",
+  "reduction_nature": "hypothese_provisoire",
+  "aep_total_mm3": 36.8,
+  "industrie_mm3": 3.0,
+  "autres_usages": [
+   {
+    "usage": "Eau potable",
+    "volume_mm3": 36.8,
+    "valeur": "BNPE 2018. HMUC 2020 : 16,5 Mm³ prélevés hors barrages et 14,3 Mm³ dans les barrages AEP (Semène, Ondaine, Furan, Renaison, Gand). 60 % de la population de la Loire dépend de 10 barrages (page PTGE, loire.fr)."
+   },
+   {
+    "usage": "Industrie",
+    "volume_mm3": 3.0,
+    "valeur": "BNPE 2018"
+   },
+   {
+    "usage": "Canaux",
+    "volume_mm3": 74.2,
+    "valeur": "BNPE 2018 (prises des canaux) : 74,2 Mm³ dans le Roannais (sous-secteur K09), en grande partie restitués ; nature de la prise à vérifier. Le canal du Forez (prise à Grangent, 31 à 41 Mm³ dérivés par an, 19,2 Mm³ prélevés par les usages en 2020) est compté dans l'irrigation (HMUC, fiche UG 11)."
+   }
+  ],
+  "milieux": {
+   "doe_m3s": null,
+   "jours_sous_doe_actuel": null,
+   "jours_sous_doe_note": "Pas de DOE unique : l'étude HMUC propose une gamme de DOE par UG (voir le tableau HMUC). Besoins des milieux non satisfaits 8 années sur 10 en été sur les affluents en déséquilibre ; débits biologiques de la Loire non établis ; débit réservé de Grangent 3,5 m³/s du 1er juin au 15 septembre (HMUC phases 2 et 3).",
+   "masses_eau_etat_moyen_ou_mauvais": null,
+   "zones_humides_ha": null
+  },
+  "hmuc": {
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx",
+   "statut": "a_verifier",
+   "validation": "Volumes prélevables présentés à la CLE (validation du 12 juin 2025 à vérifier dans le compte rendu de CLE)",
+   "unites_gestion": [
+    {
+     "num": 1,
+     "nom": "Semène",
+     "sous_bassin": "loire_amont"
+    },
+    {
+     "num": 2,
+     "nom": "Ondaine",
+     "sous_bassin": "loire_amont"
+    },
+    {
+     "num": 3,
+     "nom": "Furan",
+     "sous_bassin": "loire_amont"
+    },
+    {
+     "num": 4,
+     "nom": "Mare-Bonson",
+     "sous_bassin": "loire_amont"
+    },
+    {
+     "num": 5,
+     "nom": "Coise",
+     "sous_bassin": "loire_amont"
+    },
+    {
+     "num": 6,
+     "nom": "Lignon",
+     "sous_bassin": "plaine_forez"
+    },
+    {
+     "num": 7,
+     "nom": "Loise-Toranche",
+     "sous_bassin": "plaine_forez"
+    },
+    {
+     "num": 8,
+     "nom": "Aix-Isable",
+     "sous_bassin": "aix"
+    },
+    {
+     "num": 9,
+     "nom": "Renaison-Oudan",
+     "sous_bassin": "roannais"
+    },
+    {
+     "num": 10,
+     "nom": "Rhins-Rhodon-Trambouzan",
+     "sous_bassin": "roannais"
+    },
+    {
+     "num": 11,
+     "nom": "Axe Loire et canal du Forez",
+     "sous_bassin": null
+    }
+   ],
+   "points": [
+    {
+     "ug": 1,
+     "nom": "Semène",
+     "sous_bassin": "loire_amont",
+     "station": "K056752001",
+     "doe_min_m3s": 0.221,
+     "doe_max_m3s": null,
+     "doe_note": "QMNA5 mesuré repris, débits non désinfluençables",
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 0.202,
+      "juil_sept": 0.248,
+      "oct_nov": 0.147
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.202,
+      "juil_sept": 0.248,
+      "oct_nov": 0.147
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.093,
+      "juil_sept": 0.163,
+      "oct_nov": 0.057
+     }
+    },
+    {
+     "ug": 2,
+     "nom": "Ondaine",
+     "sous_bassin": "loire_amont",
+     "station": "K058000101",
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": "chronique de mesure trop courte",
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 0.652,
+      "juil_sept": 0.703,
+      "oct_nov": 0.459
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.652,
+      "juil_sept": 0.703,
+      "oct_nov": 0.459
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.04,
+      "juil_sept": 0.072,
+      "oct_nov": 0.016
+     }
+    },
+    {
+     "ug": 3,
+     "nom": "Furan",
+     "sous_bassin": "loire_amont",
+     "station": "K061401001",
+     "doe_min_m3s": 0.93,
+     "doe_max_m3s": null,
+     "doe_note": "Furan aval ; QMNA5 mesuré repris",
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 0.566,
+      "juil_sept": 0.649,
+      "oct_nov": 0.19
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.566,
+      "juil_sept": 0.649,
+      "oct_nov": 0.19
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.069,
+      "juil_sept": 0.125,
+      "oct_nov": 0.044
+     }
+    },
+    {
+     "ug": 4,
+     "nom": "Mare",
+     "sous_bassin": "loire_amont",
+     "station": "K064311001",
+     "doe_min_m3s": 0.267,
+     "doe_max_m3s": 0.29,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 2.463,
+      "juil_sept": -0.758,
+      "oct_nov": 0.373
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.184,
+      "juil_sept": 0.338,
+      "oct_nov": 0.162
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.061,
+      "juil_sept": 0.11,
+      "oct_nov": 0.034
+     }
+    },
+    {
+     "ug": 4,
+     "nom": "Bonson",
+     "sous_bassin": "loire_amont",
+     "station": "K062451002",
+     "doe_min_m3s": 0.013,
+     "doe_max_m3s": 0.019,
+     "doe_note": "DOE max = situation influencée (rejet STEU)",
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 1.142,
+      "juil_sept": -0.209,
+      "oct_nov": 0.387
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.119,
+      "juil_sept": 0.246,
+      "oct_nov": 0.117
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.044,
+      "juil_sept": 0.08,
+      "oct_nov": 0.022
+     }
+    },
+    {
+     "ug": 5,
+     "nom": "Coise",
+     "sous_bassin": "loire_amont",
+     "station": "K067331001",
+     "doe_min_m3s": 0.096,
+     "doe_max_m3s": 0.124,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 1.584,
+      "juil_sept": -1.512,
+      "oct_nov": 0.93
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.298,
+      "juil_sept": 0.458,
+      "oct_nov": 0.169
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.249,
+      "juil_sept": 0.449,
+      "oct_nov": 0.16
+     }
+    },
+    {
+     "ug": 6,
+     "nom": "Lignon",
+     "sous_bassin": "plaine_forez",
+     "station": "K077322001",
+     "doe_min_m3s": 1.206,
+     "doe_max_m3s": 1.316,
+     "doe_note": "Lignon à Poncins",
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 5.832,
+      "juil_sept": -6.259,
+      "oct_nov": 0.4
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.708,
+      "juil_sept": 1.189,
+      "oct_nov": 0.371
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.139,
+      "juil_sept": 0.246,
+      "oct_nov": 0.088
+     }
+    },
+    {
+     "ug": 6,
+     "nom": "dont L'Anzon",
+     "sous_bassin": "plaine_forez",
+     "station": "K074401001",
+     "doe_min_m3s": 0.112,
+     "doe_max_m3s": 0.131,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": -0.248,
+      "juil_sept": -4.0,
+      "oct_nov": -0.607
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.051,
+      "juil_sept": 0.102,
+      "oct_nov": 0.05
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.047,
+      "juil_sept": 0.084,
+      "oct_nov": 0.025
+     }
+    },
+    {
+     "ug": 7,
+     "nom": "Loise Toranche",
+     "sous_bassin": "plaine_forez",
+     "station": null,
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": null,
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 0.153,
+      "juil_sept": 0.175,
+      "oct_nov": 0.041
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.153,
+      "juil_sept": 0.175,
+      "oct_nov": 0.041
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.16,
+      "juil_sept": 0.27,
+      "oct_nov": 0.143
+     }
+    },
+    {
+     "ug": 7,
+     "nom": "dont la Toranche",
+     "sous_bassin": "plaine_forez",
+     "station": "K070451001",
+     "doe_min_m3s": 0.003,
+     "doe_max_m3s": 0.011,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 0.11,
+      "juil_sept": -0.396,
+      "oct_nov": 0.414
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.051,
+      "juil_sept": 0.059,
+      "oct_nov": 0.001
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.032,
+      "juil_sept": 0.054,
+      "oct_nov": 0.028
+     }
+    },
+    {
+     "ug": 7,
+     "nom": "dont Le Goutarou",
+     "sous_bassin": "plaine_forez",
+     "station": "K072451001",
+     "doe_min_m3s": 0.007,
+     "doe_max_m3s": 0.007,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 0.033,
+      "juil_sept": -0.151,
+      "oct_nov": 0.14
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.022,
+      "juil_sept": 0.025,
+      "oct_nov": 0.011
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.012,
+      "juil_sept": 0.02,
+      "oct_nov": 0.011
+     }
+    },
+    {
+     "ug": 8,
+     "nom": "Aix",
+     "sous_bassin": "aix",
+     "station": "K081302001",
+     "doe_min_m3s": 0.214,
+     "doe_max_m3s": 0.309,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 1.161,
+      "juil_sept": -3.368,
+      "oct_nov": 1.402
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.34,
+      "juil_sept": 0.673,
+      "oct_nov": 0.256
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.128,
+      "juil_sept": 0.215,
+      "oct_nov": 0.104
+     }
+    },
+    {
+     "ug": 9,
+     "nom": "Renaison",
+     "sous_bassin": "roannais",
+     "station": "K092401001",
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": "chronique de mesure trop courte",
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 1.195,
+      "juil_sept": 1.071,
+      "oct_nov": 0.747
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 1.195,
+      "juil_sept": 1.071,
+      "oct_nov": 0.747
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.134,
+      "juil_sept": 0.252,
+      "oct_nov": 0.061
+     }
+    },
+    {
+     "ug": 9,
+     "nom": "Oudan",
+     "sous_bassin": "roannais",
+     "station": "K093701001",
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": "chronique de mesure trop courte",
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": null,
+      "juil_sept": 0.0,
+      "oct_nov": 0.0
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.0,
+      "juil_sept": 0.0,
+      "oct_nov": 0.0
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.028,
+      "juil_sept": 0.05,
+      "oct_nov": 0.018
+     }
+    },
+    {
+     "ug": 10,
+     "nom": "Rhins",
+     "sous_bassin": "roannais",
+     "station": "K098301001",
+     "doe_min_m3s": 0.308,
+     "doe_max_m3s": 0.309,
+     "doe_note": "Rhins à Saint-Cyr",
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 2.096,
+      "juil_sept": -3.13,
+      "oct_nov": 4.785
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.201,
+      "juil_sept": 0.274,
+      "oct_nov": 0.126
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.285,
+      "juil_sept": 0.51,
+      "oct_nov": 0.181
+     }
+    },
+    {
+     "ug": 10,
+     "nom": "dont le Gand",
+     "sous_bassin": "roannais",
+     "station": "K097401001",
+     "doe_min_m3s": 0.012,
+     "doe_max_m3s": 0.04,
+     "doe_note": null,
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": 0.078,
+      "juil_sept": -0.938,
+      "oct_nov": 0.622
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.082,
+      "juil_sept": 0.1,
+      "oct_nov": 0.066
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.063,
+      "juil_sept": 0.111,
+      "oct_nov": 0.043
+     }
+    },
+    {
+     "ug": 10,
+     "nom": "Trambouzan",
+     "sous_bassin": "roannais",
+     "station": null,
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": null,
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 0.0,
+      "juil_sept": 0.0,
+      "oct_nov": 0.0
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.0,
+      "juil_sept": 0.0,
+      "oct_nov": 0.0
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.024,
+      "juil_sept": 0.038,
+      "oct_nov": 0.023
+     }
+    },
+    {
+     "ug": 10,
+     "nom": "Rhodon",
+     "sous_bassin": "roannais",
+     "station": "K100451001",
+     "doe_min_m3s": 0.008,
+     "doe_max_m3s": 0.011,
+     "doe_note": "établi sur une courte chronique",
+     "vp_base": "debits_biologiques",
+     "vp_mm3": {
+      "mai_juin": null,
+      "juil_sept": 0.0,
+      "oct_nov": 0.176
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 0.0,
+      "juil_sept": 0.0,
+      "oct_nov": 0.0
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 0.111,
+      "juil_sept": 0.207,
+      "oct_nov": 0.053
+     }
+    },
+    {
+     "ug": 11,
+     "nom": "Axe Loire",
+     "sous_bassin": null,
+     "station": null,
+     "doe_min_m3s": null,
+     "doe_max_m3s": null,
+     "doe_note": null,
+     "vp_base": "prelevements_2020",
+     "vp_mm3": {
+      "mai_juin": 9.093,
+      "juil_sept": 10.209,
+      "oct_nov": 1.271
+     },
+     "prel_regl_2020_mm3": {
+      "mai_juin": 9.093,
+      "juil_sept": 10.209,
+      "oct_nov": 1.271
+     },
+     "prel_non_regl_2020_mm3": {
+      "mai_juin": 2.21,
+      "juil_sept": 4.131,
+      "oct_nov": 0.786
+     }
+    }
+   ],
+   "lecture_vp": "VP théoriques par saison (m³ → Mm³). Base « débits biologiques » : VPM (volume mobilisable) diminué des volumes non réglementés (abreuvement, pertes des plans d'eau connectés). Une valeur négative est un déficit : les besoins des milieux ne sont pas satisfaits même sans prélèvement réglementé. Base « prélèvements 2020 » : UG à barrages ou axe Loire, débits non désinfluençables, VP = volumes réglementés prélevés en 2020. Ce sont des gammes à arbitrer en concertation, pas des volumes notifiés.",
+   "conclusions": [
+    "Volumes théoriques mobilisables nuls en été (juillet-septembre) sur toutes les UG étudiées, hors UG à barrages AEP, si l'on maximise les besoins des milieux.",
+    "Besoins des milieux non satisfaits 8 années sur 10 en été sur les affluents en déséquilibre (diagnostic).",
+    "La baisse des prélèvements ne suffit pas : ralentissement des écoulements, zones refuges thermiques et restauration hydromorphologique sont nécessaires.",
+    "Les VP à répartir entre usages sont à fixer en concertation dans la gamme proposée, bassin par bassin.",
+    "Adaptation et sécurisation des usages (irrigation, étangs, abreuvement, AEP sur sources) à traiter dans le PTGE.",
+    "Suivi à engager : prélèvements mensuels, fonctionnement des barrages (Plats, Pas du Riot, Cotatay), hydrologie de quelques cours d'eau, nappe du Forez (BRGM)."
+   ],
+   "axe_loire": {
+    "source": "Étude HMUC Loire en Rhône-Alpes, phase 2 (diagnostic) et fiche UG 11",
+    "prelevements_2020_mm3": 32,
+    "detail_2020_mm3": {
+     "Eau potable": 8.34,
+     "Irrigation directe": 2.68,
+     "Abreuvement": 1.29,
+     "Industrie": 2.2,
+     "Canal du Forez (irrigation et étangs)": 17.7,
+     "Pertes des plans d'eau": 5.09
+    },
+    "debit_reserve_grangent": "3,5 m³/s du 1er juin au 15 septembre (4 m³/s si le canal du Forez ne prélève pas), SAGE 2014",
+    "note": "Débits biologiques non établis avec robustesse sur la Loire : pas de VP fondé sur les milieux. Prélèvements entre Grangent et Villerest ≈ 5 % des débits estivaux ; pression plus forte en amont de Grangent (prise du canal du Forez)."
+   },
+   "canal_du_forez": {
+    "source": "Étude HMUC, fiche UG 11 (données SMIF)",
+    "derivation_mm3": "31 à 41 (36 en 2020)",
+    "prelevements_usages_2020_mm3": 19.2,
+    "irrigation_2020_mm3": 17.86,
+    "surface_irriguee_ha": 6300,
+    "asa": "une vingtaine",
+    "stations_pompage": 16,
+    "rendement": "≈ 50 % sur l'année (53 % en 2020), ≈ 90 % en été",
+    "etangs_hiver_mm3": "≈ 5 (estimation 2013, à prendre avec précaution)"
+   },
+   "agriculture_ca42": {
+    "source": "Chambre d'agriculture de la Loire, Évaluation des besoins en eau de l'agriculture à l'horizon 2050 (déc. 2023), étude complémentaire HMUC",
+    "surface_irriguee_ha": 15200,
+    "irrigation_mediane_mm3": 17.76,
+    "irrigation_humide_mm3": 10.14,
+    "irrigation_seche_mm3": 22.78,
+    "abreuvement_hors_aep_mm3": 6.1,
+    "dose_moyenne_m3_ha": 1210,
+    "dose_bassin_lb_m3_ha": 1900,
+    "prairies_irriguees_ha": {
+     "2010": 2070,
+     "2020": 4315
+    },
+    "fourrages_irrigues_ha_2020": 5004,
+    "cereales_irriguees_ha_2020": 4602,
+    "horizon_2050": "+36,5 % d'irrigation à surfaces 2020 constantes (fil de l'eau, dont +180 ha de maraîchage) ; +25,8 % avec réorientation (−1 300 ha de prairies irriguées, +800 ha de maïs) ; abreuvement −12 %",
+    "sources_prelevements_2020_m3": {
+     "BNPE AELB": 29795576,
+     "Couche SIG AELB": 24867807,
+     "SMIF": 15559019
+    }
+   },
+   "etangs": {
+    "source": "Étude complémentaire étangs piscicoles (2024)",
+    "pertes_evaporation_mm3": "5 à 8 selon les années (≈ 6 en 2050 en année moyenne)"
+   },
+   "industrie": {
+    "source": "CCI, étude complémentaire eau-industrie (sept. 2025) ; HMUC phase 2",
+    "prelevements_2020_mm3": 4.19,
+    "note": "Valeur HMUC 2020 (feuille « source INDUSTRIE ») ; à recouper avec l'étude CCI."
+   },
+   "prelevements_2020_mm3": {
+    "source": "HMUC, Prelevements_rejets_usages_hors_plan_eau.xlsx (agrégation TERRITEAU)",
+    "irrigation": 24.87,
+    "eau_potable": 16.46,
+    "barrages_aep": 14.33,
+    "industrie": 4.19,
+    "abreuvement": 6.17
+   }
+  }
+ },
+ "annees_types": [
+  {
+   "id": "mediane",
+   "libelle": "Année médiane",
+   "poids": 0.8,
+   "calendrier": "C0",
+   "facteur_besoin": 1.0,
+   "facteur_y0": 1.0,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "fiabilite_retenue": 0.95
+  },
+  {
+   "id": "seche5",
+   "libelle": "Année sèche 1 sur 5",
+   "poids": 0.1,
+   "calendrier": "C2",
+   "facteur_besoin": 1.0,
+   "facteur_y0": 1.0,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "fiabilite_retenue": 0.8
+  },
+  {
+   "id": "seche10",
+   "libelle": "Année sèche 1 sur 10",
+   "poids": 0.1,
+   "calendrier": "C3",
+   "facteur_besoin": 1.0,
+   "facteur_y0": 1.0,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "fiabilite_retenue": 0.6
+  }
+ ],
+ "trajectoires_climat": [
+  {
+   "id": "limite",
+   "libelle": "Réchauffement plus lent que la TRACC (test) : 2050 à mi-chemin du climat H2",
+   "facteur_besoin": 1.051,
+   "facteur_y0": 0.968,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "coef_disponibilite": 0.5,
+   "ancres": {
+    "2025": "ref",
+    "2050": {
+     "ref": 0.5,
+     "H2": 0.5
+    },
+    "2070": "H2"
+   }
+  },
+  {
+   "id": "central",
+   "libelle": "TRACC : +2 °C en 2030, +2,7 °C en 2050, +4 °C en 2100 (2050 = DRIAS H2, 2070 = DRIAS H3)",
+   "facteur_besoin": 1.103,
+   "facteur_y0": 0.935,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "coef_disponibilite": 1.0,
+   "ancres": {
+    "2025": "ref",
+    "2050": "H2",
+    "2070": "H3"
+   }
+  },
+  {
+   "id": "stress",
+   "libelle": "Réchauffement plus rapide (test) : climat de fin de siècle (DRIAS H3) dès 2050",
+   "facteur_besoin": 1.077,
+   "facteur_y0": 0.934,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "coef_disponibilite": 1.5,
+   "ancres": {
+    "2025": "ref",
+    "2050": "H3",
+    "2070": "H3"
+   }
+  },
+  {
+   "id": "sans_cc",
+   "libelle": "Sans changement climatique (théorique, climat actuel prolongé)",
+   "facteur_besoin": 1.0,
+   "facteur_y0": 1.0,
+   "facteur_ymax": 1.0,
+   "disponibilite": 1.0,
+   "coef_disponibilite": 0.0
+  }
+ ],
+ "horizons": {
+  "2025": 0.0,
+  "2030": 0.25,
+  "2031": 0.285,
+  "2036": 0.46,
+  "2040": 0.6,
+  "2050": 1.0,
+  "2070": 1.5
+ },
+ "marches": [
+  {
+   "id": "defavorable",
+   "libelle": "Prix bas (campagne 2025/26 : maïs 155 €/t)",
+   "facteur_prix": 0.86,
+   "source": "Rapport au prix olympique 2020/21-2024/25 du maïs grain (181 €/t) des prix FranceAgriMer extrêmes : 155 €/t (2025/26) et 262 €/t (2022/23). Fourchette élargie le 09/12/2026 (± 15 % auparavant) : la mission CGAAER-IGEDD relève que le prix est l'hypothèse la plus influente (VA de 1 à 5 entre prix bas et hauts dans l'étude G-EAU Adour amont)."
+  },
+  {
+   "id": "tendanciel",
+   "libelle": "Prix tendanciels",
+   "facteur_prix": 1.0,
+   "source": "Rapport au prix olympique 2020/21-2024/25 du maïs grain (181 €/t) des prix FranceAgriMer extrêmes : 155 €/t (2025/26) et 262 €/t (2022/23). Fourchette élargie le 09/12/2026 (± 15 % auparavant) : la mission CGAAER-IGEDD relève que le prix est l'hypothèse la plus influente (VA de 1 à 5 entre prix bas et hauts dans l'étude G-EAU Adour amont)."
+  },
+  {
+   "id": "favorable",
+   "libelle": "Prix hauts (campagne 2022/23 : maïs 262 €/t)",
+   "facteur_prix": 1.45,
+   "source": "Rapport au prix olympique 2020/21-2024/25 du maïs grain (181 €/t) des prix FranceAgriMer extrêmes : 155 €/t (2025/26) et 262 €/t (2022/23). Fourchette élargie le 09/12/2026 (± 15 % auparavant) : la mission CGAAER-IGEDD relève que le prix est l'hypothèse la plus influente (VA de 1 à 5 entre prix bas et hauts dans l'étude G-EAU Adour amont)."
+  }
+ ],
+ "intrants": [
+  {
+   "id": "bas",
+   "libelle": "Énergie et intrants modérés",
+   "facteur_charges": 0.95,
+   "facteur_energie": 0.9
+  },
+  {
+   "id": "tendanciel",
+   "libelle": "Énergie et intrants tendanciels",
+   "facteur_charges": 1.0,
+   "facteur_energie": 1.05
+  },
+  {
+   "id": "haut",
+   "libelle": "Énergie et intrants chers",
+   "facteur_charges": 1.15,
+   "facteur_energie": 1.4
+  }
+ ],
+ "adaptations": [
+  {
+   "id": "faible",
+   "libelle": "Faible",
+   "substitution": {
+    "superficiel": {
+     "sorgho": 0.0,
+     "tournesol": 0.0,
+     "mais_precoce": 0.0,
+     "abandon": 0.0
+    },
+    "moyen": {
+     "sorgho": 0.0,
+     "tournesol": 0.0,
+     "mais_precoce": 0.0,
+     "abandon": 0.0
+    },
+    "profond": {
+     "sorgho": 0.0,
+     "tournesol": 0.0,
+     "mais_precoce": 0.0,
+     "abandon": 0.0
+    }
+   },
+   "source": "Parts du maïs grain irrigué converties en 2050 (09/12/2026) : sorgho irrigué, tournesol en sec, maïs précoce irrigué et abandon (surface plus cultivée), d'après les règles par classe de RFU de l'étude G-EAU Adour amont (sols superficiels : abandon, maïs précoce, cultures sèches ; sols profonds : maïs précoce). UMR G-EAU, PTGE Adour amont (2021, 2024), résumé dans CGAAER-IGEDD (2026), annexe 11.2. ESTIMATION à valider avec la profession."
+  },
+  {
+   "id": "moderee",
+   "libelle": "Modérée",
+   "substitution": {
+    "superficiel": {
+     "sorgho": 0.25,
+     "tournesol": 0.1,
+     "mais_precoce": 0.15,
+     "abandon": 0.1
+    },
+    "moyen": {
+     "sorgho": 0.1,
+     "tournesol": 0.05,
+     "mais_precoce": 0.15,
+     "abandon": 0.0
+    },
+    "profond": {
+     "sorgho": 0.0,
+     "tournesol": 0.0,
+     "mais_precoce": 0.1,
+     "abandon": 0.0
+    }
+   },
+   "source": "Parts du maïs grain irrigué converties en 2050 (09/12/2026) : sorgho irrigué, tournesol en sec, maïs précoce irrigué et abandon (surface plus cultivée), d'après les règles par classe de RFU de l'étude G-EAU Adour amont (sols superficiels : abandon, maïs précoce, cultures sèches ; sols profonds : maïs précoce). UMR G-EAU, PTGE Adour amont (2021, 2024), résumé dans CGAAER-IGEDD (2026), annexe 11.2. ESTIMATION à valider avec la profession."
+  },
+  {
+   "id": "forte",
+   "libelle": "Forte",
+   "substitution": {
+    "superficiel": {
+     "sorgho": 0.3,
+     "tournesol": 0.15,
+     "mais_precoce": 0.15,
+     "abandon": 0.2
+    },
+    "moyen": {
+     "sorgho": 0.2,
+     "tournesol": 0.1,
+     "mais_precoce": 0.2,
+     "abandon": 0.05
+    },
+    "profond": {
+     "sorgho": 0.05,
+     "tournesol": 0.0,
+     "mais_precoce": 0.2,
+     "abandon": 0.0
+    }
+   },
+   "source": "Parts du maïs grain irrigué converties en 2050 (09/12/2026) : sorgho irrigué, tournesol en sec, maïs précoce irrigué et abandon (surface plus cultivée), d'après les règles par classe de RFU de l'étude G-EAU Adour amont (sols superficiels : abandon, maïs précoce, cultures sèches ; sols profonds : maïs précoce). UMR G-EAU, PTGE Adour amont (2021, 2024), résumé dans CGAAER-IGEDD (2026), annexe 11.2. ESTIMATION à valider avec la profession."
+  }
+ ],
+ "structures": [
+  {
+   "id": "stabilite",
+   "libelle": "Stabilité",
+   "baisse_exploitations": 0.0
+  },
+  {
+   "id": "tendance",
+   "libelle": "Tendance observée (départs à la retraite non remplacés)",
+   "baisse_exploitations": 0.2
+  },
+  {
+   "id": "acceleree",
+   "libelle": "Accélérée",
+   "baisse_exploitations": 0.35
+  }
+ ],
+ "cultures": {
+  "mais_grain": {
+   "libelle": "Maïs grain",
+   "unite": "t/ha",
+   "prix": 181.0,
+   "charges_ope": 893,
+   "filiere": "coop_gc",
+   "sensibilite_secheresse": 1.0,
+   "courbes": {
+    "superficiel": [
+     6.39,
+     13.48,
+     348
+    ],
+    "moyen": [
+     7.96,
+     13.48,
+     294
+    ],
+    "profond": [
+     8.41,
+     13.48,
+     288
+    ]
+   },
+   "prix_min": 159.0,
+   "prix_max": 261.8,
+   "prix_derniere_campagne": 155.0,
+   "source_prix": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 155 €/t (test de sensibilité)",
+   "indice_charges": 1.6,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 1.6 (rapport aux charges du blé ; ESTIMATION à valider). Repère : CA Landes 2024 : maïs irrigué 1 138 €/ha (irrigation comprise), maïs sec 874 €/ha",
+   "url_charges": "https://landes.chambres-agriculture.fr/fileadmin/user_upload/296_chambre_dagriculture_des_landes/DOCUMENTS/informer/Gerer_entreprise/marges_brutes/2025_04_soja.pdf",
+   "priorite": 0,
+   "source_courbes": "Abaque CropWat provisoire (moyenne des PRA) ; courbe par PRA lue dans l'abaque"
+  },
+  "soja": {
+   "libelle": "Soja",
+   "unite": "t/ha",
+   "prix": 475.0,
+   "charges_ope": 502,
+   "filiere": "coop_gc",
+   "sensibilite_secheresse": 1.0,
+   "courbes": {
+    "superficiel": [
+     2.44,
+     3.8,
+     352
+    ],
+    "moyen": [
+     2.76,
+     3.8,
+     293
+    ],
+    "profond": [
+     2.85,
+     3.8,
+     285
+    ]
+   },
+   "prix_min": 373.6,
+   "prix_max": 593.0,
+   "prix_derniere_campagne": 401.4,
+   "source_prix": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 401 €/t (test de sensibilité)",
+   "indice_charges": 0.9,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 0.9 (rapport aux charges du blé ; ESTIMATION à valider). Repère : CA Landes 2024 : soja irrigué 854 €/ha (irrigation comprise), soja sec 633 €/ha",
+   "url_charges": "https://landes.chambres-agriculture.fr/fileadmin/user_upload/296_chambre_dagriculture_des_landes/DOCUMENTS/informer/Gerer_entreprise/marges_brutes/2025_04_soja.pdf",
+   "priorite": 0,
+   "source_courbes": "Abaque CropWat provisoire (moyenne des PRA) ; courbe par PRA lue dans l'abaque"
+  },
+  "sorgho": {
+   "libelle": "Sorgho grain",
+   "unite": "t/ha",
+   "prix": 173.0,
+   "charges_ope": 502,
+   "filiere": "coop_gc",
+   "sensibilite_secheresse": 0.8,
+   "courbes": {
+    "superficiel": [
+     5.52,
+     8.0,
+     258
+    ],
+    "moyen": [
+     6.31,
+     8.0,
+     208
+    ],
+    "profond": [
+     7.11,
+     8.0,
+     173
+    ]
+   },
+   "prix_min": 144.6,
+   "prix_max": 270.1,
+   "prix_derniere_campagne": 141.8,
+   "source_prix": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 142 €/t (test de sensibilité)",
+   "indice_charges": 0.9,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 0.9 (rapport aux charges du blé ; ESTIMATION à valider). Repère : Terres Inovia (sorgho grain) : proche du soja, à confirmer",
+   "url_charges": null,
+   "priorite": 0,
+   "source_courbes": "Abaque CropWat provisoire (moyenne des PRA) ; courbe par PRA lue dans l'abaque"
+  },
+  "ble": {
+   "libelle": "Blé tendre",
+   "unite": "t/ha",
+   "prix": 205.0,
+   "charges_ope": 558,
+   "filiere": "coop_gc",
+   "sensibilite_secheresse": 0.45,
+   "courbes": {
+    "superficiel": [
+     5.95,
+     5.96,
+     1
+    ],
+    "moyen": [
+     7.0,
+     7.01,
+     1
+    ],
+    "profond": [
+     7.7,
+     7.71,
+     1
+    ]
+   },
+   "prix_min": 178.5,
+   "prix_max": 270.2,
+   "prix_derniere_campagne": 169.8,
+   "source_prix": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 170 €/t (test de sensibilité)",
+   "indice_charges": 1.0,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 1.0 (rapport aux charges du blé ; ESTIMATION à valider). Repère : Référence de l'indice (1)",
+   "url_charges": null,
+   "priorite": 0,
+   "source_courbes": "Référentiel v3 (70 q/ha en sec, SGPE) ; ±15 % selon le sol (estimation) ; non irrigué"
+  },
+  "tournesol": {
+   "libelle": "Tournesol",
+   "unite": "t/ha",
+   "prix": 457.0,
+   "charges_ope": 391,
+   "filiere": "coop_gc",
+   "sensibilite_secheresse": 0.7,
+   "courbes": {
+    "superficiel": [
+     1.94,
+     3.2,
+     290
+    ],
+    "moyen": [
+     2.23,
+     3.2,
+     247
+    ],
+    "profond": [
+     2.5,
+     3.2,
+     223
+    ]
+   },
+   "prix_min": 368.5,
+   "prix_max": 588.6,
+   "prix_derniere_campagne": 511.8,
+   "source_prix": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 512 €/t (test de sensibilité)",
+   "indice_charges": 0.7,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 0.7 (rapport aux charges du blé ; ESTIMATION à valider). Repère : Terres Inovia / CER France : 250 à 450 €/ha, 350 €/ha en moyenne",
+   "url_charges": null,
+   "priorite": 0,
+   "source_courbes": "Abaque CropWat provisoire (moyenne des PRA) ; courbe par PRA lue dans l'abaque"
+  },
+  "mais_fourrage": {
+   "libelle": "Maïs fourrage",
+   "unite": "t MS/ha",
+   "prix": 130.0,
+   "charges_ope": 782,
+   "filiere": null,
+   "sensibilite_secheresse": 1.0,
+   "note_prix": "Valorisé au prix de substitution (achat de fourrage) : l'atelier lait achète ce qui manque.",
+   "courbes": {
+    "superficiel": [
+     7.11,
+     15.0,
+     348
+    ],
+    "moyen": [
+     8.85,
+     15.0,
+     294
+    ],
+    "profond": [
+     9.36,
+     15.0,
+     288
+    ]
+   },
+   "source_prix": "Chambres d'agriculture (2024), « Quel prix pour le maïs sur pied en 2024 » : 86 €/t MS sur pied (75-97), 109 à 153 €/t MS rendu silo ; valeur retenue 130 €/t MS (silo). À confirmer CA Occitanie. https://opera-connaissances.chambres-agriculture.fr/doc_num.php?explnum_id=216158",
+   "indice_charges": 1.4,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 1.4 (rapport aux charges du blé ; ESTIMATION à valider). Repère : Proche du maïs grain sans séchage ni récolte grain : à confirmer (Arvalis, CA Occitanie)",
+   "url_charges": null,
+   "priorite": 1,
+   "source_courbes": "Abaque CropWat provisoire (moyenne des PRA) ; courbe par PRA lue dans l'abaque"
+  },
+  "prairie": {
+   "libelle": "Prairie (fourrage)",
+   "unite": "t MS/ha",
+   "prix": 125.0,
+   "charges_ope": 167,
+   "filiere": null,
+   "sensibilite_secheresse": 1.0,
+   "courbes": {
+    "superficiel": [
+     4.5,
+     9.0,
+     200
+    ],
+    "moyen": [
+     6.0,
+     10.0,
+     180
+    ],
+    "profond": [
+     7.0,
+     11.0,
+     160
+    ]
+   },
+   "source_prix": "CA Hauts-de-France, barème 2024 des pailles et fourrages : foin de prairie 120 à 130 €/t MS (herbe sur pied 40 à 50) ; Cantal 2024 : foin ≈ 100 €/t MS au champ ; valeur retenue 125 €/t MS. À confirmer CA Occitanie. https://hautsdefrance.chambres-agriculture.fr/actualites/actualite/prix-de-la-paille-et-des-fourrages-bareme-pour-lannee-2024",
+   "indice_charges": 0.3,
+   "source_charges": "RICA GC Auvergne-Rhône-Alpes (approvisionnements, 558 €/ha, moyenne de l'exploitation) × indice de culture 0.3 (rapport aux charges du blé ; ESTIMATION à valider). Repère : Prairie temporaire : semis amorti, fertilisation faible ; à confirmer",
+   "url_charges": null,
+   "priorite": 0,
+   "source_courbes": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ },
+ "eau": {
+  "energie_m3": 0.07,
+  "redevance_m3": 0.0208,
+  "asa_part_volumetrique_m3": 0.13,
+  "asa_part_fixe_ha": 180.0,
+  "part_consommee": 0.85,
+  "tranche_mm": 10
+ },
+ "types": [
+  {
+   "id": "T1",
+   "nom": "Grandes cultures irriguées de la plaine du Forez",
+   "court": "Plaine du Forez",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "individuel",
+   "efficience": 0.888,
+   "materiel": {
+    "Enrouleur-canon": 0.7,
+    "Pivot": 0.3
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "plaine_forez": 0.533,
+    "loire_amont": 0.467
+   },
+   "nombre": 71,
+   "irrigue": {
+    "mais_grain": 26.3,
+    "soja": 0.1,
+    "sorgho": 0.7
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43000.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 81 mm). À valider en atelier."
+  },
+  {
+   "id": "T2",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF)",
+   "court": "Canal du Forez",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "asa",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.547,
+    "plaine_forez": 0.373,
+    "aix": 0.08
+   },
+   "nombre": 117,
+   "irrigue": {
+    "mais_grain": 25.9,
+    "soja": 0.3,
+    "sorgho": 0.9
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_autres_gc",
+   "statut": "proposition à valider",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 108 mm). À valider en atelier."
+  },
+  {
+   "id": "T3",
+   "nom": "Grandes cultures irriguées de l'Aix et du Roannais",
+   "court": "Aix et Roannais irrigués",
+   "sol": "superficiel",
+   "pra": "42189",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "roannais": 0.587,
+    "aix": 0.413
+   },
+   "nombre": 24,
+   "irrigue": {
+    "mais_grain": 25.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "recit": "Type construit à partir des données publiques (mais) : 111 ha de SAU dont 27 ha irrigués, sol superficiel (RU 59 mm). À valider en atelier."
+  },
+  {
+   "id": "T4",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées)",
+   "court": "Élevage irrigant",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "individuel",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "plaine_forez": 0.426,
+    "loire_amont": 0.407,
+    "aix": 0.101,
+    "roannais": 0.066
+   },
+   "nombre": 381,
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 131600.0,
+   "aides": 54200.0,
+   "annuites": 70400.0,
+   "uta": 1.89,
+   "uta_familiale": 1.2,
+   "salaries": 0.69,
+   "modele_regional": "mais_fourrages",
+   "statut": "proposition à valider",
+   "atelier": {
+    "libelle": "Atelier bovins (calé sur l'EBE RICA)",
+    "produit": 174600.0,
+    "charges": 0.0,
+    "besoin_fourrage_t": 1026,
+    "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
+   },
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol moyen (RU 93 mm). À valider en atelier."
+  },
+  {
+   "id": "T5",
+   "nom": "Grandes cultures en sec",
+   "court": "Grandes cultures sec",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "aucun",
+   "efficience": 0.85,
+   "materiel": {},
+   "source_eau": "",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.411,
+    "plaine_forez": 0.34,
+    "roannais": 0.145,
+    "aix": 0.105
+   },
+   "nombre": 0,
+   "irrigue": {},
+   "pluvial": {
+    "ble": 52.2,
+    "tournesol": 31.3,
+    "prairie": 20.9
+   },
+   "v_attribue": 0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 68800.0,
+   "aides": 28000.0,
+   "annuites": 30300.0,
+   "uta": 1.4,
+   "uta_familiale": 1.2,
+   "salaries": 0.2,
+   "modele_regional": "RICA grandes cultures",
+   "statut": "proposition à valider",
+   "recit": "Type construit à partir des données publiques (RICA grandes cultures) : 104 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
+  },
+  {
+   "id": "T6",
+   "nom": "Élevage herbivore des monts du Forez et du Lyonnais",
+   "court": "Élevage herbivore",
+   "sol": "superficiel",
+   "pra": "42193",
+   "acces": "aucun",
+   "efficience": 0.85,
+   "materiel": {},
+   "source_eau": "",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "plaine_forez": 0.267,
+    "roannais": 0.299,
+    "loire_amont": 0.315,
+    "aix": 0.119
+   },
+   "nombre": 1082,
+   "irrigue": {},
+   "pluvial": {
+    "prairie": 108.6
+   },
+   "v_attribue": 0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 74900.0,
+   "aides": 51100.0,
+   "annuites": 43100.0,
+   "uta": 1.69,
+   "uta_familiale": 1.2,
+   "salaries": 0.49,
+   "modele_regional": "RICA herbivores bovins",
+   "statut": "proposition à valider",
+   "atelier": {
+    "libelle": "Atelier bovins (calé sur l'EBE RICA)",
+    "produit": 125500.0,
+    "charges": 0.0,
+    "besoin_fourrage_t": 489,
+    "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes herbivores bovins (moyenne 2024, ramenée à la SAU)"
+   },
+   "recit": "Type construit à partir des données publiques (RICA herbivores bovins) : 109 ha de SAU dont 0 ha irrigués, sol superficiel (RU – mm). À valider en atelier."
+  }
+ ],
+ "seuil_revenu_par_uta_familiale": 15000,
+ "filieres": {
+  "coop_gc": {
+   "libelle": "Coopérative grandes cultures (collecte, séchage)",
+   "unite": "t",
+   "va_par_unite": 22,
+   "emplois_par_1000": 0.35,
+   "seuil_part": 0.75,
+   "statut_seuil": "estimation",
+   "source_seuil": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ },
+ "leviers": [
+  {
+   "id": "pilotage",
+   "famille": "Sobriété et pilotage de l'irrigation",
+   "libelle": "Pilotage de l'irrigation (sondes, outils d'aide à la décision, conseil)",
+   "parametres": {
+    "adoption": 0.5,
+    "aide": 0.5,
+    "deploiement": 5
+   },
+   "effet": {
+    "reduction_v95": 0.15
+   },
+   "couts": {
+    "capex_expl": 1500,
+    "om_ha": 15,
+    "duree": 7
+   },
+   "hydro": "Même rendement avec moins d'eau : le volume nécessaire (V95) baisse d'environ 15 % sur les surfaces concernées.",
+   "agro": "Pas d'effet sur le rendement maximal ; meilleure valorisation des stades critiques.",
+   "eco": "Coût annuel de conseil et d'abonnement, petit investissement en sondes.",
+   "financeurs": "Agence de l'eau, région (FEADER)",
+   "conditions": "Animation technique, formation, réseau de références.",
+   "synergies": "Efficience du matériel, tarification incitative",
+   "incompatibilites": "",
+   "statut": "nationale",
+   "source": "Ordres de grandeur issus des références techniques (valeurs de démonstration)",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "efficience",
+   "famille": "Amélioration de l'efficience",
+   "libelle": "Conversion du matériel d'irrigation (vers pivot, rampe ou goutte-à-goutte)",
+   "parametres": {
+    "adoption": 0.3,
+    "materiel_cible": "Pivot",
+    "aide": 0.4,
+    "deploiement": 8,
+    "gel_surfaces": true
+   },
+   "effet": {
+    "efficience_cible": 0.92
+   },
+   "couts": {
+    "capex_ha": 1800,
+    "om_ha": 20,
+    "duree": 15
+   },
+   "hydro": "Réduit le volume prélevé pour un même apport à la plante ; ne réduit pas la consommation de la culture. Sans gel des surfaces, une partie du gain sert à irriguer plus (effet rebond).",
+   "agro": "Pas d'effet direct sur le rendement.",
+   "eco": "Calculé à partir du parc de matériel de chaque type (référentiel v3, table Grist Referentiel_irrigation) : une part « adoption » des matériels moins efficients que le matériel cible (enrouleur, couverture intégrale) est remplacée ; investissement = coût à l'hectare du matériel cible × hectares convertis ; durée = sa durée de vie ; entretien = écart d'entretien entre l'ancien et le nouveau matériel. Le gain de main-d'œuvre est affiché, hors EBE. Les valeurs « couts » et « efficience_cible » ne servent que si le parc d'un type est inconnu.",
+   "financeurs": "Agence de l'eau, FEADER",
+   "conditions": "Gel des surfaces irriguées pour éviter l'effet rebond.",
+   "synergies": "Pilotage",
+   "incompatibilites": "",
+   "statut": "nationale",
+   "source": "Référentiel de coûts de l'irrigation v3 (CDAF 2025 ; Serra-Wittling et Molle 2017 ; Granier et Deumier 2013 ; UMT-Eau 2015 ; Arvalis 2018) ; repli : valeurs arrondies de app_cout_irrigation_v3",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "esquive",
+   "famille": "Changement des pratiques",
+   "libelle": "Esquive : variétés plus précoces, semis avancés",
+   "parametres": {
+    "adoption": 0.4,
+    "aide": 0.0,
+    "deploiement": 3
+   },
+   "effet": {
+    "reduction_v95": 0.15,
+    "baisse_ymax": 0.03,
+    "hausse_y0": 0.08
+   },
+   "couts": {
+    "om_ha": 0
+   },
+   "hydro": "Décale le cycle avant les pointes de juillet-août : besoin réduit d'environ 15 %.",
+   "agro": "Rendement maximal un peu plus faible, meilleur rendement en sec.",
+   "eco": "Pas de coût direct ; perte de potentiel compensée par la sécurité.",
+   "financeurs": "–",
+   "conditions": "Disponibilité des variétés, séchage, organisation de la collecte.",
+   "synergies": "Pilotage",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard ; à remplacer par l'itinéraire « esquive » des abaques OPTIRRIG",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "sorgho",
+   "famille": "Évolution des systèmes et des assolements",
+   "libelle": "Substitution du maïs grain par le sorgho",
+   "parametres": {
+    "adoption": 0.2,
+    "aide": 0.0,
+    "deploiement": 5,
+    "debouche_garanti": true
+   },
+   "effet": {},
+   "couts": {
+    "om_ha": 0
+   },
+   "hydro": "Le sorgho demande environ 40 % d'eau en moins que le maïs.",
+   "agro": "Rendement et prix plus faibles que le maïs.",
+   "eco": "Marge plus faible en année normale, plus stable en année sèche.",
+   "financeurs": "–",
+   "conditions": "Débouché à la coopérative : sans contrat, prix réduit de 10 %.",
+   "synergies": "Diversification",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard documentée",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "soja",
+   "famille": "Diversification des cultures",
+   "libelle": "Diversification : soja à la place du maïs grain",
+   "parametres": {
+    "adoption": 0.1,
+    "aide": 0.0,
+    "deploiement": 5
+   },
+   "effet": {},
+   "couts": {
+    "om_ha": 0
+   },
+   "hydro": "Besoin en eau plus faible et plus précoce.",
+   "agro": "Légumineuse : économie d'azote sur la culture suivante (non chiffrée ici).",
+   "eco": "Marge proche du maïs selon les prix.",
+   "financeurs": "Aides couplées protéines (PAC)",
+   "conditions": "Débouché, séchage.",
+   "synergies": "Sorgho",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard documentée",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "sols",
+   "famille": "Adaptation des sols",
+   "libelle": "Couverts et matière organique (réserve utile)",
+   "parametres": {
+    "adoption": 0.3,
+    "aide": 0.5,
+    "deploiement": 10
+   },
+   "effet": {
+    "hausse_y0": 0.06,
+    "reduction_v95": 0.04
+   },
+   "couts": {
+    "om_ha": 60
+   },
+   "hydro": "Améliore légèrement la réserve utile : besoin un peu plus faible.",
+   "agro": "Rendement en sec amélioré d'environ 6 % à terme.",
+   "eco": "Coût annuel des couverts ; aide sous forme de paiement pour services environnementaux.",
+   "financeurs": "Agence de l'eau (PSE), PAC (écorégime)",
+   "conditions": "Effet lent (10 ans), dépend du sol.",
+   "synergies": "Esquive",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard ; forte incertitude",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "retenue",
+   "famille": "Stockage et infrastructures",
+   "libelle": "Retenues de substitution",
+   "parametres": {
+    "volume_mm3": 3.0,
+    "aide": 0.7,
+    "deploiement": 6,
+    "tarif_m3": 0.1,
+    "substitution": 0.5
+   },
+   "effet": {},
+   "couts": {
+    "capex_m3": 6.5,
+    "om_m3": 0.05,
+    "duree": 40
+   },
+   "hydro": "Stocke l'eau en hiver ; la part « substituée » remplace des prélèvements d'été dans le milieu (le volume prélevable d'été baisse d'autant), le reste est un volume nouveau ; volume disponible selon le remplissage (95 % en année médiane, 60 % une année sur dix).",
+   "agro": "Sécurise le rendement des exploitations raccordées.",
+   "eco": "Investissement lourd, coût d'exploitation, tarif payé par les irrigants.",
+   "financeurs": "Agence de l'eau, région, FEADER, irrigants",
+   "conditions": "Autorisation environnementale, foncier, acceptabilité, récupération des coûts de fonctionnement.",
+   "synergies": "Pilotage, efficience",
+   "incompatibilites": "",
+   "statut": "regionale",
+   "source": "Ordres de grandeur de coûts de projets instruits (valeurs de démonstration)",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "reut",
+   "famille": "Substitution de ressources (REUT)",
+   "libelle": "Réutilisation des eaux usées traitées",
+   "parametres": {
+    "volume_mm3": 0.4,
+    "aide": 0.6,
+    "deploiement": 4,
+    "tarif_m3": 0.1
+   },
+   "effet": {},
+   "couts": {
+    "capex_total": 3500000,
+    "om_m3": 0.25,
+    "duree": 25
+   },
+   "hydro": "Ressource disponible toute l'année, indépendante de la pluie ; volume limité.",
+   "agro": "Réservée aux cultures autorisées.",
+   "eco": "Coût du m³ élevé.",
+   "financeurs": "Agence de l'eau, collectivité",
+   "conditions": "Autorisation sanitaire, proximité de la station d'épuration.",
+   "synergies": "",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard documentée",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "fuites_aep",
+   "famille": "Économies d'eau des usages non agricoles",
+   "libelle": "Réduction des fuites des réseaux d'eau potable",
+   "parametres": {
+    "volume_mm3": 0.6,
+    "aide": 0.5,
+    "deploiement": 8
+   },
+   "effet": {},
+   "couts": {
+    "capex_total": 5000000,
+    "om_m3": 0.0,
+    "duree": 40
+   },
+   "hydro": "Réduit les prélèvements d'eau potable à l'étiage ; le volume économisé reste au milieu.",
+   "agro": "–",
+   "eco": "Investissement des collectivités, payé par le prix de l'eau.",
+   "financeurs": "Agence de l'eau, collectivités",
+   "conditions": "Programme de renouvellement des réseaux.",
+   "synergies": "",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard documentée",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "tarification",
+   "famille": "Gouvernance et règles de gestion",
+   "libelle": "Tarification incitative du m³ prélevé",
+   "parametres": {
+    "surcout_m3": 0.03,
+    "aide": 0.0,
+    "deploiement": 2
+   },
+   "effet": {},
+   "couts": {},
+   "hydro": "Les exploitants renoncent aux derniers m³, les moins rentables.",
+   "agro": "Faible effet sur le rendement.",
+   "eco": "Transfert des irrigants vers le gestionnaire (redistribué ou affecté aux actions).",
+   "financeurs": "–",
+   "conditions": "Comptage, acceptabilité, cadre juridique de l'OUGC.",
+   "synergies": "Pilotage",
+   "incompatibilites": "",
+   "statut": "estimation",
+   "source": "Hypothèse de travail (mission CGAAER, levier 3)",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S0",
+   "nom": "Référence sans PTGE",
+   "description": "Trajectoire tendancielle : changement climatique, volume prélevable réduit, adaptation spontanée, sans nouveau programme d'actions.",
+   "leviers": {},
+   "origine": "boussole",
+   "statut": "valide",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "S1",
+   "nom": "Sobriété",
+   "description": "Pilotage généralisé, matériel efficient, tarification incitative ; 8 % du volume prélevable rendu au milieu.",
+   "origine": "boussole",
+   "statut": "propose",
+   "ajustement_vp_pct": -8,
+   "leviers": {
+    "pilotage": {
+     "adoption": 0.6,
+     "aide": 0.5,
+     "deploiement": 5
+    },
+    "efficience": {
+     "adoption": 0.3,
+     "aide": 0.4,
+     "deploiement": 8,
+     "gel_surfaces": true
+    },
+    "tarification": {
+     "surcout_m3": 0.03,
+     "deploiement": 2
+    },
+    "fuites_aep": {
+     "volume_mm3": 0.6,
+     "aide": 0.5,
+     "deploiement": 8
+    }
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "S2",
+   "nom": "Transformation agricole",
+   "description": "Esquive, sorgho et soja à la place d'une partie du maïs, couverts et sols.",
+   "origine": "boussole",
+   "statut": "propose",
+   "leviers": {
+    "esquive": {
+     "adoption": 0.5,
+     "deploiement": 3
+    },
+    "sorgho": {
+     "adoption": 0.3,
+     "deploiement": 5,
+     "debouche_garanti": true
+    },
+    "soja": {
+     "adoption": 0.15,
+     "deploiement": 5
+    },
+    "sols": {
+     "adoption": 0.4,
+     "aide": 0.5,
+     "deploiement": 10
+    }
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "S3",
+   "nom": "Stockage ciblé",
+   "description": "Trois millions de m³ de retenues de substitution et modernisation du matériel.",
+   "origine": "boussole",
+   "statut": "propose",
+   "leviers": {
+    "retenue": {
+     "volume_mm3": 3.0,
+     "aide": 0.7,
+     "deploiement": 6,
+     "tarif_m3": 0.1,
+     "substitution": 0.5
+    },
+    "efficience": {
+     "adoption": 0.2,
+     "aide": 0.4,
+     "deploiement": 8,
+     "gel_surfaces": true
+    }
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ ],
+ "hypotheses": [
+  {
+   "cle": "taux_actualisation_collectif",
+   "libelle": "Taux d'actualisation (collectivité)",
+   "categorie": "Économie",
+   "valeur": 0.025,
+   "unite": "",
+   "statut": "nationale",
+   "source": "Taux de référence de l'évaluation socio-économique publique (France Stratégie)",
+   "annee": 2024,
+   "echelle": "France",
+   "methode": "Valeur réglementaire",
+   "confiance": "elevee",
+   "min": 0.02,
+   "max": 0.045
+  },
+  {
+   "cle": "majoration_erc_pct",
+   "libelle": "Majoration des investissements d'infrastructure pour la séquence éviter-réduire-compenser",
+   "categorie": "Économie",
+   "valeur": 10,
+   "unite": "%",
+   "statut": "estimation",
+   "source": "Guide INRAE 2019, p. 69-70 (majoration à définir localement, avec test de sensibilité). Fourchette tirée de la littérature : 5 à 10 % du coût total de l'opération selon les estimations remises au Sénat (CGEDD, rapport n° 011090-01, Mesures de compensation et intervention des conservatoires d'espaces naturels, sept. 2017, § 1.4.5, p. 17) ; environ 16 % pour le barrage de Sivens, retenue en zone humide (mesures compensatoires 1,17 M€ pour 13 ha de zones humides détruits et 19,5 ha compensés, sur un montant engagé de 8,44 M€ compensation comprise : CGEDD, rapport n° 009953-01, Expertise du projet de barrage de Sivens, oct. 2014, p. 27 et 31). Valeur centrale 10 % (haut de la fourchette du Sénat). À remplacer par le coût des mesures de l'étude d'impact quand elle existe.",
+   "annee": 2026,
+   "echelle": "Territoire",
+   "methode": "Revue de littérature",
+   "confiance": "faible",
+   "min": 5,
+   "max": 16
+  },
+  {
+   "cle": "valorisation_travail_familial_pct",
+   "libelle": "Part de la valeur du travail familial libéré comptée comme bénéfice (coût d'opportunité)",
+   "categorie": "Économie",
+   "valeur": 0,
+   "unite": "%",
+   "statut": "nationale",
+   "source": "Choix méthodologique. Guide INRAE 2019, p. 71 : la valeur ajoutée rémunère le travail (salaires, revenus d'exploitation) ; le travail n'est donc pas une charge de la VAN économique. 0 % : cadre du guide (temps libéré affiché, hors VAN). 100 % : variante d'analyse coûts-bénéfices où le temps familial libéré vaut le coût de la main-d'œuvre du référentiel v3 (Arvalis 2018). Testé en sensibilité.",
+   "annee": 2026,
+   "echelle": "Territoire",
+   "methode": "Convention",
+   "confiance": "moyenne",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cle": "taux_actualisation_prive",
+   "libelle": "Taux d'actualisation (exploitant)",
+   "categorie": "Économie",
+   "valeur": 0.08,
+   "unite": "",
+   "statut": "estimation",
+   "source": "Choix de l'équipe TERRITEAU (09/12/2026) : 8 %, dans la fourchette du guide INRAE 2019 (6 à 10 %, p. 34 et 78)",
+   "annee": 2026,
+   "echelle": "France",
+   "methode": "Hypothèse",
+   "confiance": "moyenne",
+   "min": 0.04,
+   "max": 0.1
+  },
+  {
+   "cle": "duree_analyse",
+   "libelle": "Durée de l'analyse",
+   "categorie": "Économie",
+   "valeur": 40,
+   "unite": "ans",
+   "statut": "nationale",
+   "source": "Loubier, Garin, Hassenforder, Lejars (Irstea/Cirad), Analyse économique et financière des PTGE à composante agricole, p. 33 et 73 : 40 à 50 ans du point de vue de l'intérêt général",
+   "annee": 2019,
+   "echelle": "France",
+   "methode": "Convention",
+   "confiance": "elevee",
+   "min": 40,
+   "max": 50
+  },
+  {
+   "cle": "duree_analyse_privee",
+   "libelle": "Horizon de l'exploitant",
+   "categorie": "Économie",
+   "valeur": 20,
+   "unite": "ans",
+   "statut": "estimation",
+   "source": "Hypothèse standard",
+   "annee": 2026,
+   "echelle": "France",
+   "methode": "Convention",
+   "confiance": "moyenne",
+   "min": 15,
+   "max": 25
+  },
+  {
+   "cle": "multiplicateur_tertiaire",
+   "libelle": "Effet induit sur le tertiaire (par € de VA agricole et filière)",
+   "categorie": "Économie",
+   "valeur": 0.24,
+   "unite": "",
+   "statut": "regionale",
+   "source": "Étude Adour amont (UMR G-EAU), multiplicateur tertiaire",
+   "annee": 2023,
+   "echelle": "Bassin",
+   "methode": "Tableaux entrées-sorties",
+   "confiance": "moyenne",
+   "min": 0.1,
+   "max": 0.4
+  },
+  {
+   "cle": "part_ci_structure",
+   "libelle": "Part des charges de structure qui sont des consommations intermédiaires",
+   "categorie": "Économie",
+   "valeur": 0.6,
+   "unite": "",
+   "statut": "nationale",
+   "source": "RICA, moyenne grandes cultures (arrondi)",
+   "annee": 2022,
+   "echelle": "France",
+   "methode": "Ratio RICA",
+   "confiance": "moyenne",
+   "min": 0.5,
+   "max": 0.7
+  },
+  {
+   "cle": "prix_energie_m3",
+   "libelle": "Coût forfaitaire de l'énergie (repli, matériel sans consommation connue)",
+   "categorie": "Eau",
+   "valeur": 0.07,
+   "unite": "€/m³",
+   "statut": "nationale",
+   "source": "CGEDD et CGAAER (2020), référentiel v3 ; remplacé par prix de l'électricité × kWh/m³ du matériel",
+   "annee": 2020,
+   "echelle": "France",
+   "methode": "Forfait",
+   "confiance": "moyenne",
+   "min": 0.04,
+   "max": 0.12
+  },
+  {
+   "cle": "redevance_m3",
+   "libelle": "Redevance prélèvement irrigation",
+   "categorie": "Eau",
+   "valeur": 0.0208,
+   "unite": "€/m³",
+   "statut": "nationale",
+   "source": "Agence de l'eau Adour-Garonne, délibération DL/CA/25-39 (catégorie 2, ZRE), 2,08 c€/m³",
+   "annee": 2025,
+   "echelle": "Bassin",
+   "methode": "Barème",
+   "confiance": "elevee",
+   "min": 0.005,
+   "max": 0.03
+  },
+  {
+   "cle": "part_consommee",
+   "libelle": "Part du volume apporté réellement consommée par la culture",
+   "categorie": "Eau",
+   "valeur": 0.85,
+   "unite": "",
+   "statut": "estimation",
+   "source": "Hypothèse standard ; le reste retourne au milieu (drainage)",
+   "annee": 2026,
+   "echelle": "Territoire",
+   "methode": "Hypothèse",
+   "confiance": "faible",
+   "min": 0.7,
+   "max": 0.95
+  },
+  {
+   "cle": "reduction_reglementaire_pct",
+   "libelle": "Baisse du volume prélevable agricole à l'horizon",
+   "categorie": "Ressource",
+   "valeur": 0.0,
+   "unite": "%",
+   "statut": "locale",
+   "source": "Moyenne des réductions des OUGC (Périmètre du PTGE (volumes autorisés non disponibles) −0.0 %) pondérée par les prélèvements BNPE 2018 du périmètre (24.5 Mm³).",
+   "annee": 2018,
+   "echelle": "Loire en Rhône-Alpes",
+   "methode": "Étude volumes prélevables",
+   "confiance": "moyenne",
+   "min": 10,
+   "max": 35
+  },
+  {
+   "cle": "seuil_revenu_par_uta_familiale",
+   "libelle": "Seuil de revenu disponible par UTA familiale",
+   "categorie": "Économie",
+   "valeur": 15000,
+   "unite": "€",
+   "statut": "estimation",
+   "source": "Hypothèse : un peu moins d'un SMIC net annuel par actif familial ; à discuter en atelier",
+   "annee": 2026,
+   "echelle": "France",
+   "methode": "Convention",
+   "confiance": "moyenne",
+   "min": 15000,
+   "max": 25000
+  },
+  {
+   "cle": "prix.mais_grain",
+   "libelle": "Prix du maïs grain",
+   "categorie": "Prix",
+   "valeur": 181.0,
+   "unite": "€/t",
+   "statut": "nationale",
+   "source": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 155 €/t (test de sensibilité)",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Moyenne olympique 2020/21-2024/25 (sans la plus haute ni la plus basse)",
+   "confiance": "moyenne",
+   "min": 159.0,
+   "max": 261.8
+  },
+  {
+   "cle": "prix.soja",
+   "libelle": "Prix du soja",
+   "categorie": "Prix",
+   "valeur": 475.0,
+   "unite": "€/t",
+   "statut": "nationale",
+   "source": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 401 €/t (test de sensibilité)",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Moyenne olympique 2020/21-2024/25 (sans la plus haute ni la plus basse)",
+   "confiance": "moyenne",
+   "min": 373.6,
+   "max": 593.0
+  },
+  {
+   "cle": "prix.sorgho",
+   "libelle": "Prix du sorgho",
+   "categorie": "Prix",
+   "valeur": 173.0,
+   "unite": "€/t",
+   "statut": "nationale",
+   "source": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 142 €/t (test de sensibilité)",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Moyenne olympique 2020/21-2024/25 (sans la plus haute ni la plus basse)",
+   "confiance": "moyenne",
+   "min": 144.6,
+   "max": 270.1
+  },
+  {
+   "cle": "prix.ble",
+   "libelle": "Prix du blé tendre",
+   "categorie": "Prix",
+   "valeur": 205.0,
+   "unite": "€/t",
+   "statut": "nationale",
+   "source": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 170 €/t (test de sensibilité)",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Moyenne olympique 2020/21-2024/25 (sans la plus haute ni la plus basse)",
+   "confiance": "moyenne",
+   "min": 178.5,
+   "max": 270.2
+  },
+  {
+   "cle": "prix.mais_fourrage",
+   "libelle": "Valeur de substitution du fourrage",
+   "categorie": "Prix",
+   "valeur": 130.0,
+   "unite": "€/t MS",
+   "statut": "regionale",
+   "source": "Chambres d'agriculture (2024), « Quel prix pour le maïs sur pied en 2024 » : 86 €/t MS sur pied (75-97), 109 à 153 €/t MS rendu silo ; valeur retenue 130 €/t MS (silo). À confirmer CA Occitanie. https://opera-connaissances.chambres-agriculture.fr/doc_num.php?explnum_id=216158",
+   "annee": 2024,
+   "echelle": "Région",
+   "methode": "Prix observé",
+   "confiance": "moyenne",
+   "min": 130,
+   "max": 230
+  },
+  {
+   "cle": "courbes",
+   "libelle": "Courbes rendement-volume par culture et sol",
+   "categorie": "Agronomie",
+   "valeur": "abaque CropWat",
+   "unite": "",
+   "statut": "estimation",
+   "source": "Abaque provisoire CropWat (R) sur climat ERA5 2003-2022, 4 stratégies (pluviale, résilience, optimisée, confort) : outils/abaque_construire.py ; remplacé par les abaques OPTIRRIG (INRAE) dès livraison",
+   "annee": 2026,
+   "echelle": "Culture × PRA × sol × année type",
+   "methode": "Couples (volume, rendement) par stratégie, enveloppe concave croissante, interpolation linéaire ; à défaut Y(V) = Y0 + (Ymax − Y0)(1 − e^(−kV)), k = ln 20 / V95",
+   "confiance": "faible",
+   "min": null,
+   "max": null
+  },
+  {
+   "cle": "typologie",
+   "libelle": "Typologie des exploitations (6 types)",
+   "categorie": "Agriculture",
+   "valeur": "6 types",
+   "unite": "",
+   "statut": "locale",
+   "source": "RA 2020 (OTEX communales, part irriguée), RICA Auvergne-Rhône-Alpes, RPG 2024, DRAAF Occitanie (typologie des irrigants 2020, structure reprise faute de typologie régionale le cas échéant) : outils/construire_typologie.py ; à valider en atelier",
+   "annee": 2020,
+   "echelle": "Loire en Rhône-Alpes",
+   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020",
+   "confiance": "moyenne",
+   "min": null,
+   "max": null
+  },
+  {
+   "cle": "baisse_disponibilite_2050",
+   "libelle": "Baisse de la disponibilité naturelle de l'eau pour l'irrigation en 2050 (hors retenues)",
+   "categorie": "Ressource",
+   "valeur": 0.2,
+   "unite": "fraction",
+   "statut": "estimation",
+   "source": "Valeur générique : à remplacer par la baisse de ressource du territoire (Explore2).",
+   "confiance": "faible",
+   "min": 0.1,
+   "max": 0.35
+  },
+  {
+   "cle": "taux_utilisation_max",
+   "libelle": "Part maximale des volumes autorisés effectivement consommée (foisonnement)",
+   "categorie": "Ressource",
+   "valeur": 0.8,
+   "unite": "fraction",
+   "statut": "nationale",
+   "source": "CGAAER-IGEDD (2026), rapport n° 25119 / 016557-01, § 2.2 : volumes consommés plafonnés à 75-80 % des volumes attribués (écart moyen 35 % en 2020-2025, 16 % en 2025, foisonnement 20-25 %)",
+   "confiance": "moyenne",
+   "min": 0.75,
+   "max": 0.85
+  },
+  {
+   "cle": "taux_utilisation_autorise",
+   "libelle": "Consommation / volumes autorisés l'année de référence",
+   "categorie": "Ressource",
+   "valeur": 0.8,
+   "unite": "fraction",
+   "statut": "estimation",
+   "source": "Valeur générique (CGAAER-IGEDD (2026), rapport n° 25119 / 016557-01, § 2.2 : volumes consommés plafonnés à 75-80 % des volumes attribués (écart moyen 35 % en 2020-2025, 16 % en 2025, foisonnement 20-25 %)).",
+   "confiance": "faible",
+   "min": null,
+   "max": null
+  },
+  {
+   "cle": "multiplicateur_filieres",
+   "libelle": "Coefficient filières appliqué à la VA agricole (0 = VA par unité produite)",
+   "categorie": "Économie",
+   "valeur": 0.0,
+   "unite": "",
+   "statut": "estimation",
+   "source": "Guide INRAE encart 9 ; INSEE 2017 : 0,22 ; G-EAU Adour amont : 0,9 (facteur 1,9). Testé en sensibilité. La mission CGAAER-IGEDD recommande les coefficients G-EAU.",
+   "confiance": "faible",
+   "min": null,
+   "max": null
+  },
+  {
+   "cle": "cout_annuel_emploi",
+   "libelle": "Coût annuel d'un emploi (conversion de la VA en emplois équivalents)",
+   "categorie": "Économie",
+   "valeur": 30000,
+   "unite": "€/an",
+   "statut": "estimation",
+   "source": "Méthode G-EAU Adour amont (30 k€ par emploi), reprise par la mission CGAAER-IGEDD (2026, § 2.7.2)",
+   "confiance": "moyenne",
+   "min": null,
+   "max": null
+  },
+  {
+   "cle": "prix.tournesol",
+   "libelle": "Prix du tournesol",
+   "categorie": "Prix",
+   "valeur": 457.0,
+   "unite": "€/t",
+   "statut": "nationale",
+   "source": "FranceAgriMer, prix moyens payés aux producteurs (France, fin de campagne), moyenne olympique 2020/21-2024/25 ; 2025/26 : 512 €/t (test de sensibilité)",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Moyenne olympique 2020/21-2024/25 (sans la plus haute ni la plus basse)",
+   "confiance": "moyenne",
+   "min": 368.5,
+   "max": 588.6
+  },
+  {
+   "cle": "prix_electricite_kwh",
+   "libelle": "Prix de l'électricité (clients non résidentiels, hors TVA)",
+   "categorie": "Eau",
+   "valeur": 0.209,
+   "unite": "€/kWh",
+   "statut": "nationale",
+   "source": "Eurostat nrg_pc_205, France, tranche 20-499 MWh/an, hors TVA et taxes récupérables : 0,2234 €/kWh (2025-S1) et 0,1946 €/kWh (2025-S2), moyenne 0,209 ; 0,205 au 2026-S1. Les tarifs agricoles d'été (heures creuses, TURPE) peuvent être plus bas : à confirmer avec la chambre d'agriculture.",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=fr",
+   "annee": 2025,
+   "echelle": "France",
+   "methode": "Énergie par m³ = prix × kWh/m³ (pression du matériel + relevage du forage + remplissage pompé)",
+   "confiance": "moyenne",
+   "min": 0.15,
+   "max": 0.27
+  },
+  {
+   "cle": "irrigation_rica_part_sau_gc",
+   "libelle": "Part de la SAU irriguée de l'exploitation moyenne RICA grandes cultures",
+   "categorie": "Eau",
+   "valeur": 0.1,
+   "unite": "",
+   "statut": "estimation",
+   "source": "ESTIMATION à valider : part irriguée de l'échantillon RICA grandes cultures Occitanie, à demander au SRISE (DRAAF Occitanie). Sert à retirer des charges RICA l'irrigation déjà comptée (pas de double compte)",
+   "annee": 2024,
+   "echelle": "Occitanie",
+   "methode": "Estimation",
+   "confiance": "faible",
+   "min": 0.05,
+   "max": 0.2
+  },
+  {
+   "cle": "irrigation_rica_part_sau_pcpe",
+   "libelle": "Part de la SAU irriguée de l'exploitation moyenne RICA polyculture-élevage",
+   "categorie": "Eau",
+   "valeur": 0.05,
+   "unite": "",
+   "statut": "estimation",
+   "source": "ESTIMATION à valider : à demander au SRISE (DRAAF Occitanie)",
+   "annee": 2024,
+   "echelle": "Occitanie",
+   "methode": "Estimation",
+   "confiance": "faible",
+   "min": 0.02,
+   "max": 0.1
+  },
+  {
+   "cle": "prelevement_rica_m3_ha",
+   "libelle": "Prélèvement moyen par hectare irrigué de l'exploitation moyenne RICA",
+   "categorie": "Eau",
+   "valeur": 1700.0,
+   "unite": "m³/ha",
+   "statut": "estimation",
+   "source": "ESTIMATION à valider : ordre de grandeur BNPE et RA 2020 en Occitanie",
+   "annee": 2020,
+   "echelle": "Occitanie",
+   "methode": "Estimation",
+   "confiance": "faible",
+   "min": 1200.0,
+   "max": 2200.0
+  },
+  {
+   "cle": "dispersion_revenu_type",
+   "libelle": "Dispersion des revenus à l'intérieur d'un type (écart-type / EBE moyen)",
+   "categorie": "Économie",
+   "valeur": 0.5,
+   "unite": "",
+   "statut": "estimation",
+   "source": "ESTIMATION à valider : écart entre quartiles du RICA par orientation (Agreste, SSP), à demander au SRISE. Les exploitations d'un type ne passent pas toutes sous le seuil de revenu en même temps",
+   "annee": 2024,
+   "echelle": "Occitanie",
+   "methode": "Loi normale autour du revenu moyen du type",
+   "confiance": "faible",
+   "min": 0.3,
+   "max": 0.8
+  }
+ ],
+ "regles_repartition": [
+  {
+   "id": "historique",
+   "libelle": "Répartition historique",
+   "mvp": true,
+   "principe": "Le volume disponible est réparti au prorata des volumes consommés historiquement par chaque exploitation.",
+   "parametres": "Période de référence des consommations.",
+   "donnees": "Consommations historiques par exploitation (OUGC, Gest'ea, compteurs).",
+   "reference": "À défaut, volume attribué × taux de consommation moyen du type.",
+   "limites": "Fige les situations acquises ; pénalise les exploitations économes ou récemment installées.",
+   "validation": "Choix de la période ; cadre réglementaire des autorisations.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "surfaces",
+   "libelle": "Au prorata des surfaces irrigables",
+   "mvp": true,
+   "principe": "Le volume est réparti selon les surfaces irrigables déclarées.",
+   "parametres": "Définition de la surface irrigable.",
+   "donnees": "Surfaces irrigables (déclarations PAC, plan annuel de répartition).",
+   "reference": "Surfaces irriguées du RPG ou de la détection satellitaire.",
+   "limites": "Ignore les écarts de besoin entre cultures et sols.",
+   "validation": "Définition locale de la surface prise en compte.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "besoins",
+   "libelle": "Selon les besoins théoriques",
+   "mvp": true,
+   "principe": "Le volume est réparti au prorata des besoins des cultures (V95), calculés pour le sol et le climat de chaque type.",
+   "parametres": "Année de calcul du besoin (médiane, sèche).",
+   "donnees": "Assolements, sols, courbes rendement-volume ou besoins CAWET.",
+   "reference": "Courbes à trois points du référentiel, puis abaques OPTIRRIG.",
+   "limites": "Avantage les cultures et sols les plus exigeants ; dépend du modèle de besoin.",
+   "validation": "Méthode de calcul du besoin à valider avec l'INRAE.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "uniforme",
+   "libelle": "Réduction proportionnelle des volumes actuels",
+   "mvp": true,
+   "principe": "Chaque exploitation voit son volume autorisé réduit du même pourcentage.",
+   "parametres": "Taux de réduction (calculé pour atteindre le volume total).",
+   "donnees": "Volumes autorisés.",
+   "reference": "Plan annuel de répartition en vigueur.",
+   "limites": "Simple et lisible, mais l'effort pèse plus sur les exploitations déjà contraintes.",
+   "validation": "–",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "sols",
+   "libelle": "Différenciée selon les sols et la vulnérabilité",
+   "mvp": true,
+   "principe": "Répartition selon les besoins, pondérés par un coefficient de vulnérabilité du sol (superficiel 1,25 ; moyen 1 ; profond 0,85).",
+   "parametres": "Coefficients de vulnérabilité.",
+   "donnees": "Sols (réserve utile), besoins.",
+   "reference": "Coefficients par défaut, à discuter en atelier.",
+   "limites": "Les coefficients sont un choix de valeur, pas un résultat technique.",
+   "validation": "Coefficients à construire avec les acteurs et G-EAU.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "valeur",
+   "libelle": "Selon la valeur marginale de l'eau",
+   "mvp": false,
+   "principe": "Chaque m³ va là où il rapporte le plus de marge (tranches de 10 mm classées par gain décroissant, tous types confondus).",
+   "parametres": "Prix et coûts du m³.",
+   "donnees": "Courbes rendement-volume, prix, charges.",
+   "reference": "Référentiel technico-économique.",
+   "limites": "Maximise la marge totale mais peut concentrer l'effort sur certains types ; hypothèse d'information parfaite sur la saison.",
+   "validation": "Méthode à valider scientifiquement avec G-EAU ; à ne pas confondre avec une règle de droit.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "plancher",
+   "libelle": "Volume plancher garanti",
+   "mvp": true,
+   "combinable": true,
+   "principe": "Chaque exploitation reçoit d'abord un socle (part de son besoin), puis le reste est réparti selon la règle de base choisie.",
+   "parametres": "Part du besoin garantie (40 % par défaut).",
+   "donnees": "Besoins, règle de base.",
+   "reference": "Plancher de 40 % (hypothèse de travail, levier 5 de la mission CGAAER).",
+   "limites": "Si les socles dépassent le volume disponible, ils sont réduits proportionnellement.",
+   "validation": "Niveau du plancher à discuter localement.",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "reallocation",
+   "libelle": "Réallocation en cours de campagne (simplifiée)",
+   "mvp": true,
+   "combinable": true,
+   "principe": "Les volumes attribués mais non utilisés (au-delà de l'optimum économique de l'exploitation) sont redistribués aux exploitations dont la demande n'est pas couverte.",
+   "parametres": "Activée ou non.",
+   "donnees": "Consommations en cours de saison (télérelève).",
+   "reference": "Version simplifiée : la réallocation est supposée parfaite et sans délai.",
+   "limites": "Ne représente pas la chronologie de la saison ni l'incertitude météo ; à développer avec les calendriers de restriction OPTIRRIG.",
+   "validation": "Méthode à développer avec G-EAU (V2).",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "stades",
+   "libelle": "Selon les priorités agronomiques (stades critiques)",
+   "mvp": false,
+   "principe": "Les volumes sont réservés aux périodes où un déficit a le plus d'effet (floraison du maïs, par exemple).",
+   "parametres": "Calendrier des stades critiques par culture.",
+   "donnees": "Simulations journalières (OPTIRRIG, calendriers de restriction C0 à C4).",
+   "reference": "Non disponible dans le prototype.",
+   "limites": "Demande un pas de temps infra-saisonnier.",
+   "validation": "À développer avec l'INRAE à partir des abaques par calendrier de restriction (V2).",
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ ],
+ "colleges": [
+  {
+   "id": "agri",
+   "libelle": "Profession agricole",
+   "poids": {
+    "revenu": 3,
+    "emplois": 2,
+    "va": 2,
+    "prelevements": 1,
+    "consommation": 0.5,
+    "cout_public": 1,
+    "sous_seuil": 3,
+    "equite": 2,
+    "resilience": 3
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "env",
+   "libelle": "Associations environnementales",
+   "poids": {
+    "revenu": 1,
+    "emplois": 1,
+    "va": 0.5,
+    "prelevements": 3,
+    "consommation": 3,
+    "cout_public": 2,
+    "sous_seuil": 1,
+    "equite": 1,
+    "resilience": 1
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "coll",
+   "libelle": "Collectivités et élus",
+   "poids": {
+    "revenu": 2,
+    "emplois": 3,
+    "va": 2,
+    "prelevements": 2,
+    "consommation": 1,
+    "cout_public": 2,
+    "sous_seuil": 2,
+    "equite": 2,
+    "resilience": 2
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  },
+  {
+   "id": "etat",
+   "libelle": "État et agence de l'eau",
+   "poids": {
+    "revenu": 1,
+    "emplois": 1,
+    "va": 1,
+    "prelevements": 3,
+    "consommation": 2,
+    "cout_public": 3,
+    "sous_seuil": 1,
+    "equite": 1,
+    "resilience": 1
+   },
+   "a_valider": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+  }
+ ],
+ "enjeux": [
+  {
+   "id": "E1",
+   "libelle": "Restaurer l'équilibre quantitatif des affluents en déficit structurel (VP estivaux nuls ou négatifs ; UG prioritaires : Lignon, Semène, amont de l'Aix, Mare)",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx"
+  },
+  {
+   "id": "E2",
+   "libelle": "Réduire la pression de prélèvement estivale : substitution de prélèvements d'irrigation et d'AEP sur sources, sécurisation de l'abreuvement, dérivation des plans d'eau connectés",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.2"
+  },
+  {
+   "id": "E3",
+   "libelle": "Encadrer la mobilisation de l'axe Loire (Grangent, canal du Forez, projet « rive droite » des ASA de Feurs) : impacts sur la ligne d'eau à caractériser",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 1.6 ; Étude HMUC Loire en Rhône-Alpes, phase 2 (diagnostic)"
+  },
+  {
+   "id": "E4",
+   "libelle": "Adapter l'agriculture d'élevage et l'irrigation à la hausse des besoins en 2050 (+26 à +37 % selon la Chambre d'agriculture)",
+   "statut": "propose",
+   "instance": "",
+   "source": "Chambre d'agriculture de la Loire, 2023"
+  },
+  {
+   "id": "E5",
+   "libelle": "Améliorer les conditions hydrologiques : ralentissement des écoulements, zones humides, zones refuges thermiques en tête de bassin",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.3"
+  },
+  {
+   "id": "E6",
+   "libelle": "Améliorer la connaissance : bancarisation mensuelle des prélèvements, suivi des barrages, connexion des plans d'eau, nappe du Forez",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.1"
+  }
+ ],
+ "id": "loire_rhone_alpes",
+ "abaques": "loire_rhone_alpes",
+ "annees_types_note": "Années types par PRA d'après le déficit climatique avril-septembre (ET0 − P) 2003-2022 (ERA5) : médiane ; sèche 1/5 = moyenne des années au-delà du 80e centile ; sèche 1/10 = au-delà du 90e. Restrictions : aucune (C0), interdiction du 5 au 18 août (C2), arrêt au 1er août (C3) – calendriers provisoires, à caler sur les arrêtés sécheresse (VigiEau). Fiabilité des retenues : valeurs génériques à valider.",
+ "tracc": {
+  "niveaux_france_c": {
+   "2030": 2.0,
+   "2050": 2.7,
+   "2100": 4.0
+  },
+  "reference": "Préindustriel (1850-1900)",
+  "source": "Arrêté et décret n° 2026-23 du 23 janvier 2026 fixant la trajectoire de réchauffement de référence pour l'adaptation au changement climatique (TRACC), code de l'environnement",
+  "url": "https://www.ecologie.gouv.fr/politiques-publiques/trajectoire-rechauffement-reference-ladaptation-changement-climatique-tracc"
+ },
+ "trajectoires_note": "Climats de l'abaque CropWat : « ref » = série observée 2003-2022 (ERA5), proche du climat actuel ; « H2 » et « H3 » = même série corrigée des écarts mensuels DRIAS (ALADIN63_CNRM-CM5, RCP4.5) entre 2021-2050 et 2041-2070 (H2) ou 2071-2100 (H3). Correspondance retenue avec la TRACC : 2025 = ref, 2050 (+2,7 °C) = H2, 2070 (≈ +3,2 °C) = H3 ; entre deux ancres, les couples volume-rendement de chaque stratégie sont interpolés linéairement. HYPOTHÈSE À REMPLACER par les projections DRIAS par niveau de réchauffement de la TRACC (Météo-France, DRIAS-2020 et Explore2) dès qu'elles seront dans l'abaque. Les facteurs globaux (maïs grain, sol moyen) ne servent qu'aux cultures hors abaque (blé, prairie). La baisse de la ressource (Explore2) n'est pas encore représentée : disponibilité = 1.",
+ "eau_note": "Tarifs du SMIF aux ASA du canal du Forez non disponibles : coût de l'eau du type T2 = référentiel générique ASA (irrigation_v3), à remplacer.",
+ "marches_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
+ "intrants_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
+ "structures_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
+ "adaptations_note": "Repris du gabarit (valeur générique) : à valider pour le territoire"
+}

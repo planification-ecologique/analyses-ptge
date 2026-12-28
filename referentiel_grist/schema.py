@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.3.0"   # 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.7.0"   # 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -38,10 +38,10 @@ class Col:
 
     def __init__(self, id: str, type: str = "Text", desc: str = "", label: Optional[str] = None, choices=None,
                  ref: Optional[str] = None, formula: Optional[str] = None, required: bool = False, show: str = "",
-                 trigger: Optional[str] = None, lien: bool = False):
+                 trigger: Optional[str] = None, lien: bool = False, options: Optional[Dict] = None):
         self.id, self.type, self.desc, self.label = id, type, desc, label or id.replace("_", " ")
         self.choices, self.ref, self.formula, self.required, self.show = choices, ref, formula, required, show
-        self.trigger, self.lien = trigger, lien   # trigger : valeur par défaut calculée à la création de la ligne
+        self.trigger, self.lien, self.options = trigger, lien, dict(options or {})   # trigger : valeur par défaut calculée à la création de la ligne
 
     def champs_grist(self) -> Dict:
         t = f"{self.type}:{self.ref}" if self.type in ("Ref", "RefList") else self.type
@@ -51,6 +51,7 @@ class Col:
             opts["choices"] = list(self.choices)
         if self.lien:
             opts["widget"] = "HyperLink"
+        opts.update(self.options)   # format d'affichage (pourcentage, date, couleurs des choix, retour à la ligne…)
         if opts:
             f["widgetOptions"] = json.dumps(opts, ensure_ascii=False)
         if self.formula:
@@ -117,7 +118,7 @@ T.append(Table("PTGE", "A. Recensement et suivi", "Registre national des PTGE (u
     Col("Departements", "ChoiceList", "Départements concernés (numéros)."),
     Col("Departement_pilote", "Text", "Département pilote (Gest'eau)."),
     Col("Structure_porteuse", "Text", "Structure(s) porteuse(s)."),
-    Col("Animateur", "Text", "Animateur ou animatrice (contact public). Visible des seuls utilisateurs habilités."),
+    Col("Animateur", "Text", "Fonction et organisme de l'animation, jamais un nom de personne. Visible des seuls utilisateurs habilités."),
     Col("Prefet_referent", "Text", "Préfet référent."),
     Col("SAGE", "Text", "SAGE sur le territoire."),
     Col("Etape", "Choice", "Étape TERRITEAU : 1 périmètre/état des lieux, 2 diagnostic/référence, 3 scénarios/programme, 4 mise en œuvre.", choices=ETAPES),
@@ -168,11 +169,12 @@ T.append(Table("Utilisateurs", "A. Recensement et suivi", "Personnes habilitées
                national=True, cle="Email", cols=[
     Col("Email", "Text", "E-mail de connexion (identique au compte Grist et à TERRITEAU).", required=True),
     Col("Nom", "Text", "Nom."), Col("Organisme", "Text", "Organisme."),
-    Col("Role_global", "Choice", "SGPE (administration nationale), Technique (compte de service de l'application), administration, autre.",
-        choices=["SGPE", "Technique", "administration", "autre"]),
+    Col("Role_global", "Choice", "SGPE (administration nationale), Technique (compte de service de l'application), national (lecture : tous les PTGE, sans écriture), administration, autre.",
+        choices=["SGPE", "Technique", "national (lecture)", "administration", "autre"]),
     Col("Actif", "Bool", "Compte actif."),
-    Col("PTGE_lecture", "RefList", "PTGE consultables (calculé depuis Droits_PTGE).", ref="PTGE",
-        formula="[d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut=\"actif\") if d.Peut_lire]"),
+    Col("PTGE_lecture", "RefList", "PTGE consultables : tous les PTGE pour un compte « national (lecture) » actif, sinon calculé depuis Droits_PTGE.", ref="PTGE",
+        formula='if $Role_global == "national (lecture)" and $Actif:\n  return [p.id for p in PTGE.all]\n'
+                'return [d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut="actif") if d.Peut_lire]'),
     Col("PTGE_ecriture", "RefList", "PTGE modifiables (calculé depuis Droits_PTGE).", ref="PTGE",
         formula="[d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut=\"actif\") if d.Peut_modifier]"),
     Col("PTGE_validation", "RefList", "PTGE où l'utilisateur peut valider (calculé).", ref="PTGE",
@@ -421,7 +423,7 @@ T.append(Table("Financements", "D. Analyse", "Plan de financement d'une action :
     Col("Nature_taux", "Choice", "Nature.", choices=["taux maximum potentiel", "taux retenu", "montant acquis"]),
     Col("Dispositif", "Text", "Dispositif d'aide (ex. AEAG 11e programme, PDR Midi-Pyrénées)."),
     Col("Grille", "Ref", "Ligne de la grille d'aide nationale utilisée.", ref="Grilles_aides")] + meta_donnee("Financements")))
-T.append(Table("Financeurs_PTGE", "D. Analyse", "Financeurs associés à la démarche du PTGE (cadrage), saisis par l'animateur.",
+T.append(Table("Financeurs_PTGE", "D. Analyse", "ARCHIVE (fusion D3 du 27/12/2026) : lignes reprises dans Acteurs_locaux (colonne Origine_financeur). Conservée en lecture jusqu'à validation ; l'application ne l'écrit plus.",
                cle="Nom", cols=[
     Col("Nom", "Text", "Organisme (ex. Agence de l'eau Adour-Garonne).", required=True),
     Col("Categorie", "Choice", "Catégorie de financeur.", choices=FINANCEURS),
@@ -486,11 +488,13 @@ T.append(Table("Contestations", "E. Concertation", "Contestations d'hypothèses 
     Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Hypothese", "Text", "Clé de l'hypothèse ou code du scénario contesté."), Col("Auteur", "Text", "Auteur."),
     Col("College", "Text", "Collège."), Col("Argument", "Text", "Argument."), Col("Valeur_proposee", "Numeric", "Valeur proposée."),
     Col("Source", "Text", "Source de la valeur proposée."), Col("Statut", "Choice", "Statut.", choices=["ouverte", "close", "rejetée"]),
-    Col("Resolution", "Text", "Résolution."), Col("Date", "Date", "Date.")]))
+    Col("Resolution", "Text", "Résolution."), Col("Date", "Date", "Date."),
+    Col("Id_application", "Text", "Identifiant de la contestation dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2).")]))
 T.append(Table("Propositions", "E. Concertation", "Propositions et engagements.", cols=[
-    Col("Titre", "Text", "Titre.", required=True), Col("Description", "Text", "Description."), Col("Porteur", "Text", "Porteur."), Col("Echeance", "Text", "Échéance."),
+    Col("Titre", "Text", "Titre.", required=True), Col("Description", "Text", "Description."), Col("Porteur", "Text", "Porteur."), Col("Echeance", "Date", "Échéance."),
     Col("Conditions", "Text", "Conditions."), Col("Statut", "Choice", "Statut.", choices=["proposition", "engagement", "réalisé", "abandonné"]),
-    Col("Scenario", "Ref", "Scénario.", ref="Scenarios"), Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Date_creation", "Date", "Date.")]))
+    Col("Scenario", "Ref", "Scénario.", ref="Scenarios"), Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Date_creation", "Date", "Date."),
+    Col("Id_application", "Text", "Identifiant de la proposition dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2).")]))
 T.append(Table("Decisions", "E. Concertation", "Décisions des instances.", cols=[
     Col("Objet", "Text", "Objet.", required=True), Col("Instance", "Text", "Instance."), Col("Date_decision", "Date", "Date."), Col("Decision", "Text", "Décision."),
     Col("Scenario_concerne", "Ref", "Scénario.", ref="Scenarios"), Col("Statut_validation", "Choice", "Statut.", choices=STATUT_VALIDATION),
@@ -523,12 +527,191 @@ T.append(Table("Synchronisations", "F. Documents et imports", "Journal des écha
     Col("Sens", "Choice", "Sens.", choices=["Grist vers TERRITEAU", "TERRITEAU vers Grist"]), Col("Type_objet", "Text", "Objet."),
     Col("Identifiant_objet", "Text", "Identifiant."), Col("Statut", "Choice", "Statut.", choices=["ok", "erreur", "conflit", "reprise"]),
     Col("Erreur", "Text", "Erreur."), Col("Nombre_enregistrements", "Int", "Enregistrements."), Col("Version_donnees", "Text", "Version.")]))
+T.append(Table("Etat_application", "F. Documents et imports", "État interne de TERRIT'EAU par territoire (valeurs saisies, variantes, statuts des hypothèses), en JSON ; repris du document « registres des projets » (D2, 28/12/2026). Réservé au SGPE et au compte technique.",
+               ptge=False, cols=[
+    Col("Territoire", "Text", "Identifiant du jeu de données TERRIT'EAU (garonne_amont, isle, loire_rhone_alpes…)."),
+    Col("Contenu", "Text", "Registre de l'application (JSON) : ne pas modifier à la main."),
+    Col("Mis_a_jour", "Text", "Date de la dernière écriture (AAAA-MM-JJ HH:MM)."), Col("Version", "Int", "Nombre d'entrées du journal du registre."),
+    Col("Origine", "Text", "Provenance de la ligne (application, ou copie du document « registres »).")]))
 T.append(Table("Soumissions", "F. Documents et imports", "Saisies des formulaires publics, à vérifier avant intégration (jamais de modification directe des données validées).",
                ptge=False, cols=[
     Col("PTGE", "Ref", "PTGE déclaré (à contrôler).", ref="PTGE"), Col("Formulaire", "Text", "Formulaire d'origine."),
     Col("Table_cible", "Text", "Table à alimenter."), Col("Contenu", "Text", "Contenu saisi (JSON)."), Col("Auteur", "Text", "Auteur déclaré."),
     Col("Email", "Text", "E-mail déclaré."), Col("Date", "DateTime", "Date."),
     Col("Statut", "Choice", "Statut.", choices=["à vérifier", "intégrée", "rejetée"]), Col("Controle", "Text", "Résultat du contrôle.")]))
+
+# =============================================================================================
+# G. Ajouts du 23/12/2026 (refonte de l'ergonomie), rétro-documentés depuis le Grist réel le 27/12/2026
+#    (instantané : referentiel_grist/instantanes/grist_reel_colonnes.json). Ne pas modifier sans mettre à jour le Grist.
+# =============================================================================================
+T.append(Table('Suivi_indicateurs', 'G. Suivi et animation', "Valeurs de suivi des indicateurs (réalisation, résultats, impacts) par PTGE et par année, avec le contexte hydrologique de l'année.", cols=[
+    Col('Indicateur', 'Ref', 'Indicateur du catalogue national (niveau réalisation, résultats ou impacts).', ref='Indicateurs'),
+    Col('Niveau', 'Text', "Niveau de l'indicateur (repris du catalogue).", formula='$Indicateur.Niveau'),
+    Col('Action', 'Ref', "Action du programme suivie. Vide pour un indicateur de résultat ou d'impact à l'échelle du PTGE.", ref='Programme_actions'),
+    Col('Point_nodal', 'Ref', "Station de mesure pour un indicateur d'impact (débit, jours sous DOE).", ref='Points_nodaux'),
+    Col('Annee', 'Int', "Année (ou campagne d'étiage) à laquelle se rapporte la valeur.", label='Année'),
+    Col('Valeur', 'Numeric', "Valeur mesurée ou estimée pour l'année."),
+    Col('Unite', 'Text', 'Unité (reprise du catalogue).', label='Unité', formula='$Indicateur.Unite'),
+    Col('Nature_valeur', 'Choice', "Distinguer prévision, valeur mesurée et estimation (ex. économie d'eau estimée ou mesurée).", label='Nature de la valeur', choices=['prévision', 'mesurée', 'estimée']),
+    Col('Valeur_initiale', 'Numeric', 'Valeur de référence avant le programme (à renseigner une fois, sur la première ligne).'),
+    Col('Annee_initiale', 'Int', 'Année ou période de la valeur initiale.', label='Année initiale'),
+    Col('Cible', 'Numeric', 'Valeur cible fixée par le programme, si elle existe.'),
+    Col('Annee_cible', 'Int', 'Échéance de la cible.', label='Année cible'),
+    Col('Contexte_annee', 'Choice', "Hydrologie de l'année : une année sèche peut masquer des progrès, une année humide donner l'illusion d'un retour à l'équilibre.", label="Contexte de l'année", choices=['humide', 'normale', 'sèche', 'très sèche', 'non qualifiée'], options={'choiceOptions': {'humide': {'textColor': '#0B3B6E', 'fillColor': '#DCEBFB'}, 'normale': {'textColor': '#3F3F46', 'fillColor': '#ECECEF'}, 'sèche': {'textColor': '#6B4E00', 'fillColor': '#FFF1C2'}, 'très sèche': {'textColor': '#7A1F1F', 'fillColor': '#FBE3E3'}, 'non qualifiée': {'textColor': '#3F3F46', 'fillColor': '#FFFFFF'}}}),
+    Col('Commentaire', 'Text', 'Interprétation, temps de réponse attendu (ex. nappe : 5 à 10 ans).', options={'wrap': True}),
+    Col('Source', 'Ref', 'Source de référence (table Sources).', ref='Sources'),
+    Col('Source_detail', 'Text', 'Précision sur la source (page, tableau, contact).', label='Source détail'),
+    Col('Statut_validation', 'Choice', "Décision de l'instance. « à vérifier » par défaut à la création.", choices=['proposé', 'en cours', 'validé', 'contesté', 'à vérifier', 'obsolète', 'rejeté'], trigger='"à vérifier"'),
+    Col('Date_maj', 'DateTime:UTC', 'Dernière modification.', trigger='NOW()'),
+    Col('Auteur', 'Text', 'Organisme qui a saisi la valeur.'),
+]))
+T.append(Table('Fil_infeau', 'G. Suivi et animation', "Fil d'information du réseau (masqué de la navigation principale depuis le 27/12/2026 : Gest'eau reste le lieu des échanges).", ptge=False, cols=[
+    Col('Date', 'DateTime:UTC', 'Date de publication (automatique).', trigger='NOW()'),
+    Col('PTGE', 'Ref', "PTGE qui publie. Vide = message national (SGPE, services de l'État, Gest'eau).", label='PTGE émetteur', ref='PTGE'),
+    Col('Emetteur', 'Text', 'Organisme émetteur (ex. EPTB, SGPE). Pas de nom de personne.', label='Émetteur'),
+    Col('Type', 'Choice', 'Type de message.', choices=['actualité', 'question au réseau', "retour d'expérience", 'événement ou webinaire', 'appel à projets', 'document ou outil', 'réglementation']),
+    Col('Titre', 'Text', 'Titre court.'),
+    Col('Texte', 'Text', 'Message (quelques lignes).', options={'wrap': True}),
+    Col('Lien', 'Text', "Lien vers la source (Gest'eau, agence de l'eau, document).", lien=True),
+    Col('Pieces_jointes', 'Attachments', 'Document joint.', label='Pièces jointes'),
+    Col('Themes', 'ChoiceList', 'Thèmes, pour filtrer.', label='Thèmes', choices=['données', 'concertation', 'économie', 'financement', 'agronomie', 'stockage et substitution', 'REUT', 'suivi', 'réglementation', 'climat']),
+    Col('Diffusion', 'Choice', "Qui voit le message : tout le réseau ; les PTGE du même bassin ; les membres du PTGE ; ou seulement les services de l'État (DGPE, SGPE, DDT, DREAL, agences ayant accès au PTGE). L'auteur voit toujours ses messages.", choices=['mon PTGE', 'mon bassin', 'tout le réseau', "services de l'État uniquement"], trigger='"tout le réseau"'),
+    Col('Bassin', 'Choice', 'Bassin concerné (pour la diffusion « mon bassin »). Renseigné automatiquement si un PTGE émetteur est choisi.', choices=['Adour-Garonne', 'Loire-Bretagne', 'Rhin-Meuse', 'Rhône-Méditerranée', 'Corse', 'Seine-Normandie', 'Artois-Picardie', 'Outre-mer'], trigger='$PTGE.Bassin if $PTGE else value'),
+    Col('En_reponse_a', 'Ref', 'Message auquel celui-ci répond.', label='En réponse à', ref='Fil_infeau'),
+    Col('Email_auteur', 'Text', 'Compte qui a créé le message (automatique) : sert aux droits de modification. Non affiché dans les vues.', label='Compte auteur', trigger='user.Email'),
+    Col('Epingle', 'Bool', 'Message épinglé en tête (SGPE).', label='Épinglé'),
+    Col('Diffusable_public', 'Bool', "À cocher par l'auteur si le message peut être repris hors du Grist (lettre d'information, site Gest'eau, élus, participants). Les messages cochés figurent dans la vue « Export public ». Jamais pour un message « services de l'État uniquement ».", label='Diffusable hors du Grist', options={'widget': 'Switch'}),
+]))
+T.append(Table('Acteurs_locaux', 'G. Suivi et animation', "Annuaire des organismes du PTGE (aucun nom de personne : organismes, rôles, coordonnées fonctionnelles).", cols=[
+    Col('Organisme', 'Text', 'Organisme (ex. DDT de la Haute-Garonne). Aucun nom de personne.'),
+    Col('Service', 'Text', 'Service ou fonction (ex. service eau et risques). Aucun nom de personne.'),
+    Col('College', 'Choice', 'Collège de concertation.', label='Collège', choices=['État et établissements publics', 'collectivités et syndicats', 'profession agricole', 'autres usagers', 'associations', 'financeurs', "bureaux d'études et experts"]),
+    Col('Roles', 'ChoiceList', 'Rôles dans la démarche.', label='Rôles dans le PTGE', choices=['structure porteuse', 'animation', 'comité de pilotage', 'CLE', "maître d'ouvrage", 'financeur', 'financeur potentiel', 'service instructeur', 'OUGC', "gestionnaire d'ouvrage", 'appui technique', "bureau d'études"]),
+    Col('Contact_fonctionnel', 'Text', 'Boîte générique, standard ou formulaire de contact. Jamais une adresse nominative.'),
+    Col('Site', 'Text', "Site internet de l'organisme.", lien=True),
+    Col('Actif', 'Bool', "Décocher quand l'organisme ne participe plus (on ne supprime pas).", trigger='True'),
+    Col('Source_detail', 'Text', "D'où vient l'information (page web, fiche Gest'eau, arrêté).", label='Source'),
+    Col('Statut_validation', 'Choice', "« à vérifier » par défaut ; l'animateur confirme.", choices=['proposé', 'en cours', 'validé', 'contesté', 'à vérifier', 'obsolète', 'rejeté'], trigger='"à vérifier"'),
+    Col('Date_maj', 'DateTime:UTC', 'Dernière modification.', trigger='NOW()'),
+    Col('Commentaire', 'Text', 'Commentaire libre (sans donnée personnelle).', options={'wrap': True}),
+    # Fusion D3 du 27/12/2026 : les financeurs (ex-Financeurs_PTGE) sont des organismes de l'annuaire à rôle « financeur »
+    # (participation confirmée) ou « financeur potentiel ». Un financeur n'est pas un financement (table Financements).
+    Col('Categorie_financeur', 'Choice', "Pour un organisme à rôle « financeur » ou « financeur potentiel ».", label='Catégorie de financeur', choices=FINANCEURS),
+    Col('Dispositifs_financement', 'Text', "Programmes ou dispositifs d'aide mobilisables.", label='Dispositifs de financement', options={'wrap': True}),
+    Col('Statut_donnee', 'Choice', 'Nature de l’information.', label='Statut de la donnée', choices=STATUT_DONNEE),
+    Col('Annee_reference', 'Int', "Année de l'information.", label='Année de référence'),
+    Col('Origine_financeur', 'Int', "Identifiant de la ligne d'origine dans Financeurs_PTGE (traçabilité de la fusion D3).", label='Ancienne ligne Financeurs_PTGE'),
+]))
+T.append(Table('Parametres_alertes', 'G. Suivi et animation', "Paramètres des points d'attention (seuils non validés ; ce ne sont pas des notes de performance).", national=True, cols=[
+    Col('Code', 'Text', "Code stable de l'alerte (utilisé par les formules)."),
+    Col('Libelle', 'Text', "Ce que signale l'alerte.", label='Libellé'),
+    Col('Portee', 'Choice', "Affichée à l'animateur (PTGE) ou dans la vue nationale.", label='Portée', choices=['PTGE', 'national']),
+    Col('Seuil', 'Numeric', 'Valeur de déclenchement (paramétrable).'),
+    Col('Unite', 'Text', 'Unité du seuil.', label='Unité'),
+    Col('Donnee_declenchante', 'Text', "Table et colonne qui déclenchent l'alerte.", label='Donnée déclenchante', options={'wrap': True}),
+    Col('Action_a_examiner', 'Text', "Ce qu'il est suggéré de regarder. Une alerte est un point d'attention, pas une note.", label='Action à examiner', options={'wrap': True}),
+    Col('Limites', 'Text', "Ce que l'alerte ne dit pas (fiabilité des données sources).", options={'wrap': True}),
+    Col('Actif', 'Bool', "Décocher pour désactiver l'alerte.", label='Active'),
+]))
+T.append(Table('Tableau_bord_PTGE', 'G. Suivi et animation', "Une ligne par PTGE, entièrement calculée (lecture seule hors SGPE) ; alimente l'Accueil et la vue nationale.", ptge=False, cols=[
+    Col('PTGE', 'Ref', 'Une ligne par PTGE. Seule colonne saisie ; tout le reste est calculé. À ajouter quand un PTGE est créé.', ref='PTGE'),
+    Col('Code', 'Text', '', formula='$PTGE.Code'),
+    Col('Nom', 'Text', '', formula='$PTGE.Nom'),
+    Col('Bassin', 'Text', '', formula='$PTGE.Bassin'),
+    Col('Regions', 'Text', '', label='Régions', formula='", ".join($PTGE.Regions or [])'),
+    Col('Departement_pilote', 'Text', '', label='Département pilote', formula='$PTGE.Departement_pilote'),
+    Col('Structure_porteuse', 'Text', '', formula='$PTGE.Structure_porteuse'),
+    Col('Etat', 'Text', '', label="État (Gest'eau)", formula='$PTGE.Etat'),
+    Col('Annee_emergence', 'Int', '', label="Année d'émergence", formula='$PTGE.Annee_emergence'),
+    Col('Annee_adoption', 'Int', '', label="Année d'adoption", formula='$PTGE.Annee_adoption'),
+    Col('Lien_fiche', 'Text', '', label="Fiche Gest'eau", lien=True, formula='$PTGE.Lien_fiche'),
+    Col('Prochaine_seance', 'Text', 'Prochaine séance enregistrée dans Seances (date future).', label='Prochaine séance', formula='s = sorted([x for x in Seances.lookupRecords(PTGE=$PTGE.id) if x.Date and x.Date >= TODAY()], key=lambda x: x.Date)\nif not s:\n  return ""\nx = s[0]\nreturn x.Date.strftime("%d/%m/%Y") + " – " + (x.Type_atelier or x.Objectif or "séance")'),
+    Col('Derniere_decision', 'Text', '', label='Dernière décision', formula='d = sorted([x for x in Decisions.lookupRecords(PTGE=$PTGE.id) if x.Date_decision], key=lambda x: x.Date_decision)\nif not d:\n  return ""\nx = d[-1]\nreturn x.Date_decision.strftime("%d/%m/%Y") + " – " + (x.Objet or "") + ((" (" + x.Instance + ")") if x.Instance else "")'),
+    Col('Nb_actions', 'Int', 'Actions du programme (hors versions obsolètes ou rejetées).', label='Actions', formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté")])'),
+    Col('Nb_realisees', 'Int', '', label='Réalisées', formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement == "réalisé"])'),
+    Col('Nb_engagees', 'Int', '', label='Engagées', formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement == "engagé"])'),
+    Col('Nb_prevues', 'Int', '', label='Prévues ou à instruire', formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement in ("prévu", "piste à instruire", None, "")])'),
+    Col('Cout_programme', 'Numeric', 'Somme des coûts moyens (hors actions abandonnées). Montant programmé, à distinguer des montants demandés et acquis.', label='Coût programmé (€)', options={'numMode': 'decimal', 'maxDecimals': 0}, formula='sum(a.Cout_moyen or 0 for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté", ) and a.Avancement != "abandonné")'),
+    Col('Part_acquise', 'Numeric', 'Part du coût programmé couverte par des financements acquis.', options={'numMode': 'percent', 'maxDecimals': 0}, formula='acts = [a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement != "abandonné" and a.Cout_moyen]\nc = sum(a.Cout_moyen for a in acts)\nif not c:\n  return None\nreturn sum(a.Cout_moyen * (a.Part_acquise or 0) for a in acts) / c'),
+    Col('Part_demandee', 'Numeric', '', label='Part demandée', options={'numMode': 'percent', 'maxDecimals': 0}, formula='acts = [a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement != "abandonné" and a.Cout_moyen]\nc = sum(a.Cout_moyen for a in acts)\nif not c:\n  return None\nreturn sum(a.Cout_moyen * (a.Part_demandee or 0) for a in acts) / c'),
+    Col('Nb_etat_fin_a_renseigner', 'Int', '', label="Actions dont l'état du financement est à renseigner", formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Etat_financement == "état à renseigner"])'),
+    Col('Nb_alertes_financement', 'Int', 'Actions non réalisées sans financement mobilisable ou sans financeur identifié.', label='Actions sans financement', formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Alerte_financement])'),
+    Col('Part_cout_sans_financement', 'Numeric', '', label='Part du coût sans financement', options={'numMode': 'percent', 'maxDecimals': 0}, formula='if not $Cout_programme:\n  return None\nreturn sum(a.Cout_moyen or 0 for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Alerte_financement) / $Cout_programme'),
+    Col('Nb_engagements_echus', 'Int', "Engagements dont l'échéance est passée et qui ne sont pas marqués réalisés.", label='Engagements échus', formula='len([p for p in Propositions.lookupRecords(PTGE=$PTGE.id) if p.Statut == "engagement" and p.Echeance and p.Echeance < TODAY()])'),
+    Col('Nb_engagements_ouverts', 'Int', '', label='Engagements en cours', formula='len(Propositions.lookupRecords(PTGE=$PTGE.id, Statut="engagement"))'),
+    Col('Nb_contestations', 'Int', '', label='Contestations ouvertes', formula='len(Contestations.lookupRecords(PTGE=$PTGE.id, Statut="ouverte"))'),
+    Col('Nb_donnees_a_verifier', 'Int', 'Valeurs saisies (formulaires, imports) encore « à vérifier » dans les tables de données du PTGE.', label='Données à vérifier', formula='tables = [Volumes, Types_exploitation, Economie_types, Infrastructures, Filieres, Leviers_valeurs, Suivi_indicateurs]\nreturn sum(len(t.lookupRecords(PTGE=$PTGE.id, Statut_validation="à vérifier")) for t in tables)'),
+    Col('Renseignement_pct', 'Numeric', '', label='Blocs de données renseignés (%)', formula='$PTGE.Renseignement_pct'),
+    Col('Nb_livrables', 'Int', '', label='Livrables', formula='$PTGE.Nb_livrables'),
+    Col('Nb_acteurs', 'Int', '', label="Acteurs dans l'annuaire", formula='len(Acteurs_locaux.lookupRecords(PTGE=$PTGE.id, Actif=True))'),
+    Col('Dernier_resultat', 'Text', '', label='Dernier indicateur de résultat', formula='r = sorted([x for x in Suivi_indicateurs.lookupRecords(PTGE=$PTGE.id) if x.Niveau == "résultats" and x.Annee and x.Valeur is not None], key=lambda x: x.Annee)\nif not r:\n  return ""\nx = r[-1]\nt = "%s : %s %s (%s%s)" % (x.Indicateur.Libelle, round(x.Valeur, 2), x.Unite or "", x.Annee, (", année " + x.Contexte_annee) if x.Contexte_annee else "")\nif x.Cible is not None:\n  t += " – cible %s" % round(x.Cible, 2)\nreturn t'),
+    Col('Dernier_impact', 'Text', '', label="Dernier indicateur d'impact", formula='r = sorted([x for x in Suivi_indicateurs.lookupRecords(PTGE=$PTGE.id) if x.Niveau == "impacts" and x.Annee and x.Valeur is not None], key=lambda x: x.Annee)\nif not r:\n  return ""\nx = r[-1]\nt = "%s : %s %s (%s%s)" % (x.Indicateur.Libelle, round(x.Valeur, 2), x.Unite or "", x.Annee, (", année " + x.Contexte_annee) if x.Contexte_annee else "")\nif x.Cible is not None:\n  t += " – cible %s" % round(x.Cible, 2)\nreturn t'),
+    Col('Derniere_mise_a_jour', 'Date', "Date de modification la plus récente parmi les données du PTGE. Une donnée ancienne n'est pas fausse : cette date sert à situer l'actualisation.", label='Dernière mise à jour', options={'dateFormat': 'DD-MM-YYYY', 'isCustomDateFormat': False}, formula='d = []\nfor t in [Volumes, Programme_actions, Financements, Suivi_indicateurs, Acteurs_locaux, Livrables, Hypotheses, Types_exploitation, Financeurs_PTGE]:\n  d += [r.Date_maj for r in t.lookupRecords(PTGE=$PTGE.id) if r.Date_maj]\nif $PTGE.Date_derniere_synchronisation:\n  d.append($PTGE.Date_derniere_synchronisation)\nreturn max(d).date() if d else None'),
+    Col('Alertes', 'Text', "Points d'attention calculés à partir de Parametres_alertes (code|texte, une ligne par alerte). Ce ne sont pas des notes de performance.", label="Points d'attention", options={'wrap': True}, formula='def P(code):\n  p = Parametres_alertes.lookupOne(Code=code)\n  return p if p and p.Actif else None\nl = []\nan = TODAY().year\np = P("FIN")\nif p and $Nb_alertes_financement >= (p.Seuil or 1):\n  l.append("FIN|%d action(s) sans financement mobilisable" % $Nb_alertes_financement)\np = P("ENG")\nif p and $Nb_engagements_echus >= (p.Seuil or 1):\n  l.append("ENG|%d engagement(s) arrivé(s) à échéance sans être réalisé(s)" % $Nb_engagements_echus)\np = P("VERIF")\nif p and $Nb_donnees_a_verifier >= (p.Seuil or 1):\n  l.append("VERIF|%d donnée(s) « à vérifier »" % $Nb_donnees_a_verifier)\np = P("CONTEST")\nif p and $Nb_contestations >= (p.Seuil or 1):\n  l.append("CONTEST|%d contestation(s) ouverte(s)" % $Nb_contestations)\np = P("REVISION")\nif p and $PTGE.Annee_revision_prevue and $PTGE.Annee_revision_prevue <= an and $Etat != "révision":\n  l.append("REVISION|Révision prévue en %d, non engagée dans Gest\'eau" % $PTGE.Annee_revision_prevue)\np = P("DUREE")\nif p and $Etat in ("émergence", "état des lieux et diagnostic", "élaboration") and $Annee_emergence and an - $Annee_emergence > (p.Seuil or 4):\n  l.append("DUREE|Démarche engagée en %d, programme non adopté (%d ans)" % ($Annee_emergence, an - $Annee_emergence))\np = P("PARTFIN")\nif p and $Part_cout_sans_financement is not None and $Part_cout_sans_financement > (p.Seuil or 0.3):\n  l.append("PARTFIN|%d %% du coût programmé sans financement identifié" % round(100 * $Part_cout_sans_financement))\np = P("MAJ")\nif p and $Derniere_mise_a_jour and (TODAY() - $Derniere_mise_a_jour).days > (p.Seuil or 365):\n  l.append("MAJ|Aucune mise à jour depuis le %s" % $Derniere_mise_a_jour.strftime("%d/%m/%Y"))\nreturn "\\n".join(l)'),
+    Col('Nb_alertes', 'Int', '', label="Nombre de points d'attention", formula='len([x for x in ($Alertes or "").split("\\n") if x])'),
+    Col('Nb_messages_fil', 'Int', "Nombre de messages publiés par ce PTGE dans le fil d'inf'eau (hors messages réservés aux services de l'État).", label='Messages publiés dans le fil', formula='len([m for m in Fil_infeau.lookupRecords(PTGE=$PTGE) if m.Diffusion != "services de l\'État uniquement"])'),
+    Col('Derniere_actualite', 'Text', "Date et titre du dernier message publié par ce PTGE (hors messages réservés aux services de l'État, consultables dans le fil).", label='Dernière actualité du fil', options={'wrap': True}, formula='ms = sorted([m for m in Fil_infeau.lookupRecords(PTGE=$PTGE) if m.Diffusion != "services de l\'État uniquement" and m.Titre], key=lambda m: m.Date or 0, reverse=True)\nif not ms:\n  return ""\nm = ms[0]\nreturn (m.Date.strftime("%d/%m/%Y") + " – " if m.Date else "") + m.Titre'),
+]))
+
+# colonnes ajoutées le 23/12/2026 à des tables existantes
+_AJOUTS_2312 = {
+    'PTGE': [
+        Col('Annee_emergence', 'Int', "Calculée : première année lue dans Date_emergence (texte Gest'eau, inchangé). Vide si aucune année lisible.", label="Année d'émergence", formula='import re\nm = re.search(r"(19|20)\\d\\d", $Date_emergence or "")\nreturn int(m.group(0)) if m else None'),
+        Col('Annee_adoption', 'Int', "Calculée : première année à 4 chiffres lue dans Date_adoption (texte Gest'eau), à défaut année de Date_validation. Vide si aucune n'est lisible.", label="Année d'adoption", formula='import re\nt = $Date_adoption or ""\nm = re.search(r"(19|20)\\d\\d", t)\nif m:\n  return int(m.group(0))\nif $Date_validation:\n  return $Date_validation.year\nreturn None'),
+        Col('Annee_revision_prevue', 'Int', "Année de révision prévue du programme (saisie par l'animateur ou reprise d'un document source).", label='Année de révision prévue'),
+        Col('Qualite_dates', 'Choice', "Calculée : indique si les dates d'émergence et d'adoption sont lisibles. Les alertes de durée ne portent que sur les dates lisibles.", label='Qualité des dates', choices=['dates lisibles', 'dates partielles', 'dates absentes'], formula='e = bool($Annee_emergence)\na = bool($Annee_adoption)\nadopte = $Etat in ("validé", "mise en œuvre", "révision", "achevé")\nif e and (a or not adopte):\n  return "dates lisibles"\nif e or a:\n  return "dates partielles"\nreturn "dates absentes"'),
+        Col('Source_perimetre', 'Text', 'Origine et méthode des valeurs Régions, Départements, Surface et Nombre de communes, quand elles ont été calculées et non saisies par le PTGE.', label='Source des données de périmètre', options={'wrap': True}),
+        Col('Dans_tableau_bord', 'Bool', "Calculé : faux si le PTGE n'a pas encore sa ligne dans Tableau_bord_PTGE (il n'apparaît alors ni à l'Accueil ni dans la vue nationale). La ligne est ajoutée par l'import Gest'eau (construire.py) ou à la main depuis la page Administration.", label='Présent dans le tableau de bord', formula='bool(Tableau_bord_PTGE.lookupOne(PTGE=$id))'),
+    ],
+    'Utilisateurs': [
+        Col('Bassins', 'ChoiceList', "Calculé : bassins des PTGE que la personne peut lire. Sert à la diffusion « mon bassin » du fil d'inf'eau.", choices=['Adour-Garonne', 'Loire-Bretagne', 'Rhin-Meuse', 'Rhône-Méditerranée', 'Corse', 'Seine-Normandie', 'Artois-Picardie', 'Outre-mer'], formula='ids = set(getattr(x, "id", x) for x in ($PTGE_lecture or []))\nreturn sorted(set(p.Bassin for p in PTGE.lookupRecords() if p.id in ids and p.Bassin))'),
+    ],
+    'Indicateurs': [
+        Col('Niveau', 'Choice', "réalisation : les actions sont-elles engagées ou terminées ? résultats : usages, prélèvements ou pratiques ont-ils évolué ? impacts : état quantitatif de la ressource et des milieux. résultat de scénario : valeur calculée par TERRIT'EAU sur un scénario, non mesurée.", choices=['réalisation', 'résultats', 'impacts', 'résultat de scénario']),
+    ],
+    'Scenarios': [
+        Col('Version_diagnostic', 'Ref', 'Livrable de diagnostic (version validée) sur lequel repose le scénario.', label='Version du diagnostic', ref='Livrables'),
+        Col('Sources_donnees', 'RefList', 'Sources des données utilisées (table Sources).', label='Sources des données', ref='Sources'),
+        Col('Hypotheses_climat', 'Text', 'Référence climatique et horizon (ex. TRACC +2,7 °C, horizon 2050).', label='Hypothèses climatiques', options={'wrap': True}),
+        Col('Hypotheses_socioeco', 'Text', 'Prix, charges, assolements, démographie, évolution des usages retenus.', label='Hypothèses socio-économiques', options={'wrap': True}),
+        Col('Modeles_methodes', 'ChoiceList', 'Modèles et méthodes ayant produit les résultats.', label='Modèles et méthodes', choices=["bilan TERRIT'EAU", 'MAELIA', 'OPTIRRIG', 'étude HMUC', 'étude volumes prélevables', 'modèle hydrogéologique', 'analyse coûts-bénéfices', 'analyse multicritère', 'autre']),
+        Col('Incertitudes', 'Text', 'Principales incertitudes et limites à rappeler en séance.', label='Incertitudes et limites', options={'wrap': True}),
+        Col('Instance_validation', 'Text', 'Instance ayant validé le scénario (comité de pilotage, CLE…).', label='Instance de validation'),
+        Col('Date_validation', 'Date', "Date de la validation par l'instance.", label='Date de validation', options={'dateFormat': 'DD-MM-YYYY', 'isCustomDateFormat': False}),
+        Col('Fiche_tracabilite', 'Text', 'Synthèse lisible (calculée) : diagnostic, sources, hypothèses, modèles, résultats, incertitudes, statut. Les éléments absents sont signalés « non renseigné ».', label='Fiche de traçabilité', options={'wrap': True}, formula='manque = "non renseigné"\nl = []\nl.append("Diagnostic : " + ($Version_diagnostic.Titre if $Version_diagnostic else manque))\nl.append("Sources : " + (", ".join(s.Code_source for s in $Sources_donnees) if $Sources_donnees else manque))\nl.append("Climat : " + ($Hypotheses_climat or manque))\nl.append("Socio-économie : " + ($Hypotheses_socioeco or manque))\nl.append("Modèles : " + (", ".join($Modeles_methodes) if $Modeles_methodes else manque))\nnres = len(Resultats.lookupRecords(Scenario=$id))\nl.append("Résultats enregistrés : " + str(nres))\nl.append("Incertitudes : " + ($Incertitudes or manque))\nd = $Date_validation.strftime("%d/%m/%Y") if $Date_validation else ""\nl.append("Statut : " + ($Statut_validation or manque) + ((" (" + ($Instance_validation or "instance ?") + ", " + d + ")") if $Statut_validation == "validé" else ""))\nreturn "\\n".join(l)'),
+    ],
+    'Programme_actions': [
+        Col('Porteur', 'Text', "Structure qui pilote l'action et en rend compte au PTGE (peut différer du maître d'ouvrage qui la réalise)."),
+        Col('Part_acquise', 'Numeric', "Part du coût moyen couverte par des financements « acquis » (montant, ou taux × coût moyen si le montant est vide). Vide si le coût n'est pas connu.", options={'numMode': 'percent', 'maxDecimals': 0}, formula='c = $Cout_moyen\nif not c:\n  return None\nm = 0\nfor f in Financements.lookupRecords(Action=$id, Etat="acquis"):\n  m += f.Montant if f.Montant else (f.Taux or 0) * c\nreturn min(m / c, 1.0)'),
+        Col('Part_demandee', 'Numeric', 'Part du coût moyen couverte par des financements « demandé » (en attente de décision).', label='Part demandée', options={'numMode': 'percent', 'maxDecimals': 0}, formula='c = $Cout_moyen\nif not c:\n  return None\nm = 0\nfor f in Financements.lookupRecords(Action=$id, Etat="demandé"):\n  m += f.Montant if f.Montant else (f.Taux or 0) * c\nreturn min(m / c, 1.0)'),
+        Col('Etat_financement', 'Choice', 'Calculé depuis Financements (hors refus) : aucun financeur identifié ; état à renseigner (une ligne sans état) ; sans financement mobilisable (tout « à rechercher ») ; financé (part acquise ≥ 99 %) ; partiellement financé ; en attente de décision.', label='État du financement', choices=['financé', 'partiellement financé', 'en attente de décision', 'sans financement mobilisable', 'état à renseigner', 'aucun financeur identifié'], options={'choiceOptions': {'financé': {'textColor': '#14532D', 'fillColor': '#DCF2E3'}, 'partiellement financé': {'textColor': '#6B4E00', 'fillColor': '#FFF1C2'}, 'en attente de décision': {'textColor': '#6B4E00', 'fillColor': '#FFF1C2'}, 'sans financement mobilisable': {'textColor': '#7A1F1F', 'fillColor': '#FBE3E3'}, 'état à renseigner': {'textColor': '#3F3F46', 'fillColor': '#ECECEF'}, 'aucun financeur identifié': {'textColor': '#7A1F1F', 'fillColor': '#FBE3E3'}}}, formula='f = [x for x in Financements.lookupRecords(Action=$id) if x.Etat != "refusé"]\nif not f:\n  return "aucun financeur identifié"\netats = [x.Etat for x in f]\nif any(not e for e in etats):\n  return "état à renseigner"\nif all(e == "à rechercher" for e in etats):\n  return "sans financement mobilisable"\nif ($Part_acquise or 0) >= 0.99:\n  return "financé"\nif "acquis" in etats:\n  return "partiellement financé"\nreturn "en attente de décision"'),
+        Col('Alerte_financement', 'Bool', "Point d'attention (pas une note) : action non réalisée ni abandonnée, sans financement mobilisable ou sans financeur identifié.", formula='$Avancement not in ("réalisé", "abandonné") and $Etat_financement in ("sans financement mobilisable", "aucun financeur identifié")'),
+    ],
+    'Financements': [
+        Col('Etat', 'Choice', "Sécurisation du financement : à rechercher (financeur potentiel identifié, rien de demandé), demandé (dossier déposé), acquis (décision d'attribution), refusé. Distinct de Nature_taux, qui décrit le taux.", label='État du financement', choices=['à rechercher', 'demandé', 'acquis', 'refusé'], options={'choiceOptions': {'à rechercher': {'textColor': '#7A1F1F', 'fillColor': '#FBE3E3'}, 'demandé': {'textColor': '#6B4E00', 'fillColor': '#FFF1C2'}, 'acquis': {'textColor': '#14532D', 'fillColor': '#DCF2E3'}, 'refusé': {'textColor': '#FFFFFF', 'fillColor': '#8A8A8A'}}}),
+    ],
+    'Financeurs_PTGE': [
+        Col('Site', 'Text', 'Page web du financeur ou du dispositif.', lien=True),
+        Col('Contact_fonctionnel', 'Text', 'Service ou boîte générique. Jamais une adresse nominative.'),
+    ],
+    'Resultats': [
+        Col('Valeur_basse', 'Numeric', 'Borne basse de la fourchette (sensibilité ou incertitude). Vide si non calculée.'),
+        Col('Valeur_haute', 'Numeric', 'Borne haute de la fourchette. Vide si non calculée.'),
+    ],
+}
+for _t in T:
+    _t.cols += _AJOUTS_2312.get(_t.id, [])
+
+# Financeurs_PTGE : la colonne Remplace (versionnement générique) n'a jamais été créée dans le Grist réel. Le schéma suit le
+# Grist (la table doit être fusionnée dans Acteurs_locaux, arbitrage D3 du 27/12/2026).
+for _t in T:
+    if _t.id == "Financeurs_PTGE":
+        _t.cols = [c for c in _t.cols if c.id != "Remplace"]
+    # tables créées en décembre (schémas 1.2 et 1.3) : Grist a typé Date_maj en DateTime:UTC (fuseau explicite)
+    if _t.id in ("Financeurs_PTGE", "Referentiel_irrigation"):
+        for _c in _t.cols:
+            if _c.id == "Date_maj":
+                _c.type = "DateTime:UTC"
 
 TABLES: Dict[str, Table] = {t.id: t for t in T}
 TABLES_PTGE = [t.id for t in T if any(c.id == "PTGE" for c in t.cols) and t.id != "PTGE"]

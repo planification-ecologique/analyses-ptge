@@ -23,7 +23,7 @@ import sys
 import unicodedata
 
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CALCULABLES = {"PTGE05009": "garonne_amont", "PTGE05012": "isle"}
+CALCULABLES = {"PTGE05009": "garonne_amont", "PTGE05012": "isle", "PTGE04011": "loire_rhone_alpes"}
 ETAPE = {"non démarré": 1, "emergence": 1, "etat des lieux et diagnostic": 2,
          "elaboration, co-construction des scénarios et programme d’actions": 3,
          "mise en œuvre du programme d’actions": 4, "révision": 4, "achevé": 4}

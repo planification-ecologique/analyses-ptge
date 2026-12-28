@@ -52,9 +52,12 @@
   ],
   "agence_eau": "adour_garonne",
   "volume_prelevable_actuel_mm3": 8.62,
-  "volume_prelevable_note": "Volumes autorisés en été (1er juin - 31 octobre) par l'AUP de l'OUGC Dordogne, arrêté inter-préfectoral de prolongation de 2023 : Isle amont 1,92 Mm³, Isle moyenne 9,18 Mm³ (6,88 en cours d'eau et nappes, 2,30 en retenues), Auvézère 1,84 Mm³ (1,15 et 0,69). Aucune réduction appliquée : la nouvelle AUP (avis de l'IGEDD, 2026) n'a pas pu être lue. HYPOTHÈSE À REMPLACER.",
+  "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence faute de volume prélevable notifié à l'échelle du PTGE. Ce n'est pas un volume prélevable. Pour mémoire, volumes autorisés en été (1er juin - 31 octobre) par l'AUP de l'OUGC Dordogne, arrêté inter-préfectoral de prolongation de 2023 : Isle amont 1,92 Mm³, Isle moyenne 9,18 Mm³ (6,88 en cours d'eau et nappes, 2,30 en retenues), Auvézère 1,84 Mm³ (1,15 et 0,69), soit 12,94 Mm³. Aucune réduction appliquée : la nouvelle AUP (avis de l'IGEDD, 2026) n'a pas pu être lue. HYPOTHÈSE À REMPLACER.",
+  "volume_prelevable_nature": "prelevements_bnpe",
+  "volume_prelevable_annee": 2018,
   "reduction_reglementaire_pct": 0.0,
   "reduction_note": "Moyenne des réductions des OUGC (OUGC Dordogne (Isle et Auvézère) −0.0 %) pondérée par les prélèvements BNPE 2018 du périmètre (8.6 Mm³).",
+  "reduction_nature": "hypothese_provisoire",
   "aep_total_mm3": 20.1,
   "industrie_mm3": 2.5,
   "autres_usages": [
@@ -71,7 +74,7 @@
    {
     "usage": "Canaux",
     "volume_mm3": 0.0,
-    "valeur": "BNPE 2018 (prises des canaux, dont Saint-Martory) : en grande partie restituées"
+    "valeur": "BNPE 2018 (prises des canaux) : aucune prise recensée dans le périmètre (à vérifier)"
    }
   ],
   "milieux": {

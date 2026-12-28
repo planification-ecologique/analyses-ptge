@@ -171,7 +171,8 @@ for qui, ptge in ((lect, gar), (anim, P["PTGE05005"])):
 
 # --- Parcours dans l'application -----------------------------------------------------------------
 os.environ.update({"GRIST_API_KEY": "test", "GRIST_REF_DOC_ID": "test"})
-os.environ.pop("GRIST_DOC_ID", None)            # registre en fichier local pour le test
+os.environ.pop("GRIST_DOC_ID", None)            # registre en fichier local pour le test :
+os.environ["TERRITEAU_REGISTRES_ANCIEN"] = "1"   # sans document « registres », le registre ne va pas dans le faux référentiel
 os.environ.pop("MOT_DE_PASSE", None)
 import tempfile  # noqa: E402
 import app as A  # noqa: E402

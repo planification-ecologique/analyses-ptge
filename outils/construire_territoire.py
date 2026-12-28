@@ -165,7 +165,8 @@ def construire(ident="garonne_amont"):
     demo = lire(os.path.join(DON, "territoire_gabarit.json"))
     typo = lire(os.path.join(DON, "typologie", f"{ident}_typologie.json"))
     bnpe = lire(os.path.join(DON, "prelevements", f"{ident}_bnpe_2018.json"))
-    rica = lire(os.path.join(REF, "rica_occitanie.json"))
+    rica = lire(os.path.join(REF, cfg.get("referentiel_rica", "rica_occitanie.json")))
+    region_rica = cfg.get("region_rica", "Occitanie")
     v3 = lire(os.path.join(REF, "irrigation_v3.json"))
     perim = lire(os.path.join(DON, "perimetres", f"{ident}.json"))
     ab = courbes.lire_abaques(os.path.join(DON, "abaques", ident))["strategie"]
@@ -193,32 +194,40 @@ def construire(ident="garonne_amont"):
     for o in ougc:
         if o["codes_bnpe"] == "reste":
             v_ougc[o["nom"]] = bnpe["perimetre"]["vol_irr"] - sum(v_ougc.values())
-    red_o = {o["nom"]: 1 - o["vp_cible_mm3"] / o["vp_actuel_mm3"] for o in ougc}
+    # volumes autorisés inconnus (null) : aucune réduction appliquée, à signaler (reduction_nature « hypothese_provisoire »)
+    red_o = {o["nom"]: (1 - o["vp_cible_mm3"] / o["vp_actuel_mm3"]) if o.get("vp_actuel_mm3") and o.get("vp_cible_mm3") is not None else 0.0
+             for o in ougc}
     red = sum(v_ougc[k] * red_o[k] for k in red_o) / (sum(v_ougc.values()) or 1.0)
 
     d["territoire"] = {
         "nom": cfg["nom"],
-        "avertissement": ("Données publiques assemblées pour l'analyse (RPG 2024, RA 2020, BNPE 2018, RICA Occitanie, "
-                          "AUP 2024). Typologie et paramètres génériques à valider en comité ; courbes de réponse à "
+        "avertissement": (f"Données publiques assemblées pour l'analyse (RPG 2024, RA 2020, BNPE 2018, RICA {region_rica}, "
+                          f"{cfg.get('mention_aup', 'AUP 2024')}). Typologie et paramètres génériques à valider en comité ; courbes de réponse à "
                           "l'eau provisoires (CropWat) en attendant les abaques OPTIRRIG de l'INRAE."),
         "surface_km2": None, "structure_porteuse": cfg["structure_porteuse"], "ougc": cfg["ougc"], "code_ptge": cfg.get("code_ptge"),
         "etape_ptge": cfg.get("etape_ptge", 3), "perimetre": perim["description"], "sous_bassins": sous_bassins,
         "agence_eau": cfg.get("agence_eau", "adour_garonne"),
         "volume_prelevable_actuel_mm3": round(bnpe["perimetre"]["vol_irr"] / 1e6, 2),
         "volume_prelevable_note": cfg["volume_prelevable_note"],
+        # Nature de la valeur ci-dessus : prélèvements déclarés (BNPE), pas un volume prélevable notifié (lot 3, 27/12/2026)
+        "volume_prelevable_nature": "prelevements_bnpe", "volume_prelevable_annee": 2018,
         "reduction_reglementaire_pct": round(red * 100, 1),
         "reduction_note": ("Moyenne des réductions des OUGC (" + ", ".join(f"{k} −{red_o[k] * 100:.1f} %" for k in red_o)
                            + ") pondérée par les prélèvements BNPE 2018 du périmètre ("
                            + " et ".join(f"{v_ougc[k] / 1e6:.1f}" for k in red_o) + " Mm³)."),
+        "reduction_nature": cfg.get("reduction_nature", "estimee"),
         "aep_total_mm3": round(aep, 1), "industrie_mm3": round(ind, 1),
         "autres_usages": [
             {"usage": "Eau potable", "volume_mm3": round(aep, 1),
              "valeur": cfg.get("note_aep", "BNPE 2018")},
             {"usage": "Industrie", "volume_mm3": round(ind, 1), "valeur": "BNPE 2018"},
             {"usage": "Canaux", "volume_mm3": round(bnpe["perimetre"]["vol_can"] / 1e6, 1),
-             "valeur": "BNPE 2018 (prises des canaux, dont Saint-Martory) : en grande partie restituées"}],
+             "valeur": cfg.get("note_canaux", "BNPE 2018 (prises des canaux) : en grande partie restituées")}],
         "milieux": cfg.get("milieux") or {"doe_m3s": None, "jours_sous_doe_actuel": None},
     }
+    # Données des livrables HMUC (UG, DOE, VP théoriques, prélèvements 2020) : affichées, jamais lues par le moteur
+    if cfg.get("hmuc"):
+        d["territoire"]["hmuc"] = cfg["hmuc"]
 
     # années types : la courbe de l'abaque porte déjà le type d'année ; restrictions par calendrier
     d["annees_types"] = [
@@ -285,7 +294,7 @@ def construire(ident="garonne_amont"):
             x["prix"], x["source_prix"] = PRIX_FOURRAGE[c]
         x["charges_ope"] = round(appro_ha * INDICE_CHARGES[c])
         x["indice_charges"] = INDICE_CHARGES[c]
-        x["source_charges"] = (f"RICA GC Occitanie (approvisionnements, {appro_ha:.0f} €/ha, moyenne de l'exploitation) × "
+        x["source_charges"] = (f"RICA GC {region_rica} (approvisionnements, {appro_ha:.0f} €/ha, moyenne de l'exploitation) × "
                                f"indice de culture {INDICE_CHARGES[c]} (rapport aux charges du blé ; ESTIMATION à valider). "
                                f"Repère : {REPERES_CHARGES.get(c, '')}")
         x["url_charges"] = URL_REPERES_CHARGES if c in ("mais_grain", "soja") else None
@@ -333,7 +342,7 @@ def construire(ident="garonne_amont"):
              "salaries": round(max(t["uta"] - 1.2, 0), 2), "modele_regional": t["modele_regional"],
              "statut": "proposition à valider"}
         if t["id"] in ("T4", "T6"):
-            orient = "polyculture_polyelevage" if t["id"] == "T4" else "bovins_viande"
+            orient = cfg.get("rica_types", {}).get(t["id"]) or ("polyculture_polyelevage" if t["id"] == "T4" else "bovins_viande")
             r = rica["orientations"][orient]
             ebe_cible = sum(v["ebe"] / v["sau"] for v in r.values()) / len(r) * 1000 * t["sau"]
             # fourrage autoconsommé : production de l'année médiane rachetée par l'atelier au prix de substitution
@@ -348,7 +357,7 @@ def construire(ident="garonne_amont"):
             x["atelier"] = {"libelle": "Atelier bovins (calé sur l'EBE RICA)", "produit": round(produit, -2),
                             "charges": 0.0, "besoin_fourrage_t": round(fourrage),
                             "note": (f"Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA "
-                                     f"Occitanie {orient.replace('_', ' ')} (moyenne 2021-2023-2024, ramenée à la SAU)")}
+                                     f"{region_rica} {orient.replace('_', ' ')} (moyenne {'-'.join(sorted(r))}, ramenée à la SAU)")}
             # les cultures de vente des types d'élevage sont déjà dans le calage : on ne retient que le fourrage
             x["pluvial"] = {k: v for k, v in t["pluvial"].items() if k in ("prairie",)}
             if t["id"] == "T4":
@@ -384,8 +393,8 @@ def construire(ident="garonne_amont"):
         elif h["cle"] == "typologie":
             h.update({"libelle": f"Typologie des exploitations ({len(d['types'])} types)", "valeur": f"{len(d['types'])} types",
                       "statut": "locale", "annee": 2020, "echelle": cfg["nom"],
-                      "source": "RA 2020 (OTEX communales, part irriguée), RICA Occitanie 2021-2024, RPG 2024, DRAAF Occitanie "
-                                "(typologie des irrigants 2020) : outils/construire_typologie.py ; à valider en atelier",
+                      "source": f"RA 2020 (OTEX communales, part irriguée), RICA {region_rica}, RPG 2024, DRAAF Occitanie "
+                                "(typologie des irrigants 2020, structure reprise faute de typologie régionale le cas échéant) : outils/construire_typologie.py ; à valider en atelier",
                       "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020"})
         elif h["cle"] == "courbes":
             h.update({"valeur": "abaque CropWat", "statut": "estimation", "annee": 2026, "echelle": "Culture × PRA × sol × année type",

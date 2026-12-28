@@ -67,6 +67,13 @@
 {% else %}<span class="a-renseigner" title="Donnée manquante : la personne en charge du PTGE peut la compléter après s'être connectée">à renseigner</span>{% endif %}
 {%- endmacro %}
 
+{# Indicateur qualifié (écran « Comprendre le territoire ») : nature, valeur ou « manquante », fiche en goutte d'information #}
+{% macro indicateur(x) -%}
+<div><dt>{{ x.lib }} <span class="source-goutte"><button type="button" class="source-btn" aria-expanded="false"><span class="fr-icon-drop-line fr-icon--xs" aria-hidden="true"></span><span class="fr-sr-only">Fiche de l'indicateur</span></button><span class="source-bulle" role="tooltip"><strong>{{ x.lib }}</strong><br>
+  <em>Nature :</em> {{ x.nature_lib }}{% if x.definition %}<br><em>Définition :</em> {{ x.definition }}{% endif %}{% if x.unite %}<br><em>Unité :</em> {{ x.unite }}{% endif %}{% if x.annee %}<br><em>Année :</em> {{ x.annee }}{% endif %}{% if x.echelle %}<br><em>Échelle :</em> {{ x.echelle }}{% endif %}{% if x.src %}<br><em>Source :</em> {{ x.src }}{% endif %}</span></span></dt>
+  <dd>{% if x.v is none %}<span class="nature nature-manquante">Manquante</span> {{ a_renseigner(x.form) }}{% else %}{% if x.dec is none %}{{ x.v }}{% else %}<strong>{{ x.v|n(x.dec) }}</strong> {{ x.unite }}{% endif %} <span class="nature nature-{{ x.nature }}">{{ x.nature_lib }}</span>{% endif %}</dd></div>
+{%- endmacro %}
+
 {# Actions du programme (catalogue, y compris hors agriculture) cochables dans un scénario #}
 {% macro choix_actions(s, pref) -%}
 {% if ACTIONS_PROGRAMME %}{% set choisies = (s.actions_programme if s and s.actions_programme else []) %}

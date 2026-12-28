@@ -117,6 +117,11 @@ verifie(autorise(animateur, "R", "Hypotheses", rec=ligne(PTGE=0)) and not autori
 verifie(not autorise(sgpe, "U", "Journal", rec=ligne(PTGE=A)) and autorise(animateur, "C", "Journal", newRec=ligne(PTGE=A)), "journal")
 # Droits : chacun voit les siens seulement
 verifie(not autorise(animateur, "R", "Utilisateurs", rec=ligne(Email="autre@x.fr")), "annuaire des utilisateurs réservé")
+# D2 (28/12/2026) : état interne de l'application réservé au SGPE et au compte technique
+technique = utilisateur("app@territeau.fr", "Technique")
+for u, attendu in ((sgpe, True), (technique, True), (animateur, False), (bureau, False), (lecteur, False), (valideur, False), (intrus, False)):
+    for b in "CRUD":
+        verifie(autorise(u, b, "Etat_application", rec=ligne(), newRec=ligne()) == attendu, f"Etat_application {b} pour {u.Email}")
 verifie(not autorise(animateur, "S", "Volumes"), "structure réservée")
 
 verifie(not autorise(valideur, "U", "Volumes", "Volume_m3", rec=valide_A, newRec=valide_A), "valideur ne modifie pas une valeur validée")

@@ -1,0 +1,74 @@
+{
+ "meta": {
+  "source": "BNPE 2018, synthèse communale OFB (traitement 2020), data.gouv.fr, service WFS usage:us_omon_prelevement_eau_com_2018_ofb_pol_3857",
+  "unite": "m³ prélevés en 2018",
+  "communes": 300,
+  "communes_trouvees": 300,
+  "rattachement": "commune du point de prélèvement"
+ },
+ "perimetre": {
+  "vol_irr": 24457804.0,
+  "vol_aep": 36803463.0,
+  "vol_ind": 3010504.0,
+  "vol_can": 74151936.0,
+  "vol_ene": 0.0,
+  "vol_aut": 0.0,
+  "nb_ouv_irr": 242.0
+ },
+ "sous_bassins": {
+  "K05": {
+   "vol_irr": 36700.0,
+   "vol_aep": 4556791.0,
+   "vol_ind": 911818.0,
+   "vol_can": 0.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 5
+  },
+  "K06": {
+   "vol_irr": 7559821.0,
+   "vol_aep": 16162960.0,
+   "vol_ind": 992917.0,
+   "vol_can": 0.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 72
+  },
+  "K07": {
+   "vol_irr": 15037421.0,
+   "vol_aep": 3380037.0,
+   "vol_ind": 140146.0,
+   "vol_can": 0.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 102
+  },
+  "K08": {
+   "vol_irr": 634060.0,
+   "vol_aep": 1593124.0,
+   "vol_ind": 33392.0,
+   "vol_can": 0.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 26
+  },
+  "K09": {
+   "vol_irr": 1176036.0,
+   "vol_aep": 11110551.0,
+   "vol_ind": 889509.0,
+   "vol_can": 74151936.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 35
+  },
+  "K10": {
+   "vol_irr": 13766.0,
+   "vol_aep": 0.0,
+   "vol_ind": 42722.0,
+   "vol_can": 0.0,
+   "vol_ene": 0.0,
+   "vol_aut": 0.0,
+   "nb_ouv_irr": 2
+  }
+ }
+}

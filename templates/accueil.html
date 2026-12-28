@@ -40,27 +40,29 @@
   {% endif %}
 
 
-  {# --- 4. Synthèse du territoire --- #}
+  {# --- 4. Comprendre le territoire : chiffres clés, détail, fiche de chaque indicateur (lot 3) --- #}
   <section class="synthese-territoire fr-mb-3w" aria-labelledby="t-synthese">
-    <h2 id="t-synthese" class="fr-h5 fr-mb-2w">Synthèse du territoire</h2>
+    <h2 id="t-synthese" class="fr-h5 fr-mb-1v">Comprendre le territoire</h2>
+    {% if REF.fictif and not (GRIST_PTGE and GRIST_PTGE.gabarit_fictif) %}
+    <div class="fr-alert fr-alert--info fr-alert--sm fr-mb-2w"><p><strong>Mode démonstration.</strong> Territoire fictif : aucun chiffre de
+      cette page ne décrit un territoire réel.</p></div>{% endif %}
+    <p class="fr-text--xs fr-mb-1w">Chaque chiffre indique sa nature. Survolez <span class="fr-icon-drop-line fr-icon--xs" aria-hidden="true"></span>
+      pour sa définition, son année, son échelle et sa source. Une donnée manquante reste manquante : aucune valeur par défaut n'est affichée.</p>
+    <ul class="legende-natures fr-mb-2w" aria-label="Nature des données">
+      {% for code, lib in [('observee', 'Observée'), ('estimee', 'Estimée'), ('simulee', 'Simulation'), ('manquante', 'Manquante')] %}
+      <li><span class="nature nature-{{ code }}">{{ lib }}</span> {{ NATURES_DONNEES[code][1] }}</li>{% endfor %}
+    </ul>
     <div class="reperes-grille">
       {% for b in reperes %}
+      {% set cles = b.indicateurs|selectattr('niveau', 'equalto', 1)|list %}
+      {% set detail = b.indicateurs|selectattr('niveau', 'equalto', 2)|list %}
       <section class="repere repere-{{ b.id }}">
         <h3 class="fr-h6 fr-mb-1w"><span class="{{ b.icone }} fr-icon--sm" aria-hidden="true"></span> {{ b.titre }}</h3>
-        {% if b.jauge %}{% set j = b.jauge %}{% set maxi = [j.besoin or 0, j.prelevable, j.preleve]|max %}
-        <div class="jauge" role="img" aria-label="Prélevé par l'irrigation {{ j.preleve|n(1) }} Mm³ ; volume prélevable {{ j.prelevable|n(1) }} Mm³{% if j.besoin %} ; besoin des cultures en année sèche {{ j.besoin|n(1) }} Mm³{% endif %}">
-          <div class="jauge-barre" style="width:{{ (j.preleve / maxi * 100)|round(1) }}%"></div>
-          <div class="jauge-repere" style="left:{{ (j.prelevable / maxi * 100)|round(1) }}%" title="Volume prélevable"></div>
-        </div>
-        <p class="fr-text--xs fr-mb-1w">Barre : prélevé par l'irrigation ({{ j.preleve|n(1) }} Mm³) · trait : volume prélevable{% if j.besoin %} · pleine largeur : besoin en année sèche ({{ j.besoin|n(1) }} Mm³){% endif %}</p>
-        {% endif %}
-        {% if b.id == 'usages' and g_usages %}<div class="repere-graphe"><canvas data-graph='{{ g_usages }}' role="img" aria-label="Répartition des prélèvements par usage"></canvas></div>{% endif %}
-        <dl class="repere-liste">
-          {% for x in b.indicateurs %}
-          <div><dt>{{ x.lib }} {{ m.source(x.src) }}</dt>
-            <dd>{% if x.v is none or x.v == '' %}{{ m.a_renseigner(x.form) }}{% elif x.dec is none %}{{ x.v }}{% else %}<strong>{{ x.v|n(x.dec) }}</strong> {{ x.unite }}{% endif %}</dd></div>
-          {% endfor %}
-        </dl>
+        {% if b.id == 'usages' and g_usages %}<div class="repere-graphe"><canvas data-graph='{{ g_usages }}' role="img" aria-label="Répartition des prélèvements déclarés par usage (BNPE 2018)"></canvas>
+          <p class="fr-text--xs fr-mb-1v">Prélèvements déclarés en 2018 (BNPE), hors canaux.</p></div>{% endif %}
+        <dl class="repere-liste">{% for x in cles %}{{ m.indicateur(x) }}{% endfor %}</dl>
+        {% if detail %}<details class="repere-detail"><summary class="fr-text--xs">Tous les indicateurs ({{ detail|length }} de plus)</summary>
+          <dl class="repere-liste">{% for x in detail %}{{ m.indicateur(x) }}{% endfor %}</dl></details>{% endif %}
       </section>
       {% endfor %}
     </div>
@@ -70,13 +72,14 @@
   <div class="fr-grid-row fr-grid-row--gutters fr-mb-3w">
     <div class="fr-col-12 fr-col-lg-6"><section class="bloc-accueil" aria-labelledby="t-sans">
       <h2 id="t-sans" class="fr-h5 fr-mb-1v">Que se passerait-il sans nouveau programme d'actions ?</h2>
-      <p class="fr-text--sm fr-mb-2w">Scénario statu quo : en {{ e.reference.horizon }}, en suivant les évolutions actuelles, avec le climat de {{ e.reference.horizon }} et la baisse réglementaire des volumes.</p>
+      <p class="fr-text--sm fr-mb-2w">Scénario statu quo : en {{ e.reference.horizon }}, en suivant les évolutions actuelles, avec le climat de {{ e.reference.horizon }} et la baisse prévue des volumes autorisés.
+        <span class="nature nature-simulee">Simulation</span> sauf mention contraire.</p>
       {% if sans %}
       <div class="fr-table fr-table--no-caption tableau-compact fr-mb-1w"><table><caption>Statu quo</caption>
-        <thead><tr><th scope="col">Paramètre</th><th scope="col">Aujourd'hui</th><th scope="col">{{ sans.horizon }}</th><th scope="col">Évolution</th></tr></thead>
+        <thead><tr><th scope="col">Indicateur</th><th scope="col">Aujourd'hui</th><th scope="col">{{ sans.horizon }}</th><th scope="col">Évolution</th></tr></thead>
         <tbody>{% for k in sans.indicateurs %}
           <tr><td>{{ k.libelle }}{% if k.unite %} ({{ k.unite }}){% endif %} {{ m.source(k.src) }}</td>
-            <td>{{ k.actuel|n(k.dec) }}</td><td><strong>{{ k.ref|n(k.dec) }}</strong></td>
+            <td>{{ k.actuel|n(k.dec) }}{% if k.nature_actuel[0] != 'simulee' %} <span class="nature nature-{{ k.nature_actuel[0] }}">{{ k.nature_actuel[1] }}</span>{% endif %}</td><td><strong>{{ k.ref|n(k.dec) }}</strong></td>
             <td>{{ m.delta(k.ref - k.actuel, k.sens, k.dec) }}{% if k.actuel %} <span class="fr-text--xs">({{ ((k.ref - k.actuel) / k.actuel * 100)|n(0, True) }} %)</span>{% endif %}</td></tr>
         {% endfor %}</tbody></table></div>
       <a class="fr-link fr-text--sm fr-icon-arrow-right-line fr-link--icon-right" href="{{ url_for('phase', n=2) }}">Détail dans l'Analyse</a>
@@ -89,12 +92,13 @@
       <h2 id="t-scen" class="fr-h5 fr-mb-1v">Les différents scénarios analysés</h2>
       <p class="fr-text--sm fr-mb-2w">Synthèse des scénarios étudiés dans l'Analyse, comparés au statu quo en {{ e.reference.horizon }}.</p>
       {% if scenarios %}
-      <div class="scen-ligne fr-text--xs"><span></span><span>Eau gagnée {{ m.source("Volume d'eau prélevée en moins (économies) ou mobilisée en plus (stockage, substitution) par rapport au statu quo, en année moyenne.") }}</span>
+      <p class="fr-text--xs fr-mb-1w">Les effets sur l'eau (économies, substitution, stockage…) ne sont pas additionnés : ils sont détaillés par nature dans l'Analyse.</p>
+      <div class="scen-ligne fr-text--xs"><span></span><span>Déficit au point nodal {{ m.source("Simulation : volume qui manque à la rivière pour tenir le débit d'objectif d'étiage une année sèche sur cinq, à l'horizon, avec le scénario.") }}</span>
         <span>VAN économique {{ m.source("Valeur actuelle nette pour la société : somme, sur la durée de l'analyse, des gains de valeur ajoutée moins les coûts des actions, chaque année future comptant un peu moins que la précédente (actualisation). Positive : le scénario crée plus de richesse qu'il n'en coûte.") }}</span></div>
       {% for s in scenarios %}
       <div class="scen-ligne"><span><strong>{{ s.nom }}</strong> {{ m.validation(s.statut) }}</span>
-        <span>{% if s.vol_gagne is not none %}{{ s.vol_gagne|n(1) }} Mm³{% else %}–{% endif %}</span>
-        <span>{% if s.van_eco is not none %}{{ s.van_eco|n(1, True) }} M€{% else %}–{% endif %}</span></div>
+        <span>{% if s.deficit is not none %}{{ s.deficit|n(1) }} Mm³{% else %}<span class="nature nature-manquante">Manquante</span>{% endif %}</span>
+        <span>{% if s.van_eco is not none %}{{ s.van_eco|n(1, True) }} M€{% else %}<span class="nature nature-manquante">Manquante</span>{% endif %}</span></div>
       {% endfor %}
       <a class="fr-link fr-text--sm fr-icon-arrow-right-line fr-link--icon-right" href="{{ url_for('phase', n=4) }}">Comparer dans l'Analyse</a>
       {% else %}<p class="fr-text--sm">Aucun scénario chiffré pour l'instant.</p>{% endif %}

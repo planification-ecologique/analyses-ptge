@@ -35,6 +35,88 @@ ATTRIBUT = {"name": "Moi", "tableId": "Utilisateurs", "lookupColId": "Email", "c
 Regle = Tuple[str, str, str]           # (formule, permissions, mémo)
 
 
+# Règles propres aux tables ajoutées le 23/12/2026 et à Financeurs_PTGE (mémos ajustés ce jour-là), reprises à l'identique
+# du Grist réel le 27/12/2026 (instantanes/grist_reel_acces.json). ``tests/test_ecarts_grist.py`` vérifie qu'elles n'ont pas dérivé.
+REGLES_SPECIFIQUES: Dict[Tuple[str, str], List[Regle]] = {
+    # D2 (28/12/2026) : état interne de l'application, ni lu ni écrit par les animateurs (le compte technique a le rôle « Technique »)
+    ('Etat_application', '*'): [
+        (ADMIN, 'all', ''),
+        ('', 'none', "État interne de l'application, réservé au SGPE et au compte technique."),
+    ],
+    ('Financeurs_PTGE', '*'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé"', '-UD', 'Valeur validée : créez une nouvelle version (colonne Remplace) au lieu de la modifier.'),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-C', 'Seule une personne habilitée à valider peut créer une valeur validée.'),
+        ('rec.PTGE in user.Moi.PTGE_ecriture and newRec.PTGE in user.Moi.PTGE_ecriture', '+U', ''),
+        ('newRec.PTGE in user.Moi.PTGE_ecriture', '+C', ''),
+        ('rec.PTGE in user.Moi.PTGE_ecriture', '+RD', ''),
+        ('rec.PTGE in user.Moi.PTGE_lecture', '+R', ''),
+        ('', 'none', "Données d'un PTGE auquel vous n'êtes pas rattaché·e."),
+    ],
+    ('Financeurs_PTGE', 'Statut_validation'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé" and rec.PTGE in user.Moi.PTGE_validation and newRec.Statut_validation in ["obsolète", "contesté"]', '+U', ''),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-U', 'Seule une personne habilitée à valider peut donner le statut validé.'),
+    ],
+    ('Suivi_indicateurs', '*'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé"', '-UD', 'Valeur validée : créez une nouvelle ligne au lieu de la modifier.'),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-C', 'Seule une personne habilitée à valider peut créer une valeur validée.'),
+        ('rec.PTGE in user.Moi.PTGE_ecriture and newRec.PTGE in user.Moi.PTGE_ecriture', '+U', ''),
+        ('newRec.PTGE in user.Moi.PTGE_ecriture', '+C', ''),
+        ('rec.PTGE in user.Moi.PTGE_ecriture', '+RD', ''),
+        ('rec.PTGE in user.Moi.PTGE_lecture', '+R', ''),
+        ('', 'none', "Données d'un PTGE auquel vous n'êtes pas rattaché·e."),
+    ],
+    ('Suivi_indicateurs', 'Statut_validation'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé" and rec.PTGE in user.Moi.PTGE_validation and newRec.Statut_validation in ["obsolète", "contesté"]', '+U', ''),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-U', 'Seule une personne habilitée à valider peut donner le statut validé.'),
+    ],
+    ('Acteurs_locaux', '*'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé"', '-UD', 'Ligne validée : décochez « Actif » via un responsable de la validation, ou créez une nouvelle ligne.'),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-C', 'Seule une personne habilitée à valider peut créer une ligne validée.'),
+        ('rec.PTGE in user.Moi.PTGE_ecriture and newRec.PTGE in user.Moi.PTGE_ecriture', '+U', ''),
+        ('newRec.PTGE in user.Moi.PTGE_ecriture', '+C', ''),
+        ('rec.PTGE in user.Moi.PTGE_ecriture', '+RD', ''),
+        ('rec.PTGE in user.Moi.PTGE_lecture', '+R', ''),
+        ('', 'none', "Annuaire d'un PTGE auquel vous n'êtes pas rattaché·e."),
+    ],
+    ('Acteurs_locaux', 'Statut_validation'): [
+        (ADMIN, 'all', ''),
+        ('rec.Statut_validation == "validé" and rec.PTGE in user.Moi.PTGE_validation and newRec.Statut_validation in ["obsolète", "contesté"]', '+U', ''),
+        ('newRec.Statut_validation == "validé" and newRec.PTGE not in user.Moi.PTGE_validation', '-U', 'Seule une personne habilitée à valider peut donner le statut validé.'),
+    ],
+    ('Tableau_bord_PTGE', '*'): [
+        (ADMIN, 'all', ''),
+        ('rec.PTGE in user.Moi.PTGE_lecture', '+R-CUD', 'Tableau de bord calculé : il se met à jour seul à partir des données du PTGE.'),
+        ('', 'none', "Tableau de bord d'un PTGE auquel vous n'êtes pas rattaché·e."),
+    ],
+    ('Parametres_alertes', '*'): [
+        (ADMIN, 'all', ''),
+        ('user.Moi.Actif == True', '+R-CUD', "Seuils d'alerte : modifiables par le SGPE uniquement."),
+        ('', 'none', 'Compte non habilité.'),
+    ],
+    ('Fil_infeau', '*'): [
+        (ADMIN, 'all', ''),
+        ('rec.Email_auteur == user.Email and rec.PTGE in user.Moi.PTGE_ecriture and newRec.PTGE in user.Moi.PTGE_ecriture', '+U', ''),
+        ('newRec.PTGE in user.Moi.PTGE_ecriture', '+C', 'Choisissez votre PTGE comme émetteur pour publier.'),
+        ('rec.Email_auteur == user.Email and rec.PTGE in user.Moi.PTGE_ecriture', '+RD', ''),
+        ('rec.Diffusion == "services de l\'État uniquement" and not (user.Moi.Actif == True and user.Moi.Role_global in ["national (lecture)", "administration"] and (not rec.PTGE or rec.PTGE in user.Moi.PTGE_lecture))', 'none', "Message réservé aux services de l'État."),
+        ('rec.Diffusion == "services de l\'État uniquement"', '+R', ''),
+        ('rec.PTGE in user.Moi.PTGE_lecture', '+R', ''),
+        ('user.Moi.Actif == True and rec.Diffusion == "tout le réseau"', '+R', ''),
+        ('user.Moi.Actif == True and rec.Diffusion == "mon bassin" and rec.Bassin in user.Moi.Bassins', '+R', ''),
+        ('', 'none', 'Message réservé à un autre PTGE ou à un autre bassin.'),
+    ],
+    ('Fil_infeau', 'Epingle'): [
+        (ADMIN, 'all', ''),
+        ('', '-U', "L'épinglage est réservé au SGPE."),
+    ],
+}
+
+
 def _territoriales(optionnel: bool, a_validation: bool, journal: bool = False, formulaire: bool = False) -> List[Regle]:
     r: List[Regle] = [(ADMIN, "all", "")]
     if journal:   # journal : ajout seulement, jamais de modification ni de suppression
@@ -67,8 +149,14 @@ def regles() -> Dict[Tuple[str, str], List[Regle]]:
     out: Dict[Tuple[str, str], List[Regle]] = {}
     # Structure : seuls les propriétaires modifient les tables et colonnes
     out[("*", "*")] = [("user.Access != OWNER", "-S", "Seul l'administrateur modifie la structure du référentiel.")]
+    tables_specifiques = {t for t, _ in REGLES_SPECIFIQUES}
     for t in T:
         a_validation = any(c.id == "Statut_validation" for c in t.cols)
+        if t.id in tables_specifiques:
+            for (tt, cc), liste in REGLES_SPECIFIQUES.items():
+                if tt == t.id:
+                    out[(tt, cc)] = list(liste)
+            continue
         if t.id == "PTGE":
             out[("PTGE", "Code")] = [(ADMIN, "all", ""), ("True", "-U", "Le code national d'un PTGE n'est modifiable que par le SGPE.")]
             out[("PTGE", "Animateur")] = [(ADMIN, "all", ""), ("rec.id in user.Moi.PTGE_lecture", "+R", ""),
@@ -90,7 +178,9 @@ def regles() -> Dict[Tuple[str, str], List[Regle]]:
         else:
             optionnel = not any(c.id == "PTGE" and c.required for c in t.cols)
             out[(t.id, "*")] = _territoriales(optionnel, a_validation, formulaire=bool(t.formulaire))
-        if a_validation and t.id not in ("PTGE",):
+        # Referentiel_irrigation et Catalogue_actions (schémas 1.2 et 1.3) ont été créés sans cette règle de colonne : sans effet
+        # sur la sécurité (tables nationales, écriture réservée au SGPE par la règle de table). Le code suit le Grist réel.
+        if a_validation and t.id not in ("PTGE", "Referentiel_irrigation", "Catalogue_actions"):
             out[(t.id, "Statut_validation")] = [
                 (ADMIN, "all", ""),
                 ('rec.Statut_validation == "validé" and rec.PTGE in user.Moi.PTGE_validation and '
@@ -105,7 +195,17 @@ def appliquer(g) -> int:
     """Remplace toutes les règles du document (propriétaire uniquement), en deux temps :
     ressources d'abord (pour connaître leurs identifiants), puis règles. Renvoie le nombre de règles."""
     import json
+    from .instantane import ACCES, ecarts
+    # garde-fou (27/12/2026) : ne jamais remplacer les règles du document si le code s'écarte du Grist réel, ou si le
+    # document a changé depuis le dernier instantané (python -m referentiel_grist.instantane pour le rafraîchir)
+    e = ecarts()
+    if e:
+        raise RuntimeError("Le code s'écarte du Grist réel ; aucune règle modifiée :\n" + "\n".join(e))
     anciennes_r = [r["id"] for r in g.lire("_grist_ACLRules")]
+    attendu = len(json.load(open(ACCES, encoding="utf-8"))["rules"])
+    if anciennes_r and len(anciennes_r) != attendu:   # document neuf (aucune règle) : rien à protéger
+        raise RuntimeError(f"Le document compte {len(anciennes_r)} règles, l'instantané {attendu} : rafraîchir l'instantané "
+                           "et vérifier les écarts avant d'appliquer.")
     anciennes_s = [r["id"] for r in g.lire("_grist_ACLResources")]
     acts = []
     if anciennes_r:

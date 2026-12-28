@@ -163,7 +163,21 @@ def recensement(g, dossier: str) -> None:
              "Source_detail": "Collecte automatique sur le site du PTGE (à trier)" if x["Type"] != "site du PTGE" else "Export Gest'eau"}
             for x in livs if x["PTGE"] in ids and x["URL"] not in existants]
     g.ajouter("Livrables", nouv)
-    print(f"{len(ptge)} PTGE fusionnés, {len(nouv)} livrables ajoutés")
+    n_tb = completer_tableau_bord(g)
+    print(f"{len(ptge)} PTGE fusionnés, {len(nouv)} livrables ajoutés, {n_tb} lignes de tableau de bord créées")
+
+
+def completer_tableau_bord(g) -> int:
+    """Ajoute dans Tableau_bord_PTGE (table de synthèse calculée, ajoutée le 23/12/2026) une ligne pour chaque PTGE qui
+    n'en a pas encore. Ne modifie ni ne supprime aucune ligne existante. Sans effet si la table n'existe pas."""
+    try:
+        deja = {r.get("PTGE") for r in g.lire("Tableau_bord_PTGE")}
+    except Exception:  # noqa: BLE001  (document antérieur à la table)
+        return 0
+    nouv = [{"PTGE": r["id"]} for r in g.lire("PTGE") if r["id"] not in deja]
+    if nouv:
+        g.ajouter("Tableau_bord_PTGE", nouv)
+    return len(nouv)
 
 
 def catalogues(g) -> None:
@@ -204,6 +218,15 @@ def main(argv=None, client=None) -> None:
         print(f"{len(T)} tables ; références et formules ajoutées en passe 2")
         return
     from .client import Grist
+    if client is None:   # document réel : garde-fous du 27/12/2026 (le Grist réel fait foi, il a évolué hors de ce code)
+        from .instantane import ecarts
+        e = ecarts()
+        if e and (a.structure or a.acces):
+            raise SystemExit("Le code s'écarte du Grist réel (python -m referentiel_grist.instantane --ecarts) : rien n'est modifié.\n"
+                             + "\n".join(e))
+        if a.demo and os.environ.get("TERRITEAU_DEMO_AUTORISEE") != "1":
+            raise SystemExit("--demo charge des comptes et des données FICTIFS : interdit sur le document réel "
+                             "(variable TERRITEAU_DEMO_AUTORISEE=1 pour un document de démonstration distinct).")
     g = client or Grist()
     if a.plan:
         structure(g, plan_seul=True)

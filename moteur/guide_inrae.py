@@ -159,7 +159,8 @@ SEUILS_RMC = [(1e6, "pas d'analyse économique exigée"), (10e6, "analyse simpli
 REPERES_COUT_ETUDE = "repère du guide : une étude de 200 k€ représente environ 10 €/ha irrigué, 0,7 c€/m³ et 400 €/exploitation (p. 40-41)"
 
 
-# Catégories alignées sur la table Grist Financeurs_PTGE (schema.FINANCEURS)
+# Catégories alignées sur Acteurs_locaux.Categorie_financeur (ex-Financeurs_PTGE, fusion D3 du 27/12/2026)
+ROLES_FINANCEUR = ("financeur", "financeur potentiel")
 FINANCEURS_TYPES = ["Agence de l'eau", "Région", "Département", "État", "FEADER", "autre fonds européen", "intercommunalité",
                     "maître d'ouvrage", "usagers", "autre"]
 LIENS_EAU = [("forte", "forte : irrigation indispensable (contrat, qualité)"), ("moyenne", "moyenne : irrigation sécurisante"),
@@ -188,12 +189,18 @@ def filieres_ptge(data, etat, grist=None) -> List[Dict[str, Any]]:
 
 
 def financeurs_ptge(data, etat, grist=None) -> List[Dict[str, Any]]:
-    """Financeurs associés à la démarche : Grist (table Financeurs_PTGE) si le PTGE y est relié, sinon saisis dans l'application,
-    sinon ceux de l'analyse économique du territoire, sinon ceux du plan de financement du programme adopté."""
-    grist = LECTEUR_GRIST("Financeurs_PTGE") if grist is None else grist
-    g = [r for r in (grist or []) if r.get("Statut_validation") not in _HORS_VIGUEUR]
+    """Financeurs associés à la démarche : annuaire Grist (Acteurs_locaux, rôle « financeur » ou « financeur potentiel ») si
+    le PTGE y est relié, sinon saisis dans l'application, sinon ceux de l'analyse économique du territoire, sinon ceux du
+    plan de financement du programme adopté. Un financeur, même confirmé, n'est pas un financement (table Financements)."""
+    grist = LECTEUR_GRIST("Acteurs_locaux") if grist is None else grist
+
+    def _roles(r):
+        x = r.get("Roles") or []
+        return [v for v in (x[1:] if x and x[0] == "L" else x) if v in ROLES_FINANCEUR]
+    g = [r for r in (grist or []) if r.get("Statut_validation") not in _HORS_VIGUEUR and r.get("Actif", True) is not False and _roles(r)]
     if g:
-        return [{"nom": r.get("Nom"), "type": r.get("Categorie"), "dispositif": r.get("Dispositif"), "source": r.get("Source_detail"),
+        return [{"nom": r.get("Organisme"), "type": r.get("Categorie_financeur"), "dispositif": r.get("Dispositifs_financement"),
+                 "role": "financeur" if "financeur" in _roles(r) else "financeur potentiel", "source": r.get("Source_detail"),
                  "origine": "Grist", "statut": r.get("Statut_validation"), "rid": f"g{r['id']}"} for r in g]
     if etat.get("financeurs"):
         return [dict(f, origine=f.get("origine") or "saisi", rid=str(i)) for i, f in enumerate(etat["financeurs"])]
@@ -503,10 +510,13 @@ def chiffres(n: int, data: Dict[str, Any], etat: Dict[str, Any], calc: Dict[str,
         hist = deficit_reference(pn, 0.0, {}) if pn else None
         p0 = s0.get("point_nodal")
         h = etat["reference"]["horizon"]
+        from .accueil import volume_reference   # import tardif : accueil dépend de programme
+        _vr = volume_reference(data)
         return [
             {"titre": "Réglementation et climat", "lignes": [
-                ("Volume prélevable actuel (irrigation)", t.get("volume_prelevable_actuel_mm3") or ref.get("volume_prelevable_mm3"), "Mm³", 1, None),
-                ("Baisse réglementaire intégrée", t.get("reduction_reglementaire_pct"), "%", 1, "volumes prélevables"),
+                (_vr["lib"] + " – référence actuelle de l'irrigation", _vr["valeur"], "Mm³", 1, None),
+                ("Baisse prévue des volumes autorisés" + (" (hypothèse provisoire)" if t.get("reduction_nature") == "hypothese_provisoire"
+                 else " (estimation)" if t.get("reduction_nature") == "estimee" else ""), t.get("reduction_reglementaire_pct"), "%", 1, "volumes prélevables"),
                 ("Trajectoire climatique", next((x["libelle"] for x in data["trajectoires_climat"] if x["id"] == etat["reference"]["climat"]), None), "", None, None),
                 ("Adaptation spontanée des exploitations", {"aucune": "aucune", "moderee": "modérée", "forte": "forte"}.get(etat["reference"].get("adaptation"), etat["reference"].get("adaptation")), "", None, None),
             ]},

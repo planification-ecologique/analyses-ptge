@@ -34,11 +34,12 @@ ESQUIVE_CULTURES = ("mais_grain", "mais_fourrage")
 # ---------------------------------------------------------------------------------------------
 # Contexte
 # ---------------------------------------------------------------------------------------------
-TERRITOIRES = {"gabarit": "territoire_gabarit.json", "garonne_amont": "territoire_garonne_amont.json", "isle": "territoire_isle.json"}
+TERRITOIRES = {"gabarit": "territoire_gabarit.json", "garonne_amont": "territoire_garonne_amont.json", "isle": "territoire_isle.json",
+               "loire_rhone_alpes": "territoire_loire_rhone_alpes.json"}
 
 
 def territoire_actif() -> str:
-    """Territoire chargé : variable d'environnement TERRITEAU_TERRITOIRE (gabarit, garonne_amont ou isle), sinon Garonne Amont
+    """Territoire chargé : variable d'environnement TERRITEAU_TERRITOIRE (gabarit, garonne_amont, isle ou loire_rhone_alpes), sinon Garonne Amont
     si son fichier existe, sinon le gabarit fictif (tests)."""
     t = os.environ.get("TERRITEAU_TERRITOIRE")
     if t in TERRITOIRES:

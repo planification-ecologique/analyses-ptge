@@ -466,6 +466,9 @@ def lignes_grist_ptge(table: str):
     return rows
 
 
+TABLES_SANS_META = {"Acteurs_locaux"}   # tables sans colonnes Auteur / Version / Date_collecte
+
+
 def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bool:
     """Ajoute une ligne (rattachée au PTGE courant, « à vérifier ») ou passe une ligne en « obsolète » (jamais supprimée).
     Renvoie False si Grist n'est pas joignable : l'appelant enregistre alors dans l'état local."""
@@ -478,8 +481,9 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
             pid = _id_ptge_grist(cl, code)
             if not pid:
                 return False
-            cl.ajouter(table, [dict(ajout, PTGE=pid, Statut_validation="à vérifier", Auteur="TERRITEAU (animateur)", Version=1,
-                                    Date_collecte=time.strftime("%Y-%m-%d"))])
+            meta = {} if table in TABLES_SANS_META else {"Auteur": "TERRITEAU (animateur)", "Version": 1,
+                                                          "Date_collecte": time.strftime("%Y-%m-%d")}
+            cl.ajouter(table, [dict(ajout, PTGE=pid, Statut_validation="à vérifier", **meta)])
         if retirer is not None:
             cl.modifier(table, [{"id": retirer, "Statut_validation": "obsolète"}])
     except (ErreurGrist, LookupError, OSError, KeyError):
@@ -489,6 +493,27 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
 
 
 GI.LECTEUR_GRIST = lignes_grist_ptge
+
+
+def reporter_registres_grist(e: dict, entree: dict) -> None:
+    """D2 (28/12/2026) : séances, propositions, contestations et journal de l'Animation écrits dans le référentiel Grist
+    (tables Seances, Propositions, Contestations, Journal), pour le PTGE courant. Sans code PTGE (gabarit fictif) ou
+    sans Grist : rien. Les erreurs sont mémorisées dans REPORT_GRIST, l'enregistrement local n'est jamais bloqué."""
+    from moteur import registres_grist as RG
+    code = _code_ptge()
+    if not (code and Grist.disponible()):
+        return
+    try:
+        cl = Grist()
+        pid = _id_ptge_grist(cl, code)
+        if pid:
+            REPORT_GRIST.update(RG.synchroniser(cl, pid, e, entree), erreur="")
+    except (ErreurGrist, LookupError, OSError, KeyError, ValueError) as x:
+        REPORT_GRIST["erreur"] = str(x)[:200]
+
+
+REPORT_GRIST: dict = {}
+E.APRES_ENREGISTRER = reporter_registres_grist
 _CATALOGUE_GRIST: dict = {}
 
 
@@ -555,7 +580,7 @@ def contexte_global():
             "TERRITOIRE": D()["territoire"], "TERRITOIRE_ID": D().get("id", "gabarit"), "PROTEGE": bool(MOT_DE_PASSE),
             "REF": g.ref, "PTGES": ptges(), "GRIST": E.grist_actif(), "VALIDATION": R.VALIDATION, "statut_norm": R.statut,
             "CONNECTE": connecte(), "STATUTS": textes.STATUTS, "CONFIANCE": textes.CONFIANCE,
-            "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()),
+            "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()), "NATURES_DONNEES": accueil_mod.NATURES,
             "couleur": couleur, "ANNEES": service.ANNEES, "LIEN_GRIST": lien_grist(), "GRIST_PTGE": D().get("_grist"),
             "UTILISATEUR": session.get("utilisateur"), "ALERTE_GRIST": g.get("alerte_grist"), "GUIDE": GI,
             "REFERENTIEL": Grist.disponible(), "FORMULAIRES": {x["cle"]: x["url"] for x in formulaires()},
@@ -1912,12 +1937,15 @@ def maj_financeurs():
     """Financeurs associés à la démarche (cadrage), saisis par l'animateur : dans Grist si le PTGE y est relié, sinon dans l'état."""
     rid = request.form.get("retirer", "")
     nom = request.form.get("nom", "").strip()[:120]
+    role = request.form.get("role", "financeur potentiel")
+    role = role if role in GI.ROLES_FINANCEUR else "financeur potentiel"
     x = {"nom": nom, "type": request.form.get("type", "")[:80], "dispositif": request.form.get("dispositif", "").strip()[:160],
-         "source": request.form.get("source", "").strip()[:200]}
+         "source": request.form.get("source", "").strip()[:200], "role": role}
     if rid.startswith("g") and rid[1:].isdigit():
-        ecrire_grist_ptge("Financeurs_PTGE", retirer=int(rid[1:]))
-    elif nom and ecrire_grist_ptge("Financeurs_PTGE", ajout={"Nom": x["nom"], "Categorie": x["type"], "Dispositif": x["dispositif"],
-                                                               "Source_detail": x["source"], "Statut_donnee": "locale"}):
+        ecrire_grist_ptge("Acteurs_locaux", retirer=int(rid[1:]))
+    elif nom and ecrire_grist_ptge("Acteurs_locaux", ajout={"Organisme": x["nom"], "Roles": ["L", role], "Categorie_financeur": x["type"],
+                                                              "Dispositifs_financement": x["dispositif"], "Source_detail": x["source"],
+                                                              "Statut_donnee": "locale", "Actif": True}):
         pass
     else:
         e = etat()

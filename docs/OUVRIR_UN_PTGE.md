@@ -1,13 +1,13 @@
 # Ouvrir un autre PTGE dans TERRITEAU
 
 La chaîne de données est commune ; ce qui est propre au territoire est dans `donnees/configurations/<id>.json`.
-`<id>` est un identifiant court (ex. `garonne_amont`, `isle`). Code du PTGE : celui de Gest'eau (ex. PTGE05009, PTGE05012).
+`<id>` est un identifiant court (ex. `garonne_amont`, `isle`, `loire_rhone_alpes`). Code du PTGE : celui de Gest'eau (ex. PTGE05009, PTGE05012, PTGE04011).
 
-Deux territoires sont déjà assemblés et calculables dans l'application : Garonne Amont et Isle. Les autres PTGE du catalogue restent « données à compléter ».
+Trois territoires sont déjà assemblés et calculables dans l'application : Garonne Amont, Isle et Loire en Rhône-Alpes (PTGE04011). Les autres PTGE du catalogue restent « données à compléter ».
 
 ## 0. Définition du périmètre
 
-Écrire `donnees/perimetres/<id>.json` (sous-secteurs hydrographiques, zones exclues, PGC ajoutés). Modèles : `donnees/perimetres/garonne_amont.json` et `donnees/perimetres/isle.json`.
+Écrire `donnees/perimetres/<id>.json` (sous-secteurs hydrographiques, zones ajoutées ou exclues, PGC ajoutés). Modèles : `donnees/perimetres/garonne_amont.json` et `donnees/perimetres/isle.json`.
 
 ## 1. Données publiques (scripts paramétrés par `<id>`)
 
@@ -37,7 +37,8 @@ Copier `donnees/configurations/garonne_amont.json` (ou `isle.json`) en `<id>.jso
 
 - `sous_bassins` : groupes de zones hydrographiques (codes BD Carthage) ou de périmètres de gestion collective ; part des retours d'irrigation à l'étiage ;
 - `reduction.ougc` : chaque OUGC avec ses volumes prélevables actuel et cible (AUP) et les codes BNPE de son périmètre (`"reste"` pour le reste du territoire) ;
-- `noms_types`, `enjeux`, `milieux` (DOE, jours sous le DOE), `programme_fichier` (programme d'actions dans `donnees/programmes/`), `part_mais_semence`.
+- `noms_types`, `enjeux`, `milieux` (DOE, jours sous le DOE), `programme_fichier` (programme d'actions dans `donnees/programmes/`), `part_mais_semence` ;
+- hors Occitanie, les références régionales : `referentiel_rica`, `region_rica`, `referentiel_typologie` (fichiers de `donnees/referentiels/`) et `rica_types` (orientation RICA de chaque type). Modèle : `loire_rhone_alpes.json`.
 
 ## 3. Assemblage et compléments
 
@@ -51,7 +52,7 @@ Puis déclarer le territoire dans `moteur/scenario.py` (`TERRITOIRES`) et `outil
 
 ## Limites actuelles
 
-- Typologie et RICA calés sur l'Occitanie (typologie DRAAF des irrigants 2020, RICA Occitanie) : pour une autre région, remplacer les référentiels régionaux.
+- Sans références régionales dans la configuration, la typologie et le RICA sont ceux de l'Occitanie (typologie DRAAF des irrigants 2020, RICA Occitanie). C'est le cas de l'Isle.
 - Les six types (T1 à T6) suivent la typologie DRAAF Occitanie : un autre territoire peut demander d'autres types (l'Isle n'a pas de T2).
 - La station et le DOE du point nodal sont écrits dans `outils/efficience_point_nodal.py` (Marquefave, 25 m³/s).
-- Les cibles de rendement de `complements_territoire.py` sont celles de l'Occitanie (SAA 2017-2021).
+- Les cibles de rendement de `complements_territoire.py` sont celles de l'Occitanie (SAA 2017-2021), y compris pour la Loire en Rhône-Alpes.

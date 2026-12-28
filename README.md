@@ -8,7 +8,7 @@ Trois espaces dans l'application :
 - **Analyse** : espace du bureau d'études, calqué sur le guide INRAE 2019. Sept parties : 0 Cadrage, 1 Année zéro, 2 Sans projet, 3 Caractérisation des scénarios, 4 Analyse économique et financière, 5 Autres effets, 6 Restitution. La page **Méthode** et **Données à expertiser** restent accessibles à part.
 - **Animation** (espace participatif, anciennement AGORA) : suivi de la démarche, préparation d'ateliers (8 types), construction de scénarios, séance, répartition de l'eau, propositions et engagements, compte rendu.
 
-> **Territoires calculables** : **Garonne Amont** (PTGE05009, chargé par défaut) et **Isle** (PTGE05012). Le sélecteur liste aussi le recensement national des PTGE (`donnees/ptge/catalogue.json`, export Gest'eau du 07/12/2026) : les autres PTGE y figurent comme « données à compléter » et ne sont pas calculables tant qu'un jeu de données n'existe pas. Un gabarit fictif (`donnees/territoire_gabarit.json`) sert de schéma pour ouvrir un PTGE depuis Grist et pour les tests ; il n'est pas proposé dans le sélecteur. Ouvert depuis Grist, un PTGE sans jeu de données s'affiche avec ce gabarit, signalé comme fictif.
+> **Territoires calculables** : **Garonne Amont** (PTGE05009, chargé par défaut), **Isle** (PTGE05012) et **Loire en Rhône-Alpes** (PTGE04011). Le sélecteur liste aussi le recensement national des PTGE (`donnees/ptge/catalogue.json`, export Gest'eau du 07/12/2026) : les autres PTGE y figurent comme « données à compléter » et ne sont pas calculables tant qu'un jeu de données n'existe pas. Un gabarit fictif (`donnees/territoire_gabarit.json`) sert de schéma pour ouvrir un PTGE depuis Grist et pour les tests ; il n'est pas proposé dans le sélecteur. Ouvert depuis Grist, un PTGE sans jeu de données s'affiche avec ce gabarit, signalé comme fictif.
 
 Pour assembler un autre territoire : `docs/OUVRIR_UN_PTGE.md`.
 
@@ -25,13 +25,15 @@ python tests/test_guide_annexe6.py
 
 Sans `MOT_DE_PASSE`, la consultation et la modification restent ouvertes. En local, le registre du projet (séances, contestations, propositions, journal) est écrit dans `etat/projet_<territoire>.json` (non versionné).
 
-La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle` ou `gabarit`) fixe le territoire chargé au démarrage.
+La variable `TERRITEAU_TERRITOIRE` (`garonne_amont`, `isle`, `loire_rhone_alpes` ou `gabarit`) fixe le territoire chargé au démarrage.
 
 ## Déployer sur Render
 
 1. Render › New › Blueprint › ce dépôt (`render.yaml`).
-2. Saisir dans Render les variables secrètes : `MOT_DE_PASSE` (modification du projet ; la consultation reste libre), `GRIST_API_KEY` (Grist › Profil › API), `GRIST_DOC_ID` (document des registres, tables `Registres` et `Journal`), `GRIST_REF_DOC_ID` (référentiel national « TERRITEAU – PTGE », ouverture `/ptge/<code>`) et `GRIST_FORMULAIRES` (liens de partage des formulaires Grist, JSON).
-3. Le registre est alors enregistré dans Grist : il survit aux redémarrages de Render, et le journal des actions se lit dans Grist.
+2. Saisir dans Render les variables secrètes : `MOT_DE_PASSE` (modification du projet ; la consultation reste libre), `GRIST_API_KEY` (Grist › Profil › API, clé du compte technique), `GRIST_REF_DOC_ID` (référentiel national « TERRITEAU – PTGE » : registre des projets et ouverture `/ptge/<code>`) et `GRIST_FORMULAIRES` (liens de partage des formulaires Grist, JSON).
+3. Le registre est alors enregistré dans la table `Etat_application` du référentiel : il survit aux redémarrages de Render. Pour un PTGE du référentiel, les séances, propositions, contestations et le journal sont aussi reportés dans les tables `Seances`, `Propositions`, `Contestations` et `Journal`.
+
+`GRIST_DOC_ID` désigne l'ancien document « registres des projets ». Il ne sert plus que si `GRIST_REF_DOC_ID` est absent, ou pour un retour arrière avec `TERRITEAU_REGISTRES_ANCIEN=1`.
 
 Si le référentiel Grist est configuré, la connexion se fait par e-mail et code personnel (droits lus dans Grist). Sinon, `MOT_DE_PASSE` protège les modifications.
 
@@ -58,10 +60,10 @@ Guides Grist : `docs/grist_guide_sgpe.md`, `docs/grist_guide_animateur.md`, `doc
 | `moteur/export_excel.py` | Export Excel avec formules (marge, EBE, revenu, VAN) |
 | `referentiel_grist/` | Schéma, construction et connexion au référentiel Grist |
 | `outils/` | Chaîne de données d'un territoire (périmètre, BNPE, RPG, RA 2020, CropWat, typologie) |
-| `donnees/territoire_garonne_amont.json`, `donnees/territoire_isle.json` | Jeux de données des PTGE calculables |
+| `donnees/territoire_garonne_amont.json`, `donnees/territoire_isle.json`, `donnees/territoire_loire_rhone_alpes.json` | Jeux de données des PTGE calculables |
 | `donnees/territoire_gabarit.json` | Gabarit fictif complet (schéma, tests) |
-| `donnees/configurations/` | Paramètres propres à chaque territoire (`garonne_amont.json`, `isle.json`) |
-| `donnees/abaques/` | Abaques au format table longue. Garonne Amont et Isle : fichiers CropWat provisoires. Gabarit : abaque fictif (`donnees/generer_abaque_demo.py`) |
+| `donnees/configurations/` | Paramètres propres à chaque territoire (`garonne_amont.json`, `isle.json`, `loire_rhone_alpes.json`) |
+| `donnees/abaques/` | Abaques au format table longue. Garonne Amont, Isle et Loire en Rhône-Alpes : fichiers CropWat provisoires. Gabarit : abaque fictif (`donnees/generer_abaque_demo.py`) |
 | `donnees/ptge/catalogue.json` | Recensement national des PTGE |
 | `docs/` | Notes de méthode, ouverture d'un PTGE, guides Grist, journal de suivi (`AMELIORATIONS.md`) |
 | `docs/captures/` | Captures d'écran du prototype |
@@ -73,4 +75,4 @@ Guides Grist : `docs/grist_guide_sgpe.md`, `docs/grist_guide_animateur.md`, `doc
 - La règle « stades critiques » est décrite mais pas calculée.
 - Les abaques rendement-volume actuels viennent de CropWat, en attendant OPTIRRIG (`docs/OPTIRRIG.md`).
 - Le PDF passe par la fonction d'impression du navigateur.
-- Les typologies et référentiels économiques sont calés sur l'Occitanie ; un autre territoire (dont l'Isle) peut demander d'autres références (`docs/OUVRIR_UN_PTGE.md`).
+- Les typologies et référentiels économiques sont ceux de l'Occitanie par défaut, y compris pour l'Isle. La Loire en Rhône-Alpes utilise des références d'Auvergne-Rhône-Alpes (`docs/OUVRIR_UN_PTGE.md`).

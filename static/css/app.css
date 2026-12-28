@@ -433,3 +433,14 @@ a.a-renseigner { background-image: none; text-decoration: underline dotted; curs
 .tuiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 48em) { .tuiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .compte-rendu h2 { margin-top: 1rem; } }
+
+/* Nature des données (lot 3) : libellé toujours écrit, la couleur ne porte jamais seule l'information */
+.nature { display: inline-block; font-size: .68rem; line-height: 1.2; padding: 0 .3rem; border-radius: 2px; border: 1px solid; white-space: nowrap; vertical-align: middle; }
+.nature-observee { color: #18753C; border-color: #18753C; background: #F5FDF7; }
+.nature-estimee { color: #695240; border-color: #695240; background: #FBF6ED; }
+.nature-simulee { color: #000091; border-color: #000091; background: #F5F5FE; border-style: dashed; }
+.nature-manquante { color: #B34000; border-color: #B34000; background: #FFF; font-style: italic; }
+.legende-natures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .25rem .75rem; font-size: .75rem; }
+.repere-detail > summary { cursor: pointer; color: #000091; margin-top: .25rem; }
+.repere-liste dd .nature { margin-left: .25rem; }
+

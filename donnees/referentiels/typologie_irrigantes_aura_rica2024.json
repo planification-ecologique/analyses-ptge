@@ -1,0 +1,57 @@
+{
+ "source": "Agreste, RICA 2024, microdonnées, Auvergne-Rhône-Alpes (NREG 84), exploitations irrigantes de plein champ ; calcul TERRITEAU du 28/12/2026. Pas de typologie publiée des irrigants pour la région : cette typologie est une ESTIMATION à faibles effectifs (36 et 31 exploitations observées).",
+ "champ": "Exploitations ayant au moins une culture de plein champ irriguée ; grandes cultures = OTEX 15 et 16 ; élevage et polyculture-élevage = OTEX 45, 46, 47 et 61",
+ "types": {
+  "mais_soja": {
+   "n": 1551,
+   "n_observees": 36,
+   "sau_ha": 171794,
+   "sau_irriguee_ha": 41954,
+   "irrigue_plein_champ_ha": 41808,
+   "etp": 2738,
+   "mais_grain_irrigue_ha": 33497,
+   "mais_fourrage_irrigue_ha": 1312,
+   "soja_irrigue_ha": 1267,
+   "libelle": "Grandes cultures irrigantes (OTEX 15-16)"
+  },
+  "mais_autres_gc": {
+   "n": 1551,
+   "n_observees": 36,
+   "sau_ha": 171794,
+   "sau_irriguee_ha": 41954,
+   "irrigue_plein_champ_ha": 41808,
+   "etp": 2738,
+   "mais_grain_irrigue_ha": 33497,
+   "mais_fourrage_irrigue_ha": 1312,
+   "soja_irrigue_ha": 1267,
+   "libelle": "Grandes cultures irrigantes (OTEX 15-16)"
+  },
+  "mais": {
+   "n": 1551,
+   "n_observees": 36,
+   "sau_ha": 171794,
+   "sau_irriguee_ha": 41954,
+   "irrigue_plein_champ_ha": 41808,
+   "etp": 2738,
+   "mais_grain_irrigue_ha": 33497,
+   "mais_fourrage_irrigue_ha": 1312,
+   "soja_irrigue_ha": 1267,
+   "libelle": "Grandes cultures irrigantes (OTEX 15-16)"
+  },
+  "mais_fourrages": {
+   "n": 935,
+   "n_observees": 31,
+   "sau_ha": 133686,
+   "sau_irriguee_ha": 23549,
+   "irrigue_plein_champ_ha": 20381,
+   "etp": 1766,
+   "mais_grain_irrigue_ha": 11372,
+   "mais_fourrage_irrigue_ha": 7439,
+   "soja_irrigue_ha": 288,
+   "part_mais_fourrage_irrigue": 0.395,
+   "libelle": "Élevage et polyculture-élevage irrigants (OTEX 45-47, 61)"
+  }
+ },
+ "cible_t4": 0.328,
+ "cible_t4_note": "Part de la surface irriguée de plein champ exploitée par l'élevage et la polyculture-élevage (RICA 2024 AURA, pondéré)."
+}
