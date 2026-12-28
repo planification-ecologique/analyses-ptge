@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.6.0"   # 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.7.0"   # 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -527,6 +527,12 @@ T.append(Table("Synchronisations", "F. Documents et imports", "Journal des écha
     Col("Sens", "Choice", "Sens.", choices=["Grist vers TERRITEAU", "TERRITEAU vers Grist"]), Col("Type_objet", "Text", "Objet."),
     Col("Identifiant_objet", "Text", "Identifiant."), Col("Statut", "Choice", "Statut.", choices=["ok", "erreur", "conflit", "reprise"]),
     Col("Erreur", "Text", "Erreur."), Col("Nombre_enregistrements", "Int", "Enregistrements."), Col("Version_donnees", "Text", "Version.")]))
+T.append(Table("Etat_application", "F. Documents et imports", "État interne de TERRIT'EAU par territoire (valeurs saisies, variantes, statuts des hypothèses), en JSON ; repris du document « registres des projets » (D2, 28/12/2026). Réservé au SGPE et au compte technique.",
+               ptge=False, cols=[
+    Col("Territoire", "Text", "Identifiant du jeu de données TERRIT'EAU (garonne_amont, isle, loire_rhone_alpes…)."),
+    Col("Contenu", "Text", "Registre de l'application (JSON) : ne pas modifier à la main."),
+    Col("Mis_a_jour", "Text", "Date de la dernière écriture (AAAA-MM-JJ HH:MM)."), Col("Version", "Int", "Nombre d'entrées du journal du registre."),
+    Col("Origine", "Text", "Provenance de la ligne (application, ou copie du document « registres »).")]))
 T.append(Table("Soumissions", "F. Documents et imports", "Saisies des formulaires publics, à vérifier avant intégration (jamais de modification directe des données validées).",
                ptge=False, cols=[
     Col("PTGE", "Ref", "PTGE déclaré (à contrôler).", ref="PTGE"), Col("Formulaire", "Text", "Formulaire d'origine."),

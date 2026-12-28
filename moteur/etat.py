@@ -7,9 +7,13 @@ modification ajoute une entrée au journal (qui, quoi, quand) : rien n'est écra
 
 Deux lieux d'enregistrement :
 
-* **Grist** si les variables d'environnement ``GRIST_API_KEY`` et ``GRIST_DOC_ID`` sont définies (déploiement :
-  le disque de Render est effacé à chaque redémarrage). Table ``Registres`` (une ligne par territoire : Territoire,
-  Contenu = registre JSON, Mis_a_jour, Version) et table ``Journal`` (une ligne par action, lisible dans Grist).
+* **Grist** si ``GRIST_API_KEY`` est définie (déploiement : le disque de Render est effacé à chaque redémarrage) :
+  - depuis le 28/12/2026 (D2), table ``Etat_application`` du référentiel « TERRITEAU – PTGE » (``GRIST_REF_DOC_ID``) :
+    une ligne par territoire (Territoire, Contenu = registre JSON, Mis_a_jour, Version, Origine), règles d'accès
+    réservées au SGPE et au compte technique ; séances, propositions, contestations et journal sont en plus écrits
+    ligne à ligne dans les tables du référentiel (``moteur/registres_grist.py``) ;
+  - sinon, ancien document « registres des projets » (``GRIST_DOC_ID``) : tables ``Registres`` et ``Journal``,
+    gardé en lecture seule après migration. ``TERRITEAU_REGISTRES_ANCIEN=1`` force son usage (retour arrière).
   ``GRIST_SERVEUR`` vaut par défaut https://docs.getgrist.com. La clé n'est jamais écrite dans le dépôt.
 * sinon un **fichier** ``etat/projet_<territoire>.json`` (poste local).
 
@@ -67,13 +71,22 @@ def initial(data: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------------------------
 # Grist (API REST, sans dépendance)
 # ---------------------------------------------------------------------------------------------
+def _cible():
+    """(document, table) où lire et écrire le registre : référentiel (D2) en priorité, sinon ancien document « registres »."""
+    if os.environ.get("GRIST_REF_DOC_ID") and not os.environ.get("TERRITEAU_REGISTRES_ANCIEN"):
+        return os.environ["GRIST_REF_DOC_ID"], "Etat_application"
+    if os.environ.get("GRIST_DOC_ID"):
+        return os.environ["GRIST_DOC_ID"], "Registres"
+    return None, None
+
+
 def grist_actif() -> bool:
-    return bool(os.environ.get("GRIST_API_KEY") and os.environ.get("GRIST_DOC_ID"))
+    return bool(os.environ.get("GRIST_API_KEY") and _cible()[0])
 
 
 def _grist(methode: str, chemin: str, corps: Optional[dict] = None) -> dict:
     serveur = os.environ.get("GRIST_SERVEUR", "https://docs.getgrist.com").rstrip("/")
-    url = f"{serveur}/api/docs/{os.environ['GRIST_DOC_ID']}/{chemin}"
+    url = f"{serveur}/api/docs/{_cible()[0]}/{chemin}"
     req = urllib.request.Request(url, method=methode, data=json.dumps(corps).encode("utf-8") if corps is not None else None,
                                  headers={"Authorization": f"Bearer {os.environ['GRIST_API_KEY']}",
                                           "Content-Type": "application/json"})
@@ -84,7 +97,7 @@ def _grist(methode: str, chemin: str, corps: Optional[dict] = None) -> dict:
 
 def _grist_lire(territoire: str):
     f = urllib.parse.quote(json.dumps({"Territoire": [territoire]}))
-    recs = _grist("GET", f"tables/Registres/records?filter={f}").get("records", [])
+    recs = _grist("GET", f"tables/{_cible()[1]}/records?filter={f}").get("records", [])
     if not recs:
         return None, None
     r = recs[0]
@@ -92,15 +105,20 @@ def _grist_lire(territoire: str):
 
 
 def _grist_ecrire(territoire: str, e: Dict[str, Any], row: Optional[int]) -> int:
+    table = _cible()[1]
     champs = {"Territoire": territoire, "Contenu": json.dumps(e, ensure_ascii=False), "Mis_a_jour": maintenant(),
               "Version": len(e.get("journal", []))}
     if row:
-        _grist("PATCH", "tables/Registres/records", {"records": [{"id": row, "fields": champs}]})
+        _grist("PATCH", f"tables/{table}/records", {"records": [{"id": row, "fields": champs}]})
         return row
-    return _grist("POST", "tables/Registres/records", {"records": [{"fields": champs}]})["records"][0]["id"]
+    if table == "Etat_application":
+        champs["Origine"] = "application"
+    return _grist("POST", f"tables/{table}/records", {"records": [{"fields": champs}]})["records"][0]["id"]
 
 
 def _grist_journal(territoire: str, entree: Dict[str, str]) -> None:
+    if _cible()[1] != "Registres":   # référentiel : le journal est écrit par registres_grist (table Journal, rattachée au PTGE)
+        return
     try:
         _grist("POST", "tables/Journal/records", {"records": [{"fields": {
             "Territoire": territoire, "Date": entree["date"], "Auteur": entree["auteur"], "Action": entree["action"]}}]})

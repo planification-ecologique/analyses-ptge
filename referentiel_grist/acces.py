@@ -38,6 +38,11 @@ Regle = Tuple[str, str, str]           # (formule, permissions, mémo)
 # Règles propres aux tables ajoutées le 23/12/2026 et à Financeurs_PTGE (mémos ajustés ce jour-là), reprises à l'identique
 # du Grist réel le 27/12/2026 (instantanes/grist_reel_acces.json). ``tests/test_ecarts_grist.py`` vérifie qu'elles n'ont pas dérivé.
 REGLES_SPECIFIQUES: Dict[Tuple[str, str], List[Regle]] = {
+    # D2 (28/12/2026) : état interne de l'application, ni lu ni écrit par les animateurs (le compte technique a le rôle « Technique »)
+    ('Etat_application', '*'): [
+        (ADMIN, 'all', ''),
+        ('', 'none', "État interne de l'application, réservé au SGPE et au compte technique."),
+    ],
     ('Financeurs_PTGE', '*'): [
         (ADMIN, 'all', ''),
         ('rec.Statut_validation == "validé"', '-UD', 'Valeur validée : créez une nouvelle version (colonne Remplace) au lieu de la modifier.'),

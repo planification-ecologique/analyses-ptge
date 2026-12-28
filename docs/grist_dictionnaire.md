@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.6.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.7.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -1320,6 +1320,21 @@ Journal des échanges entre Grist et TERRITEAU.
 | `Erreur` | Texte |  | Erreur. |
 | `Nombre_enregistrements` | Entier |  | Enregistrements. |
 | `Version_donnees` | Texte |  | Version. |
+
+### Etat_application
+
+État interne de TERRIT'EAU par territoire (valeurs saisies, variantes, statuts des hypothèses), en JSON ; repris du document « registres des projets » (D2, 28/12/2026). Réservé au SGPE et au compte technique.
+
+- Portée : territoriale (PTGE facultatif : vide = valeur nationale)
+- Règles d'accès : 2 règles de table
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `Territoire` | Texte |  | Identifiant du jeu de données TERRIT'EAU (garonne_amont, isle, loire_rhone_alpes…). |
+| `Contenu` | Texte |  | Registre de l'application (JSON) : ne pas modifier à la main. |
+| `Mis_a_jour` | Texte |  | Date de la dernière écriture (AAAA-MM-JJ HH:MM). |
+| `Version` | Entier |  | Nombre d'entrées du journal du registre. |
+| `Origine` | Texte |  | Provenance de la ligne (application, ou copie du document « registres »). |
 
 ### Soumissions
 

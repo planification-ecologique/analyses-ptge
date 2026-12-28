@@ -18,9 +18,9 @@ services:
         generateValue: true
       - key: MOT_DE_PASSE          # mot de passe pour modifier le projet (la consultation reste libre)
         sync: false
-      - key: GRIST_API_KEY         # clé d'API Grist (Profil > API) du compte qui possède le document des registres
+      - key: GRIST_API_KEY         # clé d'API Grist (Profil > API) du compte technique (rôle « Technique » dans Utilisateurs)
         sync: false
-      - key: GRIST_DOC_ID          # document « registres des projets » : état JSON de l'application (valeurs, variantes) en attendant le lot 7 ; séances, propositions, contestations et journal vont au référentiel (D2, 28/12/2026)
+      - key: GRIST_DOC_ID          # ancien document « registres des projets » : plus utilisé depuis D2 (28/12/2026), état dans Etat_application du référentiel ; à garder pour un retour arrière (TERRITEAU_REGISTRES_ANCIEN=1)
         sync: false
       - key: GRIST_REF_DOC_ID      # identifiant du référentiel national « TERRITEAU – PTGE » (ouverture /ptge/<code>)
         sync: false

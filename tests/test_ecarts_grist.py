@@ -20,8 +20,8 @@ def test_aucun_ecart():
 
 
 def test_volumetrie():
-    assert len(SC.TABLES) == 59, len(SC.TABLES)
-    assert sum(len(v) for v in regles().values()) == 470
+    assert len(SC.TABLES) == 60, len(SC.TABLES)   # 60 depuis le 28/12/2026 (Etat_application, D2)
+    assert sum(len(v) for v in regles().values()) == 472   # +2 règles Etat_application (D2)
 
 
 if __name__ == "__main__":

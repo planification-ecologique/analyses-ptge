@@ -61,3 +61,19 @@ e["contestations"][0]["statut"] = "bizarre"
 RG.synchroniser(cl, 35, e)
 assert cl.t["Contestations"][0]["Statut"] == "ouverte"; ok += 1
 print(f"{ok} contrôles : registres reportés dans le référentiel Grist sans doublon ni donnée personnelle")
+
+# Lieu d'enregistrement du registre (D2) : référentiel en priorité, ancien document sur demande, sinon fichier local
+import os as _os  # noqa: E402
+from moteur import etat as E  # noqa: E402
+_sauve = {k: _os.environ.pop(k, None) for k in ("GRIST_API_KEY", "GRIST_REF_DOC_ID", "GRIST_DOC_ID", "TERRITEAU_REGISTRES_ANCIEN")}
+_os.environ.update({"GRIST_API_KEY": "k", "GRIST_REF_DOC_ID": "ref", "GRIST_DOC_ID": "ancien"})
+assert E._cible() == ("ref", "Etat_application") and E.grist_actif(); ok += 1
+_os.environ["TERRITEAU_REGISTRES_ANCIEN"] = "1"
+assert E._cible() == ("ancien", "Registres"); ok += 1
+_os.environ.pop("GRIST_DOC_ID")
+assert E._cible() == (None, None) and not E.grist_actif(); ok += 1
+for k, v in _sauve.items():
+    _os.environ.pop(k, None)
+    if v is not None:
+        _os.environ[k] = v
+print(f"{ok} contrôles au total, lieu d'enregistrement compris")
