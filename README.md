@@ -1,6 +1,6 @@
 # TERRITEAU – prototype
 
-Outil d'aide à l'analyse socio-économique et à la concertation des projets de territoire pour la gestion de l'eau (PTGE).
+Outil d'aide à la décision et la concertation des projets de territoire pour la gestion de l'eau (PTGE).
 
 Trois espaces dans l'application :
 
