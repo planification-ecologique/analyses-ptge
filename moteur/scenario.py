@@ -563,7 +563,7 @@ def simuler_annee(ctx, lev, annee, horizon, regle: Dict[str, Any], volume_total:
     return agreger(ctx, tps, sims, infos, off, lev, horizon)
 
 
-ORIENTATION_RICA = {"mais": "gc", "mais_soja": "gc", "mais_autres_gc": "gc", "RICA GC": "gc",
+ORIENTATION_RICA = {"mais": "gc", "mais_soja": "gc", "mais_autres_gc": "gc", "RICA GC": "gc", "RICA grandes cultures": "gc",
                     "mais_fourrages": "pcpe", "RICA polyculture-élevage": "pcpe", "RICA bovins viande": "bv"}
 PARC_RICA = {"Enrouleur-canon": 0.7, "Pivot": 0.3}   # parc type de l'irrigant moyen (ESTIMATION à valider)
 

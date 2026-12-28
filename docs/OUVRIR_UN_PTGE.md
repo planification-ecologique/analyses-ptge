@@ -25,7 +25,8 @@ Les sorties vont dans `donnees/`.
 | Climat journalier | `python outils/climat.py <id> openmeteo 2003 2022` | `donnees/climat/<id>_openmeteo.csv` |
 | Bilan hydrique et abaque (CropWat, R) | `Rscript outils/cropwat_lancer.R <id> openmeteo`, `Rscript outils/cropwat_abaque.R …`, `python outils/abaque_construire.py <id> openmeteo` | `donnees/abaques/<id>/` |
 | Calendrier d'irrigation | `Rscript outils/cropwat_calendrier.R <id> openmeteo` | `donnees/cropwat/<id>_calendrier_irrigation.csv` |
-| Typologie | `python outils/construire_typologie.py <id>` | `donnees/typologie/<id>_typologie.json` |
+| Typologie | `python outils/construire_typologie.py <id>` (12 types, découpage `scinder`) | `donnees/typologie/<id>_typologie.json` |
+| Remplacer la typologie d'un territoire déjà construit | `python outils/appliquer_typologie.py <id>` (remplace seulement `types` et l'hypothèse « typologie », archive l'ancien jeu) | `donnees/territoire_<id>.json` |
 
 `python outils/construire_territoire.py <id>` liste les entrées manquantes avant de s'arrêter.
 

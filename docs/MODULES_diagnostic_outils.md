@@ -69,3 +69,10 @@ Isle : aucune proposition (pas de source consultée).
 `moteur/boite_outils.py`. Les résumés « lu par le SGPE » viennent de l'index de la base documentaire (`ptge/01. docu`, 22/12/2026) ;
 les documents Gest'eau reprennent leur présentation (non relus). Un document sans lien public vérifié est marqué « lien à
 compléter ». L'annuaire national décrit des familles d'organismes et leurs rôles, sans aucun nom de personne.
+
+## Typologie en 12 types (28/12/2026)
+
+Les cartes « Grands types d'exploitations » du diagnostic Usages affichent les 12 types de chaque PTGE (2 lignes). Méthode,
+critères et limites : `outils/construire_typologie.py` (`scinder`) et `docs/AMELIORATIONS.md` (28/12/2026). Chaque sous-type
+garde l'économie du type de départ ; ses noms indiquent le critère de découpage (« maïs dominant », « communes très
+irriguées », « sols plus profonds »…). Statut : à vérifier, à valider en atelier.

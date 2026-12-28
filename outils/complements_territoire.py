@@ -76,7 +76,7 @@ def ajouter_mais_semence(d: dict, parts: dict = None) -> dict:
         "note": "Culture sous contrat : servie en priorité dans la stratégie « priorité par culture ». Filière semences (stations) à documenter.",
     }
     for t in d["types"]:
-        p = parts.get(t["id"])
+        p = parts.get(t.get("type_de_depart", t["id"]))
         if not p or "mais_grain" not in t["irrigue"] or "mais_semence" in t["irrigue"]:
             continue
         ha = t["irrigue"]["mais_grain"]

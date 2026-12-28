@@ -115,7 +115,7 @@ def regles(ident):
     return REGLES_DEFAUT
 
 
-def affecter(com, pra, otex, rpg, ra, ru, part_t4=0.0, regle=None):
+def affecter(com, pra, otex, rpg, ra, ru, part_t4=0.0, regle=None, detail=None):
     """Agrégats par type : surface irriguée, cultures d'été, terres labourables et herbe, RU, PRA, sous-bassins.
 
     part_t4 : part de la surface irriguée des communes d'élevage attribuée au type T4 (le reste va au type de grandes
@@ -155,12 +155,29 @@ def affecter(com, pra, otex, rpg, ra, ru, part_t4=0.0, regle=None):
                     a["irr_" + k] += irr * ete.get(k, 0.0) / mais_soja_sorgho
             meta[t]["pra"][pr] += irr
             meta[t]["sb"][sb] += irr
+            if detail is not None:      # contributions communales, pour le découpage en sous-types
+                dc = detail.setdefault(t, {}).setdefault(c, Counter())
+                dc["w"] += irr
+                for k in ("MIS", "SOJ", "SOG"):
+                    if mais_soja_sorgho > 0:
+                        dc[k] += irr * ete.get(k, 0.0) / mais_soja_sorgho
+                dc["pra:" + pr] += irr
+                dc["sb:" + sb] += irr
             if c in ru:
                 meta[t]["ru"][0] += irr * ru[c]
                 meta[t]["ru"][1] += irr
             irr = irr_c
         lab = sum(gr.get(k, 0.0) for k in LABOURS)
         herbe = sum(gr.get(k, 0.0) for k in HERBE)
+        if detail is not None:
+            for t, w in (("T5", lab), ("T6", herbe)):
+                if w > 0:
+                    dc = detail.setdefault(t, {}).setdefault(c, Counter())
+                    dc["w"] += w
+                    dc["pra:" + pr] += w
+                    dc["sb:" + sb] += w
+            perm = gr.get("18", 0.0) + gr.get("17", 0.0)
+            detail.setdefault("_herbe_perm", {})[c] = perm / (perm + gr.get("16", 0.0) + gr.get("19", 0.0)) if perm + gr.get("16", 0.0) + gr.get("19", 0.0) > 0 else None
         reste_lab[c] = lab
         reste_herbe[c] = herbe
         for k, v in gr.items():
@@ -195,7 +212,8 @@ def construire(ident="garonne_amont"):
     T, *_ = affecter(com, pra, otex, rpg, ra, ru, 1.0, rg)
     irr_tot = sum(T[k]["irr"] for k in T)
     part_t4 = min(cible_t4 * irr_tot / T["T4"]["irr"], 1.0) if T["T4"]["irr"] else 0.0
-    T, meta, reste_lab, reste_herbe, reste_pra, reste_sb = affecter(com, pra, otex, rpg, ra, ru, part_t4, rg)
+    detail = {}
+    T, meta, reste_lab, reste_herbe, reste_pra, reste_sb = affecter(com, pra, otex, rpg, ra, ru, part_t4, rg, detail)
     gc = moyenne_rica(rica, "grandes_cultures")
     bv = moyenne_rica(rica, "bovins_viande")
     pe = moyenne_rica(rica, "polyculture_polyelevage")
@@ -288,13 +306,177 @@ def construire(ident="garonne_amont"):
                 "herbe_rpg_ha": round(herbe_tot), "labours_irrigants_ha": round(lab_irrigants),
                 "herbe_irrigants_ha": round(herbe_irrigants), "rica_gc_moyenne": gc, "rica_bv_moyenne": bv,
                 "rica_pcpe_moyenne": pe, "assolement_irrigue_ra2020": asr}
+    controle["_detail"] = detail
+    controle["_ru"] = ru
+    controle["_ra"] = ra
+    controle["_rpg"] = rpg
     return types, controle
+
+
+# ---------------------------------------------------------------------------------------------
+# Découpage en sous-types (décision du 28/12/2026 : 12 exploitations types par PTGE quand les données le permettent)
+# Chaque type est scindé en deux à la médiane (pondérée par sa surface dans les communes) d'un critère communal :
+#   rotation  : part du maïs dans le maïs-soja-sorgho du RPG (grandes cultures irriguées) ;
+#   intensite : part irriguée de la SAU des communes au RA 2020 (types irrigués) : communes très ou peu irriguées ;
+#   sol       : réserve utile moyenne (grille SAFRAN) ;
+#   herbe     : part des prairies permanentes et estives dans l'herbe du RPG (élevage herbivore).
+# Les types irrigués sont scindés d'abord (le plus grand d'abord), puis les autres, tant que chaque moitié garde au moins
+# N_MIN exploitations et que le total reste sous la cible. Le nombre d'exploitations, la surface irriguée par exploitation
+# et donc la surface irriguée totale de chaque type de départ sont conservés. Un type sans exploitation est retiré.
+CRITERES = {"T1": ["rotation", "intensite", "sol"], "T2": ["rotation", "intensite", "sol"], "T3": ["rotation", "intensite", "sol"],
+            "T4": ["intensite", "sol"], "T5": ["sol"], "T6": ["herbe", "sol"]}
+LIBELLES = {"rotation": (("maïs dominant", "maïs dominant"), ("assolement plus diversifié", "diversifié")),
+            "intensite": (("communes très irriguées", "communes très irriguées"), ("communes peu irriguées", "communes peu irriguées")),
+            "sol": (("sols plus profonds", "sols plus profonds"), ("sols plus superficiels", "sols plus superficiels")),
+            "herbe": (("prairies permanentes dominantes", "prairies permanentes"), ("prairies temporaires et fourrages", "prairies temporaires"))}
+N_MIN = 10
+
+
+def _valeur(critere, c, contrib, ctl):
+    if critere == "rotation":
+        m = contrib["MIS"] + contrib["SOJ"] + contrib["SOG"]
+        return contrib["MIS"] / m if m > 0 else None
+    if critere == "intensite":
+        r = ctl["_ra"].get(c, {})
+        if r.get("part_irr_ra2020") is not None:
+            return r["part_irr_ra2020"]
+        sau = (ctl["_rpg"].get(c) or {}).get("sau_rpg_ha") or 0
+        return 100 * (r.get("irr_ha_est") or 0) / sau if sau else None
+    if critere == "sol":
+        return ctl["_ru"].get(c)
+    if critere == "herbe":
+        return ctl["_detail"].get("_herbe_perm", {}).get(c)
+
+
+def _mediane_ponderee(couples):
+    couples = sorted(couples)
+    tot = sum(w for _, w in couples)
+    acc = 0.0
+    for v, w in couples:
+        acc += w
+        if acc >= tot / 2:
+            return v
+    return couples[-1][0]
+
+
+def _resume(communes):
+    """Agrégats d'un groupe de communes : poids, maïs-soja-sorgho, PRA et sous-bassins dominants, RU moyenne."""
+    tot = Counter()
+    for _, x in communes:
+        tot.update(x)
+    return tot
+
+
+def scinder(types, ctl, cible=12, n_min=N_MIN):
+    detail = ctl["_detail"]
+    groupes = []
+    for t in types:
+        if t["n_calcule"] <= 0:
+            continue
+        com = [(c, x) for c, x in detail.get(t["id"], {}).items() if x["w"] > 0]
+        groupes.append({"t": dict(t, parent=t["id"], criteres=[], libelles=[]), "com": com, "reste": list(CRITERES.get(t["id"], []))})
+
+    def essai(gp):
+        while gp["reste"]:
+            cr = gp["reste"][0]
+            vals = [(_valeur(cr, c, x, ctl), x["w"], c, x) for c, x in gp["com"]]
+            vals = [v for v in vals if v[0] is not None]
+            if len(vals) < 2:
+                gp["reste"].pop(0)
+                continue
+            seuil = _mediane_ponderee([(v, w) for v, w, _, _ in vals])
+            haut = [(c, x) for v, w, c, x in vals if v > seuil]
+            bas = [(c, x) for v, w, c, x in vals if v <= seuil]
+            sans = [(c, x) for c, x in gp["com"] if _valeur(cr, c, x, ctl) is None]
+            bas += sans                     # communes sans valeur : avec la moitié basse
+            if not haut or not bas:
+                gp["reste"].pop(0)
+                continue
+            wt = sum(x["w"] for _, x in gp["com"])
+            f_h = sum(x["w"] for _, x in haut) / wt
+            n = gp["t"]["n_calcule"]
+            k_h = k_b = 1.0
+            n_h = round(n * f_h)
+            n_b = n - n_h
+            if n_h < n_min or n_b < n_min:
+                gp["reste"].pop(0)
+                continue
+            return cr, seuil, haut, bas, n_h, n_b, k_h, k_b
+        return None
+
+    while len(groupes) < cible:
+        cands = [((g["t"]["irr_ha"] > 0, g["t"]["n_calcule"]), i) for i, g in enumerate(groupes) if g["reste"]]
+        fait = False
+        for _, i in sorted(cands, reverse=True):
+            g = groupes[i]
+            r = essai(g)
+            if not r:
+                continue
+            cr, seuil, haut, bas, n_h, n_b, k_h, k_b = r
+            nouveaux = []
+            for part, nn, k, (lib, court) in ((haut, n_h, k_h, LIBELLES[cr][0]), (bas, n_b, k_b, LIBELLES[cr][1])):
+                t = _sous_type(g["t"], part, nn, k, cr, lib, court, seuil, ctl)
+                nouveaux.append({"t": t, "com": part, "reste": g["reste"][1:]})
+            groupes[i:i + 1] = nouveaux
+            fait = True
+            break
+        if not fait:
+            break
+    out = [g["t"] for g in groupes]
+    for i, t in enumerate(out, 1):
+        t["id_base"] = t["id"]
+        t["id"] = f"T{i}"
+    return out
+
+
+def _sous_type(t, part, n, k, critere, lib, court, seuil, ctl):
+    s = _resume(part)
+    x = json.loads(json.dumps(t))
+    x["n_calcule"] = n
+    x["criteres"] = t["criteres"] + [critere]
+    x["libelles"] = t["libelles"] + [(lib, court)]
+    unite = {"rotation": "part du maïs", "intensite": "% de la SAU irriguée", "sol": "mm de réserve utile", "herbe": "part des prairies permanentes"}[critere]
+    x.setdefault("seuils", []).append(f"{critere} : seuil {seuil:.2f} ({unite})")
+    pr = Counter({k_[4:]: v for k_, v in s.items() if k_.startswith("pra:")})
+    sb = Counter({k_[3:]: v for k_, v in s.items() if k_.startswith("sb:")})
+    if pr:
+        x["pra"] = pr.most_common(1)[0][0]
+        x["pra_detail"] = {a: round(v / sum(pr.values()), 3) for a, v in pr.most_common()}
+    if sb:
+        tot = sum(sb.values())
+        x["sous_bassins"] = {a: round(v / tot, 3) for a, v in sb.most_common() if v / tot >= 0.01}
+    ru = [(ctl["_ru"][c], xx["w"]) for c, xx in part if c in ctl["_ru"]]
+    if ru:
+        r = sum(a * w for a, w in ru) / sum(w for _, w in ru)
+        x["ru_mm"] = round(r)
+        if x["irr_ha"] > 0 or critere == "sol" or "sol" in x["criteres"]:
+            x["sol"] = classe_sol(r)
+    if x["irr_ha"] > 0:
+        if k != 1.0:                        # intensité : surface irriguée par exploitation ajustée, SAU inchangée
+            irr = min(x["irr_ha"] * k, x["sau"] * 0.95)
+            f = irr / sum(x["irrigue"].values())
+            x["irrigue"] = {c: round(v * f, 1) for c, v in x["irrigue"].items()}
+            sec = x["sau"] - irr
+            f2 = sec / (sum(x["pluvial"].values()) or 1)
+            x["pluvial"] = {c: round(v * f2, 1) for c, v in x["pluvial"].items()}
+            x["v_attribue"] = round(x["v_attribue"] * irr / x["irr_ha"], -2)
+            x["irr_ha"] = round(irr, 1)
+        if critere == "rotation" and "mais_grain" in x["irrigue"]:
+            m = s["MIS"] + s["SOJ"] + s["SOG"]
+            if m > 0:
+                irr = sum(x["irrigue"].values())
+                x["irrigue"] = {c: v for c, v in {"mais_grain": round(irr * s["MIS"] / m, 1), "soja": round(irr * s["SOJ"] / m, 1),
+                                                    "sorgho": round(irr * s["SOG"] / m, 1)}.items() if v > 0}
+        x["irr_total_ha"] = round(x["irr_ha"] * n)
+    return x
 
 
 if __name__ == "__main__":
     import sys
     ident = sys.argv[1] if len(sys.argv) > 1 else "garonne_amont"   # python outils/construire_typologie.py <ident>
     types, ctl = construire(ident)
+    types = scinder(types, ctl)          # 12 types (décision du 28/12/2026)
+    ctl = {k: v for k, v in ctl.items() if not k.startswith("_")}
     dest = os.path.join(DON, "typologie")
     os.makedirs(dest, exist_ok=True)
     json.dump({"types": types, "controle": ctl}, open(os.path.join(dest, f"{ident}_typologie.json"), "w",

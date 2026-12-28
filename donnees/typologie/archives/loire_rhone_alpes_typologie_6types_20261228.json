@@ -1,0 +1,287 @@
+{
+ "types": [
+  {
+   "id": "T1",
+   "n_calcule": 71,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 1913,
+   "sol": "moyen",
+   "ru_mm": 81,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.536,
+    "42445": 0.155,
+    "69445": 0.108,
+    "42425": 0.101,
+    "42168": 0.096,
+    "69194": 0.002,
+    "63425": 0.002
+   },
+   "sous_bassins": {
+    "K07": 0.533,
+    "K06": 0.467
+   },
+   "irrigue": {
+    "mais_grain": 26.3,
+    "soja": 0.1,
+    "sorgho": 0.7
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43000.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_soja"
+  },
+  {
+   "id": "T2",
+   "n_calcule": 117,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 3163,
+   "sol": "moyen",
+   "ru_mm": 108,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.946,
+    "42425": 0.054
+   },
+   "sous_bassins": {
+    "K06": 0.547,
+    "K07": 0.373,
+    "K08": 0.08
+   },
+   "irrigue": {
+    "mais_grain": 25.9,
+    "soja": 0.3,
+    "sorgho": 0.9
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_autres_gc"
+  },
+  {
+   "id": "T3",
+   "n_calcule": 24,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 649,
+   "sol": "superficiel",
+   "ru_mm": 59,
+   "pra": "42189",
+   "pra_detail": {
+    "42189": 0.598,
+    "69445": 0.181,
+    "42425": 0.089,
+    "42445": 0.048,
+    "42192": 0.03,
+    "42190": 0.03,
+    "42191": 0.016,
+    "42193": 0.004,
+    "43425": 0.004,
+    "42170": 0.001
+   },
+   "sous_bassins": {
+    "K09": 0.537,
+    "K08": 0.411,
+    "K10": 0.047
+   },
+   "irrigue": {
+    "mais_grain": 25.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais"
+  },
+  {
+   "id": "T4",
+   "n_calcule": 381,
+   "sau": 143.0,
+   "irr_ha": 25.2,
+   "irr_total_ha": 9598,
+   "sol": "moyen",
+   "ru_mm": 93,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.673,
+    "42425": 0.081,
+    "42189": 0.075,
+    "42445": 0.063,
+    "69445": 0.062,
+    "42168": 0.035,
+    "42192": 0.004,
+    "42190": 0.004,
+    "42191": 0.001,
+    "69194": 0.001,
+    "63425": 0.001,
+    "43425": 0.0,
+    "42170": 0.0
+   },
+   "sous_bassins": {
+    "K07": 0.423,
+    "K06": 0.404,
+    "K08": 0.1,
+    "K09": 0.066
+   },
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "uta": 1.89,
+   "aides": 54200.0,
+   "charges_structure": 131600.0,
+   "annuites": 70400.0,
+   "modele_regional": "mais_fourrages"
+  },
+  {
+   "id": "T5",
+   "n_calcule": 0,
+   "sau": 104.4,
+   "irr_ha": 0.0,
+   "sol": "moyen",
+   "pra": "42193",
+   "sous_bassins": {
+    "K06": 0.351,
+    "K07": 0.34,
+    "K09": 0.127,
+    "K08": 0.105,
+    "K05": 0.06,
+    "K10": 0.018
+   },
+   "irrigue": {},
+   "pluvial": {
+    "ble": 52.2,
+    "tournesol": 31.3,
+    "prairie": 20.9
+   },
+   "v_attribue": 0,
+   "uta": 1.4000000000000001,
+   "aides": 28000.0,
+   "charges_structure": 68800.0,
+   "annuites": 30300.0,
+   "modele_regional": "RICA grandes cultures"
+  },
+  {
+   "id": "T6",
+   "n_calcule": 1082,
+   "sau": 108.6,
+   "irr_ha": 0.0,
+   "sol": "superficiel",
+   "pra": "42193",
+   "sous_bassins": {
+    "K07": 0.267,
+    "K09": 0.261,
+    "K06": 0.249,
+    "K08": 0.119,
+    "K05": 0.066,
+    "K10": 0.038
+   },
+   "irrigue": {},
+   "pluvial": {
+    "prairie": 108.6
+   },
+   "v_attribue": 0,
+   "uta": 1.69,
+   "aides": 51100.0,
+   "charges_structure": 74900.0,
+   "annuites": 43100.0,
+   "modele_regional": "RICA herbivores bovins"
+  }
+ ],
+ "controle": {
+  "surface_irriguee_ha": 15324,
+  "part_t4_communes_elevage": 0.648,
+  "cible_t4": 0.626,
+  "volume_bnpe_2018_m3": 24457804.0,
+  "prelevement_moyen_m3_ha": 1596,
+  "terres_labourables_rpg_ha": 35560,
+  "herbe_rpg_ha": 150671,
+  "labours_irrigants_ha": 44797,
+  "herbe_irrigants_ha": 33175,
+  "rica_gc_moyenne": {
+   "approvisionnement": 58.23333333333333,
+   "charges_financieres": 1.9333333333333336,
+   "utans": 1.25,
+   "impots": 1.8666666666666665,
+   "uta": 1.4000000000000001,
+   "amortissements": 28.400000000000002,
+   "fermage": 11.700000000000001,
+   "personnel": 2.8000000000000003,
+   "subventions": 27.96666666666667,
+   "production": 172.16666666666666,
+   "sau": 104.39999999999999,
+   "ebe": 76.39999999999999,
+   "charges_externes": 52.4
+  },
+  "rica_bv_moyenne": {
+   "approvisionnement": 67.7,
+   "sau_irriguee": 0.8,
+   "utans": 1.46,
+   "amortissements": 39.6,
+   "subventions": 51.1,
+   "n_representees": 15144.0,
+   "production": 174.8,
+   "ebe": 83.6,
+   "charges_financieres": 3.5,
+   "impots": 0.6,
+   "uta": 1.69,
+   "fermage": 10.3,
+   "personnel": 4.0,
+   "n_observees": 347.0,
+   "sau": 108.6,
+   "charges_externes": 60.0
+  },
+  "rica_pcpe_moyenne": {
+   "approvisionnement": 60.13333333333333,
+   "charges_financieres": 2.1666666666666665,
+   "utans": 1.38,
+   "impots": 1.7,
+   "uta": 1.93,
+   "amortissements": 37.5,
+   "fermage": 11.333333333333334,
+   "personnel": 12.433333333333332,
+   "subventions": 43.76666666666667,
+   "production": 177.63333333333333,
+   "sau": 109.96666666666665,
+   "ebe": 70.16666666666667,
+   "charges_externes": 67.46666666666667
+  },
+  "assolement_irrigue_ra2020": {
+   "mais_fourrage_ha": 5004,
+   "prairie_ha": 4315,
+   "cereales_ha": 4602,
+   "total_ha": 14878,
+   "source": "Recensement agricole 2020, surfaces irriguées du SAGE Loire en Rhône-Alpes, lues dans l'étude de la Chambre d'agriculture de la Loire (déc. 2023, fiche RGA et § 3) ; « fourrages » = maïs fourrage selon l'étude. Total 14 878 ha lu dans un tableau mal extrait : à vérifier.",
+   "note": "La part des fourrages irrigués (maïs fourrage + prairies = 63 % de la surface irriguée) sert de cible au type T4 et fixe son assolement irrigué. Le RICA ne décrit pas les prairies irriguées (pas de variable)."
+  }
+ }
+}

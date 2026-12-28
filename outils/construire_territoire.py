@@ -327,7 +327,11 @@ def construire(ident="garonne_amont"):
     noms = {k: tuple(v) for k, v in cfg["noms_types"].items()}
     types = []
     for t in typo["types"]:
-        nom, court, acces, mat, src = noms[t["id"]]
+        base = t.get("parent", t["id"])          # sous-type (12 types, 28/12/2026) : caractéristiques du type de départ
+        nom, court, acces, mat, src = noms[base]
+        if t.get("libelles"):
+            nom = nom + " – " + ", ".join(l[0] for l in t["libelles"])
+            court = court + " (" + ", ".join(l[1] for l in t["libelles"]) + ")"
         eff = sum(float(v3["equipement"][m]["efficience"]["valeur"]) * p for m, p in mat.items()) if mat else 0.85
         sbg = defaultdict(float)
         for c, p in t["sous_bassins"].items():
@@ -340,9 +344,9 @@ def construire(ident="garonne_amont"):
              "taux_conso_hist": 1.0, "charges_structure": t["charges_structure"], "aides": t["aides"],
              "annuites": t["annuites"], "uta": round(t["uta"], 2), "uta_familiale": round(min(t["uta"], 1.2), 2),
              "salaries": round(max(t["uta"] - 1.2, 0), 2), "modele_regional": t["modele_regional"],
-             "statut": "proposition à valider"}
-        if t["id"] in ("T4", "T6"):
-            orient = cfg.get("rica_types", {}).get(t["id"]) or ("polyculture_polyelevage" if t["id"] == "T4" else "bovins_viande")
+             "statut": "proposition à valider", "type_de_depart": base}
+        if base in ("T4", "T6"):
+            orient = cfg.get("rica_types", {}).get(base) or ("polyculture_polyelevage" if base == "T4" else "bovins_viande")
             r = rica["orientations"][orient]
             ebe_cible = sum(v["ebe"] / v["sau"] for v in r.values()) / len(r) * 1000 * t["sau"]
             # fourrage autoconsommé : production de l'année médiane rachetée par l'atelier au prix de substitution
@@ -360,7 +364,7 @@ def construire(ident="garonne_amont"):
                                      f"{region_rica} {orient.replace('_', ' ')} (moyenne {'-'.join(sorted(r))}, ramenée à la SAU)")}
             # les cultures de vente des types d'élevage sont déjà dans le calage : on ne retient que le fourrage
             x["pluvial"] = {k: v for k, v in t["pluvial"].items() if k in ("prairie",)}
-            if t["id"] == "T4":
+            if base == "T4":
                 x["pluvial"].update({k: v for k, v in t["pluvial"].items() if k != "prairie"})
                 x["atelier"]["produit"] = round(produit - sum(
                     ha * (cultures[c]["courbes"][t["sol"]][0] * cultures[c]["prix"] - cultures[c]["charges_ope"])
@@ -369,6 +373,10 @@ def construire(ident="garonne_amont"):
                                                            - cultures["mais_grain"]["charges_ope"]), -2)
         x["recit"] = (f"Type construit à partir des données publiques ({t['modele_regional']}) : {t['sau']:.0f} ha de SAU dont "
                       f"{t['irr_ha']:.0f} ha irrigués, sol {t['sol']} (RU {t.get('ru_mm') or '–'} mm). À valider en atelier.")
+        if t.get("libelles"):
+            x["recit"] += (f" Sous-type du type {base} (« {noms[base][0]} »), découpé commune par commune à la médiane : "
+                           + " ; ".join(t.get("seuils", [])) + ". Mêmes surface irriguée par exploitation et résultats économiques "
+                           "que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type.")
         types.append(x)
     d["types"] = types
 

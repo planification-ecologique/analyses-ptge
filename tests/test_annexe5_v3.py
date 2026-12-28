@@ -130,7 +130,7 @@ verifie(pg["ha_convertis"] > pl["ha_convertis"] and pg["duree"] == 15 and c4["ev
 for tid, x in c["res"]["S1"]["annees"]["mediane"]["types"].items():
     cr = F.compte_resultat(x, next(t for t in d["types"] if t["id"] == tid), c["ctx"]["part_ci_structure"])
     assert abs(cr["ecart_va"]) < 1e-6, ("VA avec salaires", tid)
-t1 = c["res"]["S1"]["annees"]["mediane"]["types"]["T4m"]
+t1 = c["res"]["S1"]["annees"]["mediane"]["types"]["T10"]      # polyculture-élevage (typologie en 12 types du 28/12/2026)
 verifie(t1["mo_salariee_var"] < 0 and t1["travail_familial_libere"] > 0
         and abs(t1["mo_salariee_var"] / (t1["mo_salariee_var"] - t1["travail_familial_libere"]) - (1 - 1.2 / 1.92)) < 1e-9,
         "gain de main-d'œuvre partagé selon les UTA salariées et familiales du type")
@@ -147,18 +147,19 @@ mc = K.monte_carlo(d, e, next(s for s in e["scenarios"] if s["id"] == "S2"), n=8
 verifie(mc["van_eco"]["p10"] <= mc["van_eco"]["p50"] <= mc["van_eco"]["p90"] and 0 <= mc["van_eco"]["prob_positive"] <= 1, "Monte-Carlo")
 
 # --- Coût complet de l'eau dans le compte des types (08/12/2026) -----------------------------------------------------------
-x = a0["T1m"]
+x = a0["T1"]
 postes = (x["eau_reel"] + x["eau_transfert"] + x["part_fixe"] + x["maintenance_irrigation_base"] + x["maintenance_irrigation_var"]
           + x["mo_irrigation_salariee"] + x["mo_irrigation_familiale"] + x["annuite_irrigation"])
 verifie(x["cout_complet_eau"] > 0 and abs(x["cout_complet_eau"] - postes) < 1e-6 and x["annuite_irrigation"] > 0,
         "coût complet de l'eau = variable + entretien + main-d'œuvre + annuités (méthode v3)")
-verifie(a0["T6"]["cout_complet_eau"] == 0 and a0["T6"]["rica_irrigation_ebe"] == 0, "élevage herbivore non irrigant : aucun coût d'eau")
-verifie(a0["T5"]["cout_complet_eau"] == 0 and a0["T5"]["rica_irrigation_ebe"] > 0,
+# typologie en 12 types (28/12/2026) : T12 élevage herbivore, T11 grandes cultures en sec
+verifie(a0["T12"]["cout_complet_eau"] == 0 and a0["T12"]["rica_irrigation_ebe"] == 0, "élevage herbivore non irrigant : aucun coût d'eau")
+verifie(a0["T11"]["cout_complet_eau"] == 0 and a0["T11"]["rica_irrigation_ebe"] > 0,
         "grandes cultures en sec : l'irrigation de la moyenne RICA est retirée de ses charges")
 e6 = E.initial(d)
 e6["valeurs"]["irrigation_rica_part_sau_gc"] = 0.0
 c6 = service.calculer(d, e6)
-verifie(c6["actuel"]["annees"]["mediane"]["types"]["T1m"]["revenu"] < x["revenu"], "sans correction RICA, l'eau est comptée deux fois : revenu plus bas")
+verifie(c6["actuel"]["annees"]["mediane"]["types"]["T1"]["revenu"] < x["revenu"], "sans correction RICA, l'eau est comptée deux fois : revenu plus bas")
 verifie(abs(c6["ev"]["S2"]["van_eco"] - c["ev"]["S2"]["van_eco"]) < 1, "la correction de niveau RICA ne change pas la VAN (identique dans tous les scénarios)")
 parts = [t["part_sous_seuil"] for t in a0.values()]
 verifie(all(0 <= p <= 1 for p in parts) and any(0.05 < p < 0.95 for p in parts), "part des exploitations sous le seuil progressive (0 à 1)")

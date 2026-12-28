@@ -2,30 +2,29 @@
  "types": [
   {
    "id": "T1",
-   "n_calcule": 71,
+   "n_calcule": 35,
    "sau": 110.8,
    "irr_ha": 27.0,
-   "irr_total_ha": 1913,
-   "sol": "moyen",
-   "ru_mm": 81,
+   "irr_total_ha": 945,
+   "sol": "superficiel",
+   "ru_mm": 74,
    "pra": "42193",
    "pra_detail": {
-    "42193": 0.536,
-    "42445": 0.155,
-    "69445": 0.108,
-    "42425": 0.101,
-    "42168": 0.096,
-    "69194": 0.002,
-    "63425": 0.002
+    "42193": 0.421,
+    "69445": 0.201,
+    "42445": 0.189,
+    "42168": 0.092,
+    "42425": 0.09,
+    "69194": 0.003,
+    "63425": 0.003
    },
    "sous_bassins": {
-    "K07": 0.533,
-    "K06": 0.467
+    "K06": 0.568,
+    "K07": 0.432
    },
    "irrigue": {
-    "mais_grain": 26.3,
-    "soja": 0.1,
-    "sorgho": 0.7
+    "mais_grain": 27.0,
+    "sorgho": 0.1
    },
    "pluvial": {
     "ble": 50.2,
@@ -37,30 +36,92 @@
    "aides": 30900.0,
    "charges_structure": 92400.0,
    "annuites": 36900.0,
-   "modele_regional": "mais_soja"
+   "modele_regional": "mais_soja",
+   "parent": "T1",
+   "criteres": [
+    "rotation"
+   ],
+   "libelles": [
+    [
+     "maïs dominant",
+     "maïs dominant"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)"
+   ],
+   "id_base": "T1"
   },
   {
    "id": "T2",
-   "n_calcule": 117,
+   "n_calcule": 36,
    "sau": 110.8,
    "irr_ha": 27.0,
-   "irr_total_ha": 3163,
+   "irr_total_ha": 972,
    "sol": "moyen",
-   "ru_mm": 108,
+   "ru_mm": 88,
    "pra": "42193",
    "pra_detail": {
-    "42193": 0.946,
-    "42425": 0.054
+    "42193": 0.65,
+    "42445": 0.122,
+    "42425": 0.112,
+    "42168": 0.1,
+    "69445": 0.016
    },
    "sous_bassins": {
-    "K06": 0.547,
-    "K07": 0.373,
-    "K08": 0.08
+    "K07": 0.634,
+    "K06": 0.366
    },
    "irrigue": {
-    "mais_grain": 25.9,
-    "soja": 0.3,
-    "sorgho": 0.9
+    "mais_grain": 25.7,
+    "soja": 0.1,
+    "sorgho": 1.3
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43000.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_soja",
+   "parent": "T1",
+   "criteres": [
+    "rotation"
+   ],
+   "libelles": [
+    [
+     "assolement plus diversifié",
+     "diversifié"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)"
+   ],
+   "id_base": "T1"
+  },
+  {
+   "id": "T3",
+   "n_calcule": 24,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 648,
+   "sol": "moyen",
+   "ru_mm": 124,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 1.0
+   },
+   "sous_bassins": {
+    "K06": 0.658,
+    "K07": 0.342
+   },
+   "irrigue": {
+    "mais_grain": 27.0,
+    "sorgho": 0.1
    },
    "pluvial": {
     "ble": 50.2,
@@ -72,10 +133,191 @@
    "aides": 30900.0,
    "charges_structure": 92400.0,
    "annuites": 36900.0,
-   "modele_regional": "mais_autres_gc"
+   "modele_regional": "mais_autres_gc",
+   "parent": "T2",
+   "criteres": [
+    "rotation",
+    "intensite"
+   ],
+   "libelles": [
+    [
+     "maïs dominant",
+     "maïs dominant"
+    ],
+    [
+     "communes très irriguées",
+     "communes très irriguées"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)",
+    "intensite : seuil 44.30 (% de la SAU irriguée)"
+   ],
+   "id_base": "T2"
   },
   {
-   "id": "T3",
+   "id": "T4",
+   "n_calcule": 29,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 783,
+   "sol": "moyen",
+   "ru_mm": 102,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.902,
+    "42425": 0.098
+   },
+   "sous_bassins": {
+    "K07": 0.528,
+    "K06": 0.472
+   },
+   "irrigue": {
+    "mais_grain": 27.0,
+    "sorgho": 0.1
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_autres_gc",
+   "parent": "T2",
+   "criteres": [
+    "rotation",
+    "intensite"
+   ],
+   "libelles": [
+    [
+     "maïs dominant",
+     "maïs dominant"
+    ],
+    [
+     "communes peu irriguées",
+     "communes peu irriguées"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)",
+    "intensite : seuil 44.30 (% de la SAU irriguée)"
+   ],
+   "id_base": "T2"
+  },
+  {
+   "id": "T5",
+   "n_calcule": 28,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 756,
+   "sol": "profond",
+   "ru_mm": 125,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 1.0
+   },
+   "sous_bassins": {
+    "K06": 0.758,
+    "K07": 0.242
+   },
+   "irrigue": {
+    "mais_grain": 25.0,
+    "soja": 0.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_autres_gc",
+   "parent": "T2",
+   "criteres": [
+    "rotation",
+    "intensite"
+   ],
+   "libelles": [
+    [
+     "assolement plus diversifié",
+     "diversifié"
+    ],
+    [
+     "communes très irriguées",
+     "communes très irriguées"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)",
+    "intensite : seuil 33.10 (% de la SAU irriguée)"
+   ],
+   "id_base": "T2"
+  },
+  {
+   "id": "T6",
+   "n_calcule": 36,
+   "sau": 110.8,
+   "irr_ha": 27.0,
+   "irr_total_ha": 972,
+   "sol": "moyen",
+   "ru_mm": 88,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.906,
+    "42425": 0.094
+   },
+   "sous_bassins": {
+    "K06": 0.372,
+    "K07": 0.369,
+    "K08": 0.259
+   },
+   "irrigue": {
+    "mais_grain": 25.0,
+    "soja": 0.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "uta": 1.77,
+   "aides": 30900.0,
+   "charges_structure": 92400.0,
+   "annuites": 36900.0,
+   "modele_regional": "mais_autres_gc",
+   "parent": "T2",
+   "criteres": [
+    "rotation",
+    "intensite"
+   ],
+   "libelles": [
+    [
+     "assolement plus diversifié",
+     "diversifié"
+    ],
+    [
+     "communes peu irriguées",
+     "communes peu irriguées"
+    ]
+   ],
+   "seuils": [
+    "rotation : seuil 0.98 (part du maïs)",
+    "intensite : seuil 33.10 (% de la SAU irriguée)"
+   ],
+   "id_base": "T2"
+  },
+  {
+   "id": "T7",
    "n_calcule": 24,
    "sau": 110.8,
    "irr_ha": 27.0,
@@ -114,37 +356,27 @@
    "aides": 30900.0,
    "charges_structure": 92400.0,
    "annuites": 36900.0,
-   "modele_regional": "mais"
+   "modele_regional": "mais",
+   "parent": "T3",
+   "criteres": [],
+   "libelles": [],
+   "id_base": "T3"
   },
   {
-   "id": "T4",
-   "n_calcule": 381,
+   "id": "T8",
+   "n_calcule": 92,
    "sau": 143.0,
    "irr_ha": 25.2,
-   "irr_total_ha": 9598,
-   "sol": "moyen",
-   "ru_mm": 93,
+   "irr_total_ha": 2318,
+   "sol": "profond",
+   "ru_mm": 137,
    "pra": "42193",
    "pra_detail": {
-    "42193": 0.673,
-    "42425": 0.081,
-    "42189": 0.075,
-    "42445": 0.063,
-    "69445": 0.062,
-    "42168": 0.035,
-    "42192": 0.004,
-    "42190": 0.004,
-    "42191": 0.001,
-    "69194": 0.001,
-    "63425": 0.001,
-    "43425": 0.0,
-    "42170": 0.0
+    "42193": 1.0
    },
    "sous_bassins": {
-    "K07": 0.423,
-    "K06": 0.404,
-    "K08": 0.1,
-    "K09": 0.066
+    "K07": 0.736,
+    "K06": 0.264
    },
    "irrigue": {
     "mais_fourrage": 13.5,
@@ -160,38 +392,211 @@
    "aides": 54200.0,
    "charges_structure": 131600.0,
    "annuites": 70400.0,
-   "modele_regional": "mais_fourrages"
+   "modele_regional": "mais_fourrages",
+   "parent": "T4",
+   "criteres": [
+    "intensite",
+    "sol"
+   ],
+   "libelles": [
+    [
+     "communes très irriguées",
+     "communes très irriguées"
+    ],
+    [
+     "sols plus profonds",
+     "sols plus profonds"
+    ]
+   ],
+   "seuils": [
+    "intensite : seuil 24.20 (% de la SAU irriguée)",
+    "sol : seuil 133.48 (mm de réserve utile)"
+   ],
+   "id_base": "T4"
   },
   {
-   "id": "T5",
-   "n_calcule": 0,
-   "sau": 104.4,
-   "irr_ha": 0.0,
+   "id": "T9",
+   "n_calcule": 96,
+   "sau": 143.0,
+   "irr_ha": 25.2,
+   "irr_total_ha": 2419,
    "sol": "moyen",
+   "ru_mm": 98,
    "pra": "42193",
+   "pra_detail": {
+    "42193": 1.0,
+    "69445": 0.0
+   },
    "sous_bassins": {
-    "K06": 0.351,
-    "K07": 0.34,
-    "K09": 0.127,
-    "K08": 0.105,
-    "K05": 0.06,
-    "K10": 0.018
+    "K06": 0.591,
+    "K07": 0.287,
+    "K08": 0.122
    },
-   "irrigue": {},
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
    "pluvial": {
-    "ble": 52.2,
-    "tournesol": 31.3,
-    "prairie": 20.9
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
    },
-   "v_attribue": 0,
-   "uta": 1.4000000000000001,
-   "aides": 28000.0,
-   "charges_structure": 68800.0,
-   "annuites": 30300.0,
-   "modele_regional": "RICA grandes cultures"
+   "v_attribue": 40200.0,
+   "uta": 1.89,
+   "aides": 54200.0,
+   "charges_structure": 131600.0,
+   "annuites": 70400.0,
+   "modele_regional": "mais_fourrages",
+   "parent": "T4",
+   "criteres": [
+    "intensite",
+    "sol"
+   ],
+   "libelles": [
+    [
+     "communes très irriguées",
+     "communes très irriguées"
+    ],
+    [
+     "sols plus superficiels",
+     "sols plus superficiels"
+    ]
+   ],
+   "seuils": [
+    "intensite : seuil 24.20 (% de la SAU irriguée)",
+    "sol : seuil 133.48 (mm de réserve utile)"
+   ],
+   "id_base": "T4"
   },
   {
-   "id": "T6",
+   "id": "T10",
+   "n_calcule": 96,
+   "sau": 143.0,
+   "irr_ha": 25.2,
+   "irr_total_ha": 2419,
+   "sol": "moyen",
+   "ru_mm": 97,
+   "pra": "42193",
+   "pra_detail": {
+    "42193": 0.602,
+    "42445": 0.149,
+    "42189": 0.111,
+    "42425": 0.092,
+    "69445": 0.026,
+    "42190": 0.015,
+    "42191": 0.003,
+    "69194": 0.002
+   },
+   "sous_bassins": {
+    "K07": 0.544,
+    "K06": 0.216,
+    "K08": 0.178,
+    "K09": 0.05,
+    "K10": 0.012
+   },
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "uta": 1.89,
+   "aides": 54200.0,
+   "charges_structure": 131600.0,
+   "annuites": 70400.0,
+   "modele_regional": "mais_fourrages",
+   "parent": "T4",
+   "criteres": [
+    "intensite",
+    "sol"
+   ],
+   "libelles": [
+    [
+     "communes peu irriguées",
+     "communes peu irriguées"
+    ],
+    [
+     "sols plus profonds",
+     "sols plus profonds"
+    ]
+   ],
+   "seuils": [
+    "intensite : seuil 24.20 (% de la SAU irriguée)",
+    "sol : seuil 63.56 (mm de réserve utile)"
+   ],
+   "id_base": "T4"
+  },
+  {
+   "id": "T11",
+   "n_calcule": 97,
+   "sau": 143.0,
+   "irr_ha": 25.2,
+   "irr_total_ha": 2444,
+   "sol": "superficiel",
+   "ru_mm": 42,
+   "pra": "42425",
+   "pra_detail": {
+    "42425": 0.228,
+    "69445": 0.22,
+    "42189": 0.184,
+    "42168": 0.139,
+    "42193": 0.107,
+    "42445": 0.1,
+    "42192": 0.015,
+    "63425": 0.002,
+    "42191": 0.002,
+    "43425": 0.002,
+    "42170": 0.0
+   },
+   "sous_bassins": {
+    "K06": 0.539,
+    "K09": 0.212,
+    "K07": 0.139,
+    "K08": 0.096,
+    "K10": 0.011
+   },
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "uta": 1.89,
+   "aides": 54200.0,
+   "charges_structure": 131600.0,
+   "annuites": 70400.0,
+   "modele_regional": "mais_fourrages",
+   "parent": "T4",
+   "criteres": [
+    "intensite",
+    "sol"
+   ],
+   "libelles": [
+    [
+     "communes peu irriguées",
+     "communes peu irriguées"
+    ],
+    [
+     "sols plus superficiels",
+     "sols plus superficiels"
+    ]
+   ],
+   "seuils": [
+    "intensite : seuil 24.20 (% de la SAU irriguée)",
+    "sol : seuil 63.56 (mm de réserve utile)"
+   ],
+   "id_base": "T4"
+  },
+  {
+   "id": "T12",
    "n_calcule": 1082,
    "sau": 108.6,
    "irr_ha": 0.0,
@@ -214,7 +619,11 @@
    "aides": 51100.0,
    "charges_structure": 74900.0,
    "annuites": 43100.0,
-   "modele_regional": "RICA herbivores bovins"
+   "modele_regional": "RICA herbivores bovins",
+   "parent": "T6",
+   "criteres": [],
+   "libelles": [],
+   "id_base": "T6"
   }
  ],
  "controle": {
@@ -228,52 +637,52 @@
   "labours_irrigants_ha": 44797,
   "herbe_irrigants_ha": 33175,
   "rica_gc_moyenne": {
+   "ebe": 76.39999999999999,
+   "uta": 1.4000000000000001,
+   "charges_externes": 52.4,
+   "personnel": 2.8000000000000003,
    "approvisionnement": 58.23333333333333,
+   "sau": 104.39999999999999,
+   "impots": 1.8666666666666665,
+   "amortissements": 28.400000000000002,
    "charges_financieres": 1.9333333333333336,
    "utans": 1.25,
-   "impots": 1.8666666666666665,
-   "uta": 1.4000000000000001,
-   "amortissements": 28.400000000000002,
-   "fermage": 11.700000000000001,
-   "personnel": 2.8000000000000003,
-   "subventions": 27.96666666666667,
    "production": 172.16666666666666,
-   "sau": 104.39999999999999,
-   "ebe": 76.39999999999999,
-   "charges_externes": 52.4
+   "fermage": 11.700000000000001,
+   "subventions": 27.96666666666667
   },
   "rica_bv_moyenne": {
-   "approvisionnement": 67.7,
-   "sau_irriguee": 0.8,
-   "utans": 1.46,
-   "amortissements": 39.6,
-   "subventions": 51.1,
-   "n_representees": 15144.0,
-   "production": 174.8,
-   "ebe": 83.6,
-   "charges_financieres": 3.5,
-   "impots": 0.6,
-   "uta": 1.69,
-   "fermage": 10.3,
+   "charges_externes": 60.0,
    "personnel": 4.0,
-   "n_observees": 347.0,
+   "impots": 0.6,
+   "n_representees": 15144.0,
+   "charges_financieres": 3.5,
+   "utans": 1.46,
+   "production": 174.8,
+   "fermage": 10.3,
+   "subventions": 51.1,
+   "uta": 1.69,
    "sau": 108.6,
-   "charges_externes": 60.0
+   "approvisionnement": 67.7,
+   "amortissements": 39.6,
+   "sau_irriguee": 0.8,
+   "n_observees": 347.0,
+   "ebe": 83.6
   },
   "rica_pcpe_moyenne": {
+   "ebe": 70.16666666666667,
+   "uta": 1.93,
+   "charges_externes": 67.46666666666667,
+   "personnel": 12.433333333333332,
    "approvisionnement": 60.13333333333333,
+   "sau": 109.96666666666665,
+   "impots": 1.7,
+   "amortissements": 37.5,
    "charges_financieres": 2.1666666666666665,
    "utans": 1.38,
-   "impots": 1.7,
-   "uta": 1.93,
-   "amortissements": 37.5,
-   "fermage": 11.333333333333334,
-   "personnel": 12.433333333333332,
-   "subventions": 43.76666666666667,
    "production": 177.63333333333333,
-   "sau": 109.96666666666665,
-   "ebe": 70.16666666666667,
-   "charges_externes": 67.46666666666667
+   "fermage": 11.333333333333334,
+   "subventions": 43.76666666666667
   },
   "assolement_irrigue_ra2020": {
    "mais_fourrage_ha": 5004,

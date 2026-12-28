@@ -565,8 +565,8 @@
  "types": [
   {
    "id": "T1",
-   "nom": "Grandes cultures irriguées de la vallée de l'Isle",
-   "court": "Vallée de l'Isle",
+   "nom": "Grandes cultures irriguées de la vallée de l'Isle – maïs dominant",
+   "court": "Vallée de l'Isle (maïs dominant)",
    "sol": "profond",
    "pra": "24403",
    "acces": "individuel",
@@ -581,11 +581,10 @@
    "sous_bassins": {
     "isle_moyenne": 1.0
    },
-   "nombre": 66,
+   "nombre": 31,
    "irrigue": {
-    "mais_grain": 39.8,
-    "soja": 0.8,
-    "sorgho": 6.1
+    "mais_grain": 45.3,
+    "sorgho": 1.4
    },
    "pluvial": {
     "ble": 43.4,
@@ -602,14 +601,99 @@
    "salaries": 0.4,
    "modele_regional": "mais_soja",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol profond (RU 143 mm). À valider en atelier."
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol profond (RU 138 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la vallée de l'Isle »), découpé commune par commune à la médiane : rotation : seuil 0.89 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T2",
+   "nom": "Grandes cultures irriguées de la vallée de l'Isle – assolement plus diversifié, communes très irriguées",
+   "court": "Vallée de l'Isle (diversifié, communes très irriguées)",
+   "sol": "profond",
+   "pra": "24406",
+   "acces": "individuel",
+   "efficience": 0.888,
+   "materiel": {
+    "Enrouleur-canon": 0.7,
+    "Pivot": 0.3
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "isle_moyenne": 1.0
+   },
+   "nombre": 16,
+   "irrigue": {
+    "mais_grain": 34.9,
+    "soja": 1.5,
+    "sorgho": 10.3
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 61300.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 75100.0,
+   "aides": 34700.0,
+   "annuites": 29500.0,
+   "uta": 1.6,
+   "uta_familiale": 1.2,
+   "salaries": 0.4,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol profond (RU 146 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la vallée de l'Isle »), découpé commune par commune à la médiane : rotation : seuil 0.89 (part du maïs) ; intensite : seuil 22.70 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
    "id": "T3",
-   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère",
-   "court": "Amont irrigué",
-   "sol": "moyen",
+   "nom": "Grandes cultures irriguées de la vallée de l'Isle – assolement plus diversifié, communes peu irriguées",
+   "court": "Vallée de l'Isle (diversifié, communes peu irriguées)",
+   "sol": "profond",
    "pra": "24403",
+   "acces": "individuel",
+   "efficience": 0.888,
+   "materiel": {
+    "Enrouleur-canon": 0.7,
+    "Pivot": 0.3
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "isle_moyenne": 1.0
+   },
+   "nombre": 19,
+   "irrigue": {
+    "mais_grain": 34.9,
+    "soja": 1.5,
+    "sorgho": 10.3
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 61300.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 75100.0,
+   "aides": 34700.0,
+   "annuites": 29500.0,
+   "uta": 1.6,
+   "uta_familiale": 1.2,
+   "salaries": 0.4,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol profond (RU 148 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la vallée de l'Isle »), découpé commune par commune à la médiane : rotation : seuil 0.89 (part du maïs) ; intensite : seuil 22.70 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T4",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – maïs dominant, communes très irriguées",
+   "court": "Amont irrigué (maïs dominant, communes très irriguées)",
+   "sol": "moyen",
+   "pra": "24432",
    "acces": "individuel",
    "efficience": 0.879,
    "materiel": {
@@ -620,14 +704,13 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "isle_amont": 0.58,
-    "auvezere": 0.42
+    "isle_amont": 0.849,
+    "auvezere": 0.151
    },
-   "nombre": 134,
+   "nombre": 32,
    "irrigue": {
-    "mais_grain": 21.0,
-    "soja": 0.3,
-    "sorgho": 1.8
+    "mais_grain": 22.9,
+    "sorgho": 0.2
    },
    "pluvial": {
     "ble": 43.4,
@@ -644,10 +727,223 @@
    "salaries": 0.23,
    "modele_regional": "mais",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 91 mm). À valider en atelier."
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 96 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 6.00 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
-   "id": "T4",
+   "id": "T5",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – maïs dominant, communes peu irriguées, sols plus profonds",
+   "court": "Amont irrigué (maïs dominant, communes peu irriguées, sols plus profonds)",
+   "sol": "moyen",
+   "pra": "87432",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "isle_amont": 0.705,
+    "auvezere": 0.295
+   },
+   "nombre": 17,
+   "irrigue": {
+    "mais_grain": 22.9,
+    "sorgho": 0.2
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 30400.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 115 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 6.00 (% de la SAU irriguée) ; sol : seuil 75.74 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T6",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – maïs dominant, communes peu irriguées, sols plus superficiels",
+   "court": "Amont irrigué (maïs dominant, communes peu irriguées, sols plus superficiels)",
+   "sol": "moyen",
+   "pra": "19432",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "auvezere": 1.0
+   },
+   "nombre": 17,
+   "irrigue": {
+    "mais_grain": 22.9,
+    "sorgho": 0.2
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 30400.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 75 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 6.00 (% de la SAU irriguée) ; sol : seuil 75.74 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T7",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – assolement plus diversifié, communes très irriguées",
+   "court": "Amont irrigué (diversifié, communes très irriguées)",
+   "sol": "moyen",
+   "pra": "24403",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "isle_amont": 0.644,
+    "auvezere": 0.356
+   },
+   "nombre": 32,
+   "irrigue": {
+    "mais_grain": 19.3,
+    "soja": 0.5,
+    "sorgho": 3.3
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 30400.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 83 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 4.90 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T8",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – assolement plus diversifié, communes peu irriguées, sols plus profonds",
+   "court": "Amont irrigué (diversifié, communes peu irriguées, sols plus profonds)",
+   "sol": "moyen",
+   "pra": "24403",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "isle_amont": 0.628,
+    "auvezere": 0.372
+   },
+   "nombre": 17,
+   "irrigue": {
+    "mais_grain": 19.3,
+    "soja": 0.5,
+    "sorgho": 3.3
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 30400.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 102 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 4.90 (% de la SAU irriguée) ; sol : seuil 80.42 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T9",
+   "nom": "Grandes cultures irriguées de l'amont et de l'Auvézère – assolement plus diversifié, communes peu irriguées, sols plus superficiels",
+   "court": "Amont irrigué (diversifié, communes peu irriguées, sols plus superficiels)",
+   "sol": "moyen",
+   "pra": "24432",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "auvezere": 0.605,
+    "isle_amont": 0.395
+   },
+   "nombre": 19,
+   "irrigue": {
+    "mais_grain": 19.3,
+    "soja": 0.5,
+    "sorgho": 3.3
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 30400.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 76 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées de l'amont et de l'Auvézère »), découpé commune par commune à la médiane : rotation : seuil 0.97 (part du maïs) ; intensite : seuil 4.90 (% de la SAU irriguée) ; sol : seuil 80.42 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T10",
    "nom": "Polyculture-élevage avec maïs irrigué",
    "court": "Polyculture-élevage",
    "sol": "moyen",
@@ -685,6 +981,7 @@
    "salaries": 0.72,
    "modele_regional": "mais_fourrages",
    "statut": "proposition à valider",
+   "type_de_depart": "T4",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 83400.0,
@@ -695,7 +992,7 @@
    "recit": "Type construit à partir des données publiques (mais_fourrages) : 114 ha de SAU dont 27 ha irrigués, sol moyen (RU 117 mm). À valider en atelier."
   },
   {
-   "id": "T5",
+   "id": "T11",
    "nom": "Grandes cultures en sec",
    "court": "Grandes cultures sec",
    "sol": "moyen",
@@ -726,12 +1023,13 @@
    "uta": 1.33,
    "uta_familiale": 1.2,
    "salaries": 0.13,
-   "modele_regional": "RICA GC",
+   "modele_regional": "RICA grandes cultures",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (RICA GC) : 113 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
+   "type_de_depart": "T5",
+   "recit": "Type construit à partir des données publiques (RICA grandes cultures) : 113 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
   },
   {
-   "id": "T6",
+   "id": "T12",
    "nom": "Élevage herbivore du Périgord et du Limousin",
    "court": "Élevage herbivore",
    "sol": "superficiel",
@@ -762,6 +1060,7 @@
    "salaries": 0.1,
    "modele_regional": "RICA bovins viande",
    "statut": "proposition à valider",
+   "type_de_depart": "T6",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 54300.0,
@@ -1432,15 +1731,15 @@
   },
   {
    "cle": "typologie",
-   "libelle": "Typologie des exploitations (5 types)",
+   "libelle": "Typologie des exploitations (12 types)",
    "categorie": "Agriculture",
-   "valeur": "5 types",
+   "valeur": "12 types",
    "unite": "",
    "statut": "locale",
    "source": "RA 2020 (OTEX communales, part irriguée), RICA Occitanie 2021-2024, RPG 2024, DRAAF Occitanie (typologie des irrigants 2020) : outils/construire_typologie.py ; à valider en atelier",
    "annee": 2020,
    "echelle": "Isle",
-   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020",
+   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020 ; chaque type découpé commune par commune à la médiane (rotation, part irriguée des communes, sol, part des prairies permanentes), 12 types au plus (décision du 28/12/2026)",
    "confiance": "moyenne",
    "min": null,
    "max": null

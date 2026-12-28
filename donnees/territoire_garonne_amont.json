@@ -107,7 +107,8 @@
    "masses_eau_etat_moyen_ou_mauvais": null,
    "zones_humides_ha": null
   },
-  "croisement_sols": true
+  "croisement_sols": false,
+  "croisement_sols_note": "Désactivé le 28/12/2026 : la typologie en 12 types intègre déjà le sol comme critère de découpage (outils/construire_typologie.py, scinder) ; l'ancien croisement (outils/typologie_sols.py) aurait porté le total au-delà de 12."
  },
  "annees_types": [
   {
@@ -620,10 +621,10 @@
  "types": [
   {
    "id": "T1",
-   "nom": "Grandes cultures irriguées de la vallée de la Garonne",
-   "court": "Vallée irriguée",
+   "nom": "Grandes cultures irriguées de la vallée de la Garonne – maïs dominant",
+   "court": "Vallée irriguée (maïs dominant)",
    "sol": "moyen",
-   "pra": "31389",
+   "pra": "31390",
    "acces": "individuel",
    "efficience": 0.893,
    "materiel": {
@@ -636,12 +637,12 @@
    "sous_bassins": {
     "vallee": 1.0
    },
-   "nombre": 69,
+   "nombre": 28,
    "irrigue": {
-    "mais_grain": 33.1,
-    "soja": 3.0,
-    "sorgho": 2.3,
-    "mais_semence": 8.3
+    "mais_grain": 36.3,
+    "soja": 0.3,
+    "sorgho": 0.9,
+    "mais_semence": 9.1
    },
    "pluvial": {
     "ble": 43.4,
@@ -658,19 +659,58 @@
    "salaries": 0.4,
    "modele_regional": "mais_soja",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol moyen (RU 117 mm). À valider en atelier.",
-   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers.",
-   "sols": {
-    "moyen": 0.531,
-    "profond": 0.468,
-    "superficiel": 0.001
-   },
-   "sols_source": "Surface irriguée du type répartie selon la réserve utile des mailles SAFRAN de chaque commune (BDGSF, INRAE) ; outils/typologie_sols.py, 09/12/2026. Estimation à affiner avec le RPG et la carte des sols."
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol moyen (RU 117 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la vallée de la Garonne »), découpé commune par commune à la médiane : rotation : seuil 0.95 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type.",
+   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers."
   },
   {
    "id": "T2",
-   "nom": "Grandes cultures irriguées du canal de Saint-Martory",
-   "court": "Saint-Martory",
+   "nom": "Grandes cultures irriguées de la vallée de la Garonne – assolement plus diversifié",
+   "court": "Vallée irriguée (diversifié)",
+   "sol": "moyen",
+   "pra": "31389",
+   "acces": "individuel",
+   "efficience": 0.893,
+   "materiel": {
+    "Enrouleur-canon": 0.6,
+    "Pivot": 0.4
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "vallee": 1.0
+   },
+   "nombre": 41,
+   "irrigue": {
+    "mais_grain": 30.9,
+    "soja": 4.9,
+    "sorgho": 3.3,
+    "mais_semence": 7.7
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 79800.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 75100.0,
+   "aides": 34700.0,
+   "annuites": 29500.0,
+   "uta": 1.6,
+   "uta_familiale": 1.2,
+   "salaries": 0.4,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 119 ha de SAU dont 47 ha irrigués, sol moyen (RU 117 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la vallée de la Garonne »), découpé commune par commune à la médiane : rotation : seuil 0.95 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type.",
+   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers."
+  },
+  {
+   "id": "T3",
+   "nom": "Grandes cultures irriguées du canal de Saint-Martory – maïs dominant",
+   "court": "Saint-Martory (maïs dominant)",
    "sol": "profond",
    "pra": "31385",
    "acces": "asa",
@@ -685,12 +725,12 @@
    "sous_bassins": {
     "saint_martory": 1.0
    },
-   "nombre": 89,
+   "nombre": 44,
    "irrigue": {
-    "mais_grain": 24.6,
-    "soja": 4.3,
-    "sorgho": 4.9,
-    "mais_semence": 6.2
+    "mais_grain": 29.2,
+    "soja": 2.3,
+    "sorgho": 1.2,
+    "mais_semence": 7.3
    },
    "pluvial": {
     "ble": 45.0,
@@ -707,19 +747,58 @@
    "salaries": 0.53,
    "modele_regional": "mais_autres_gc",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 115 ha de SAU dont 40 ha irrigués, sol profond (RU 140 mm). À valider en atelier.",
-   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers.",
-   "sols": {
-    "moyen": 0.206,
-    "profond": 0.794,
-    "superficiel": 0.0
-   },
-   "sols_source": "Surface irriguée du type répartie selon la réserve utile des mailles SAFRAN de chaque commune (BDGSF, INRAE) ; outils/typologie_sols.py, 09/12/2026. Estimation à affiner avec le RPG et la carte des sols."
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 115 ha de SAU dont 40 ha irrigués, sol profond (RU 143 mm). À valider en atelier. Sous-type du type T2 (« Grandes cultures irriguées du canal de Saint-Martory »), découpé commune par commune à la médiane : rotation : seuil 0.87 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type.",
+   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers."
   },
   {
-   "id": "T3",
-   "nom": "Grandes cultures irriguées des coteaux",
-   "court": "Coteaux irrigués",
+   "id": "T4",
+   "nom": "Grandes cultures irriguées du canal de Saint-Martory – assolement plus diversifié",
+   "court": "Saint-Martory (diversifié)",
+   "sol": "profond",
+   "pra": "31390",
+   "acces": "asa",
+   "efficience": 0.897,
+   "materiel": {
+    "Enrouleur-canon": 0.5,
+    "Pivot": 0.5
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "saint_martory": 1.0
+   },
+   "nombre": 45,
+   "irrigue": {
+    "mais_grain": 20.2,
+    "soja": 6.3,
+    "sorgho": 8.5,
+    "mais_semence": 5.0
+   },
+   "pluvial": {
+    "ble": 45.0,
+    "tournesol": 22.5,
+    "prairie": 7.5
+   },
+   "v_attribue": 69000.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 72500.0,
+   "aides": 33500.0,
+   "annuites": 28500.0,
+   "uta": 1.73,
+   "uta_familiale": 1.2,
+   "salaries": 0.53,
+   "modele_regional": "mais_autres_gc",
+   "statut": "proposition à valider",
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 115 ha de SAU dont 40 ha irrigués, sol profond (RU 137 mm). À valider en atelier. Sous-type du type T2 (« Grandes cultures irriguées du canal de Saint-Martory »), découpé commune par commune à la médiane : rotation : seuil 0.87 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type.",
+   "note_semence": "20% du maïs irrigué en maïs semence sous contrat (ESTIMATION, Occitanie ≈ 23 % : Agreste Occitanie Études n° 310, 2023). À valider avec l'OUGC et les semenciers."
+  },
+  {
+   "id": "T5",
+   "nom": "Grandes cultures irriguées des coteaux – maïs dominant, communes très irriguées",
+   "court": "Coteaux irrigués (maïs dominant, communes très irriguées)",
    "sol": "moyen",
    "pra": "31389",
    "acces": "individuel",
@@ -734,11 +813,11 @@
    "sous_bassins": {
     "coteaux": 1.0
    },
-   "nombre": 169,
+   "nombre": 36,
    "irrigue": {
-    "mais_grain": 16.4,
-    "soja": 3.7,
-    "sorgho": 2.9
+    "mais_grain": 20.4,
+    "soja": 1.0,
+    "sorgho": 1.6
    },
    "pluvial": {
     "ble": 43.4,
@@ -755,16 +834,179 @@
    "salaries": 0.23,
    "modele_regional": "mais",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 121 mm). À valider en atelier.",
-   "sols": {
-    "moyen": 0.562,
-    "profond": 0.43,
-    "superficiel": 0.008
-   },
-   "sols_source": "Surface irriguée du type répartie selon la réserve utile des mailles SAFRAN de chaque commune (BDGSF, INRAE) ; outils/typologie_sols.py, 09/12/2026. Estimation à affiner avec le RPG et la carte des sols."
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 124 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées des coteaux »), découpé commune par commune à la médiane : rotation : seuil 0.74 (part du maïs) ; intensite : seuil 20.50 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
-   "id": "T4",
+   "id": "T6",
+   "nom": "Grandes cultures irriguées des coteaux – maïs dominant, communes peu irriguées",
+   "court": "Coteaux irrigués (maïs dominant, communes peu irriguées)",
+   "sol": "moyen",
+   "pra": "31389",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "coteaux": 1.0
+   },
+   "nombre": 41,
+   "irrigue": {
+    "mais_grain": 20.4,
+    "soja": 1.0,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 39500.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 120 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées des coteaux »), découpé commune par commune à la médiane : rotation : seuil 0.74 (part du maïs) ; intensite : seuil 20.50 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T7",
+   "nom": "Grandes cultures irriguées des coteaux – assolement plus diversifié, communes très irriguées",
+   "court": "Coteaux irrigués (diversifié, communes très irriguées)",
+   "sol": "profond",
+   "pra": "31390",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "coteaux": 1.0
+   },
+   "nombre": 46,
+   "irrigue": {
+    "mais_grain": 13.1,
+    "soja": 5.9,
+    "sorgho": 4.0
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 39500.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol profond (RU 135 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées des coteaux »), découpé commune par commune à la médiane : rotation : seuil 0.74 (part du maïs) ; intensite : seuil 15.90 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T8",
+   "nom": "Grandes cultures irriguées des coteaux – assolement plus diversifié, communes peu irriguées, sols plus profonds",
+   "court": "Coteaux irrigués (diversifié, communes peu irriguées, sols plus profonds)",
+   "sol": "moyen",
+   "pra": "31389",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "coteaux": 1.0
+   },
+   "nombre": 21,
+   "irrigue": {
+    "mais_grain": 13.1,
+    "soja": 5.9,
+    "sorgho": 4.0
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 39500.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 119 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées des coteaux »), découpé commune par commune à la médiane : rotation : seuil 0.74 (part du maïs) ; intensite : seuil 15.90 (% de la SAU irriguée) ; sol : seuil 111.10 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T9",
+   "nom": "Grandes cultures irriguées des coteaux – assolement plus diversifié, communes peu irriguées, sols plus superficiels",
+   "court": "Coteaux irrigués (diversifié, communes peu irriguées, sols plus superficiels)",
+   "sol": "moyen",
+   "pra": "31389",
+   "acces": "individuel",
+   "efficience": 0.879,
+   "materiel": {
+    "Enrouleur-canon": 0.9,
+    "Pivot": 0.1
+   },
+   "source_eau": "Retenue collinaire",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "coteaux": 1.0
+   },
+   "nombre": 25,
+   "irrigue": {
+    "mais_grain": 13.1,
+    "soja": 5.9,
+    "sorgho": 4.0
+   },
+   "pluvial": {
+    "ble": 43.4,
+    "tournesol": 21.7,
+    "prairie": 7.2
+   },
+   "v_attribue": 39500.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 60100.0,
+   "aides": 27800.0,
+   "annuites": 23600.0,
+   "uta": 1.43,
+   "uta_familiale": 1.2,
+   "salaries": 0.23,
+   "modele_regional": "mais",
+   "statut": "proposition à valider",
+   "type_de_depart": "T3",
+   "recit": "Type construit à partir des données publiques (mais) : 95 ha de SAU dont 23 ha irrigués, sol moyen (RU 96 mm). À valider en atelier. Sous-type du type T3 (« Grandes cultures irriguées des coteaux »), découpé commune par commune à la médiane : rotation : seuil 0.74 (part du maïs) ; intensite : seuil 15.90 (% de la SAU irriguée) ; sol : seuil 111.10 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T10",
    "nom": "Polyculture-élevage avec maïs irrigué",
    "court": "Polyculture-élevage",
    "sol": "moyen",
@@ -802,6 +1044,7 @@
    "salaries": 0.72,
    "modele_regional": "mais_fourrages",
    "statut": "proposition à valider",
+   "type_de_depart": "T4",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 81300.0,
@@ -809,16 +1052,10 @@
     "besoin_fourrage_t": 519,
     "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Occitanie polyculture polyelevage (moyenne 2021-2023-2024, ramenée à la SAU)"
    },
-   "recit": "Type construit à partir des données publiques (mais_fourrages) : 114 ha de SAU dont 27 ha irrigués, sol moyen (RU 120 mm). À valider en atelier.",
-   "sols": {
-    "moyen": 0.527,
-    "profond": 0.467,
-    "superficiel": 0.006
-   },
-   "sols_source": "Surface irriguée du type répartie selon la réserve utile des mailles SAFRAN de chaque commune (BDGSF, INRAE) ; outils/typologie_sols.py, 09/12/2026. Estimation à affiner avec le RPG et la carte des sols."
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 114 ha de SAU dont 27 ha irrigués, sol moyen (RU 120 mm). À valider en atelier."
   },
   {
-   "id": "T5",
+   "id": "T11",
    "nom": "Grandes cultures en sec",
    "court": "Grandes cultures sec",
    "sol": "moyen",
@@ -850,12 +1087,13 @@
    "uta": 1.33,
    "uta_familiale": 1.2,
    "salaries": 0.13,
-   "modele_regional": "RICA GC",
+   "modele_regional": "RICA grandes cultures",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (RICA GC) : 113 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
+   "type_de_depart": "T5",
+   "recit": "Type construit à partir des données publiques (RICA grandes cultures) : 113 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
   },
   {
-   "id": "T6",
+   "id": "T12",
    "nom": "Élevage herbivore de piémont et de montagne",
    "court": "Élevage herbivore",
    "sol": "superficiel",
@@ -887,6 +1125,7 @@
    "salaries": 0.1,
    "modele_regional": "RICA bovins viande",
    "statut": "proposition à valider",
+   "type_de_depart": "T6",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 54300.0,
@@ -1557,15 +1796,15 @@
   },
   {
    "cle": "typologie",
-   "libelle": "Typologie des exploitations (6 types)",
+   "libelle": "Typologie des exploitations (12 types)",
    "categorie": "Agriculture",
-   "valeur": "6 types",
+   "valeur": "12 types",
    "unite": "",
    "statut": "locale",
    "source": "RA 2020 (OTEX communales, part irriguée), RICA Occitanie 2021-2024, RPG 2024, DRAAF Occitanie (typologie des irrigants 2020) : outils/construire_typologie.py ; à valider en atelier",
    "annee": 2020,
    "echelle": "Garonne Amont",
-   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020",
+   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020 ; chaque type découpé commune par commune à la médiane (rotation, part irriguée des communes, sol, part des prairies permanentes), 12 types au plus (décision du 28/12/2026)",
    "confiance": "moyenne",
    "min": null,
    "max": null

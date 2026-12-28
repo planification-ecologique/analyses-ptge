@@ -1187,9 +1187,9 @@
  "types": [
   {
    "id": "T1",
-   "nom": "Grandes cultures irriguées de la plaine du Forez",
-   "court": "Plaine du Forez",
-   "sol": "moyen",
+   "nom": "Grandes cultures irriguées de la plaine du Forez – maïs dominant",
+   "court": "Plaine du Forez (maïs dominant)",
+   "sol": "superficiel",
    "pra": "42193",
    "acces": "individuel",
    "efficience": 0.888,
@@ -1201,14 +1201,13 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "plaine_forez": 0.533,
-    "loire_amont": 0.467
+    "loire_amont": 0.568,
+    "plaine_forez": 0.432
    },
-   "nombre": 71,
+   "nombre": 35,
    "irrigue": {
-    "mais_grain": 26.3,
-    "soja": 0.1,
-    "sorgho": 0.7
+    "mais_grain": 27.0,
+    "sorgho": 0.1
    },
    "pluvial": {
     "ble": 50.2,
@@ -1225,12 +1224,56 @@
    "salaries": 0.57,
    "modele_regional": "mais_soja",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 81 mm). À valider en atelier."
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol superficiel (RU 74 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la plaine du Forez »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
    "id": "T2",
-   "nom": "Irrigants du canal du Forez (ASA du SMIF)",
-   "court": "Canal du Forez",
+   "nom": "Grandes cultures irriguées de la plaine du Forez – assolement plus diversifié",
+   "court": "Plaine du Forez (diversifié)",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "individuel",
+   "efficience": 0.888,
+   "materiel": {
+    "Enrouleur-canon": 0.7,
+    "Pivot": 0.3
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "plaine_forez": 0.634,
+    "loire_amont": 0.366
+   },
+   "nombre": 36,
+   "irrigue": {
+    "mais_grain": 25.7,
+    "soja": 0.1,
+    "sorgho": 1.3
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43000.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "type_de_depart": "T1",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 88 mm). À valider en atelier. Sous-type du type T1 (« Grandes cultures irriguées de la plaine du Forez »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T3",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF) – maïs dominant, communes très irriguées",
+   "court": "Canal du Forez (maïs dominant, communes très irriguées)",
    "sol": "moyen",
    "pra": "42193",
    "acces": "asa",
@@ -1242,15 +1285,13 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "loire_amont": 0.547,
-    "plaine_forez": 0.373,
-    "aix": 0.08
+    "loire_amont": 0.658,
+    "plaine_forez": 0.342
    },
-   "nombre": 117,
+   "nombre": 24,
    "irrigue": {
-    "mais_grain": 25.9,
-    "soja": 0.3,
-    "sorgho": 0.9
+    "mais_grain": 27.0,
+    "sorgho": 0.1
    },
    "pluvial": {
     "ble": 50.2,
@@ -1267,10 +1308,137 @@
    "salaries": 0.57,
    "modele_regional": "mais_autres_gc",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 108 mm). À valider en atelier."
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 124 mm). À valider en atelier. Sous-type du type T2 (« Irrigants du canal du Forez (ASA du SMIF) »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs) ; intensite : seuil 44.30 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
-   "id": "T3",
+   "id": "T4",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF) – maïs dominant, communes peu irriguées",
+   "court": "Canal du Forez (maïs dominant, communes peu irriguées)",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "asa",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "plaine_forez": 0.528,
+    "loire_amont": 0.472
+   },
+   "nombre": 29,
+   "irrigue": {
+    "mais_grain": 27.0,
+    "sorgho": 0.1
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_autres_gc",
+   "statut": "proposition à valider",
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 102 mm). À valider en atelier. Sous-type du type T2 (« Irrigants du canal du Forez (ASA du SMIF) »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs) ; intensite : seuil 44.30 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T5",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF) – assolement plus diversifié, communes très irriguées",
+   "court": "Canal du Forez (diversifié, communes très irriguées)",
+   "sol": "profond",
+   "pra": "42193",
+   "acces": "asa",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.758,
+    "plaine_forez": 0.242
+   },
+   "nombre": 28,
+   "irrigue": {
+    "mais_grain": 25.0,
+    "soja": 0.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_autres_gc",
+   "statut": "proposition à valider",
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol profond (RU 125 mm). À valider en atelier. Sous-type du type T2 (« Irrigants du canal du Forez (ASA du SMIF) »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs) ; intensite : seuil 33.10 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T6",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF) – assolement plus diversifié, communes peu irriguées",
+   "court": "Canal du Forez (diversifié, communes peu irriguées)",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "asa",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.372,
+    "plaine_forez": 0.369,
+    "aix": 0.259
+   },
+   "nombre": 36,
+   "irrigue": {
+    "mais_grain": 25.0,
+    "soja": 0.5,
+    "sorgho": 1.6
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_autres_gc",
+   "statut": "proposition à valider",
+   "type_de_depart": "T2",
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 88 mm). À valider en atelier. Sous-type du type T2 (« Irrigants du canal du Forez (ASA du SMIF) »), découpé commune par commune à la médiane : rotation : seuil 0.98 (part du maïs) ; intensite : seuil 33.10 (% de la SAU irriguée). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T7",
    "nom": "Grandes cultures irriguées de l'Aix et du Roannais",
    "court": "Aix et Roannais irrigués",
    "sol": "superficiel",
@@ -1308,13 +1476,14 @@
    "salaries": 0.57,
    "modele_regional": "mais",
    "statut": "proposition à valider",
+   "type_de_depart": "T3",
    "recit": "Type construit à partir des données publiques (mais) : 111 ha de SAU dont 27 ha irrigués, sol superficiel (RU 59 mm). À valider en atelier."
   },
   {
-   "id": "T4",
-   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées)",
-   "court": "Élevage irrigant",
-   "sol": "moyen",
+   "id": "T8",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées) – communes très irriguées, sols plus profonds",
+   "court": "Élevage irrigant (communes très irriguées, sols plus profonds)",
+   "sol": "profond",
    "pra": "42193",
    "acces": "individuel",
    "efficience": 0.875,
@@ -1325,12 +1494,10 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "plaine_forez": 0.426,
-    "loire_amont": 0.407,
-    "aix": 0.101,
-    "roannais": 0.066
+    "plaine_forez": 0.736,
+    "loire_amont": 0.264
    },
-   "nombre": 381,
+   "nombre": 92,
    "irrigue": {
     "mais_fourrage": 13.5,
     "prairie": 11.7
@@ -1350,6 +1517,56 @@
    "salaries": 0.69,
    "modele_regional": "mais_fourrages",
    "statut": "proposition à valider",
+   "type_de_depart": "T4",
+   "atelier": {
+    "libelle": "Atelier bovins (calé sur l'EBE RICA)",
+    "produit": 168000.0,
+    "charges": 0.0,
+    "besoin_fourrage_t": 1109,
+    "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
+   },
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol profond (RU 137 mm). À valider en atelier. Sous-type du type T4 (« Élevage irrigant (maïs fourrage et prairies irriguées) »), découpé commune par commune à la médiane : intensite : seuil 24.20 (% de la SAU irriguée) ; sol : seuil 133.48 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T9",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées) – communes très irriguées, sols plus superficiels",
+   "court": "Élevage irrigant (communes très irriguées, sols plus superficiels)",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "individuel",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.591,
+    "plaine_forez": 0.287,
+    "aix": 0.122
+   },
+   "nombre": 96,
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 131600.0,
+   "aides": 54200.0,
+   "annuites": 70400.0,
+   "uta": 1.89,
+   "uta_familiale": 1.2,
+   "salaries": 0.69,
+   "modele_regional": "mais_fourrages",
+   "statut": "proposition à valider",
+   "type_de_depart": "T4",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 174600.0,
@@ -1357,47 +1574,110 @@
     "besoin_fourrage_t": 1026,
     "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
    },
-   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol moyen (RU 93 mm). À valider en atelier."
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol moyen (RU 98 mm). À valider en atelier. Sous-type du type T4 (« Élevage irrigant (maïs fourrage et prairies irriguées) »), découpé commune par commune à la médiane : intensite : seuil 24.20 (% de la SAU irriguée) ; sol : seuil 133.48 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
-   "id": "T5",
-   "nom": "Grandes cultures en sec",
-   "court": "Grandes cultures sec",
+   "id": "T10",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées) – communes peu irriguées, sols plus profonds",
+   "court": "Élevage irrigant (communes peu irriguées, sols plus profonds)",
    "sol": "moyen",
    "pra": "42193",
-   "acces": "aucun",
-   "efficience": 0.85,
-   "materiel": {},
-   "source_eau": "",
+   "acces": "individuel",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "Pompage sur cours d'eau",
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "loire_amont": 0.411,
-    "plaine_forez": 0.34,
-    "roannais": 0.145,
-    "aix": 0.105
+    "plaine_forez": 0.544,
+    "loire_amont": 0.216,
+    "aix": 0.178,
+    "roannais": 0.062
    },
-   "nombre": 0,
-   "irrigue": {},
+   "nombre": 96,
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
    "pluvial": {
-    "ble": 52.2,
-    "tournesol": 31.3,
-    "prairie": 20.9
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
    },
-   "v_attribue": 0,
+   "v_attribue": 40200.0,
    "taux_conso_hist": 1.0,
-   "charges_structure": 68800.0,
-   "aides": 28000.0,
-   "annuites": 30300.0,
-   "uta": 1.4,
+   "charges_structure": 131600.0,
+   "aides": 54200.0,
+   "annuites": 70400.0,
+   "uta": 1.89,
    "uta_familiale": 1.2,
-   "salaries": 0.2,
-   "modele_regional": "RICA grandes cultures",
+   "salaries": 0.69,
+   "modele_regional": "mais_fourrages",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (RICA grandes cultures) : 104 ha de SAU dont 0 ha irrigués, sol moyen (RU – mm). À valider en atelier."
+   "type_de_depart": "T4",
+   "atelier": {
+    "libelle": "Atelier bovins (calé sur l'EBE RICA)",
+    "produit": 174600.0,
+    "charges": 0.0,
+    "besoin_fourrage_t": 1026,
+    "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
+   },
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol moyen (RU 97 mm). À valider en atelier. Sous-type du type T4 (« Élevage irrigant (maïs fourrage et prairies irriguées) »), découpé commune par commune à la médiane : intensite : seuil 24.20 (% de la SAU irriguée) ; sol : seuil 63.56 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
   },
   {
-   "id": "T6",
+   "id": "T11",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées) – communes peu irriguées, sols plus superficiels",
+   "court": "Élevage irrigant (communes peu irriguées, sols plus superficiels)",
+   "sol": "superficiel",
+   "pra": "42425",
+   "acces": "individuel",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "Pompage sur cours d'eau",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.541,
+    "roannais": 0.224,
+    "plaine_forez": 0.139,
+    "aix": 0.096
+   },
+   "nombre": 97,
+   "irrigue": {
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
+   },
+   "pluvial": {
+    "prairie": 70.7,
+    "ble": 35.3,
+    "tournesol": 11.8
+   },
+   "v_attribue": 40200.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 131600.0,
+   "aides": 54200.0,
+   "annuites": 70400.0,
+   "uta": 1.89,
+   "uta_familiale": 1.2,
+   "salaries": 0.69,
+   "modele_regional": "mais_fourrages",
+   "statut": "proposition à valider",
+   "type_de_depart": "T4",
+   "atelier": {
+    "libelle": "Atelier bovins (calé sur l'EBE RICA)",
+    "produit": 183700.0,
+    "charges": 0.0,
+    "besoin_fourrage_t": 944,
+    "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
+   },
+   "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol superficiel (RU 42 mm). À valider en atelier. Sous-type du type T4 (« Élevage irrigant (maïs fourrage et prairies irriguées) »), découpé commune par commune à la médiane : intensite : seuil 24.20 (% de la SAU irriguée) ; sol : seuil 63.56 (mm de réserve utile). Mêmes surface irriguée par exploitation et résultats économiques que le type de départ ; l'assolement irrigué, le sol, la PRA et les sous-bassins sont ceux des communes du sous-type."
+  },
+  {
+   "id": "T12",
    "nom": "Élevage herbivore des monts du Forez et du Lyonnais",
    "court": "Élevage herbivore",
    "sol": "superficiel",
@@ -1429,6 +1709,7 @@
    "salaries": 0.49,
    "modele_regional": "RICA herbivores bovins",
    "statut": "proposition à valider",
+   "type_de_depart": "T6",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
     "produit": 125500.0,
@@ -2099,15 +2380,15 @@
   },
   {
    "cle": "typologie",
-   "libelle": "Typologie des exploitations (6 types)",
+   "libelle": "Typologie des exploitations (12 types)",
    "categorie": "Agriculture",
-   "valeur": "6 types",
+   "valeur": "12 types",
    "unite": "",
    "statut": "locale",
    "source": "RA 2020 (OTEX communales, part irriguée), RICA Auvergne-Rhône-Alpes, RPG 2024, DRAAF Occitanie (typologie des irrigants 2020, structure reprise faute de typologie régionale le cas échéant) : outils/construire_typologie.py ; à valider en atelier",
    "annee": 2020,
    "echelle": "Loire en Rhône-Alpes",
-   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020",
+   "methode": "Classement des exploitations par OTEX communale, accès à l'eau et sol, calé sur les surfaces irriguées RA 2020 ; chaque type découpé commune par commune à la médiane (rotation, part irriguée des communes, sol, part des prairies permanentes), 12 types au plus (décision du 28/12/2026)",
    "confiance": "moyenne",
    "min": null,
    "max": null
