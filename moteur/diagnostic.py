@@ -50,7 +50,9 @@ def source(m: Optional[Dict[str, Any]]) -> str:
     """Texte de la goutte d'information : source, extraction, limites."""
     if not m:
         return ""
-    t = f"{m['source']}. Extraction du {m['extraction'][8:10]}/{m['extraction'][5:7]}/{m['extraction'][:4]}."
+    t = f"{m['source']}."
+    if m.get("extraction"):
+        t += f" Extraction du {m['extraction'][8:10]}/{m['extraction'][5:7]}/{m['extraction'][:4]}."
     if m.get("limites"):
         t += " " + m["limites"]
     return t

@@ -37,6 +37,19 @@ for t in ("loire_rhone_alpes", "garonne_amont", "isle", "gabarit"):
         h = r.get_data(as_text=True)
         ok("nature nature-" not in h, f"{t} {u} : étiquette de nature encore affichée")
     ok(c.get("/outils/inexistant").status_code == 404, "rubrique inconnue")
+    # 29/12 : les cartes de la Boîte à outils mènent à leur thème (le filtre des mentions techniques ne touche pas les liens)
+    import re as _re
+    liens = _re.findall(r'class="rubrique-carte" href="([^"]*)"', c.get("/outils").get_data(as_text=True))
+    ok(len(liens) == 7 and all(x.startswith("/outils/") for x in liens), f"{t} liens des thèmes : {liens}")
+    ok(c.get("/outils/methode").status_code == 302, "ancienne page du schéma redirigée vers le thème socio-économie")
+    hs = c.get("/outils/socioeco").get_data(as_text=True)
+    ok("schema-phase" in hs and "Un exemple" in hs and "Pour comprendre" in hs, f"{t} thème : schéma, exemple, vulgarisation")
+    hp = c.get("/outils/programme").get_data(as_text=True)
+    ok("cat-carte" in hp and "Adapter au PTGE" not in hp and "Actions du programme du PTGE" not in hp, f"{t} catalogue public sans donnée locale")
+    hu = c.get("/diagnostic/usages").get_data(as_text=True)
+    ok("prélèvements déclarés</strong> (BNPE), pas des volumes" not in hu, f"{t} bandeau BNPE retiré")
+    ok("Périmètre strict (bassin versant)" not in hu and 'name="indicateur"' in hu or t == "gabarit", f"{t} carte Irrigation à boutons radio")
+    ok("unités gros bétail" in hu and "goutte-manquante" in hu, f"{t} UGB affiché non disponible, pas estimé")
     ok(c.get("/diagnostic/couche/..%2Fapp.geojson").status_code == 404, "couche hors liste")
 
 # 2. Pages publiques : ouvertes sans mot de passe de PTGE

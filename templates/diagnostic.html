@@ -148,7 +148,6 @@
 {# =========================================================================== LES USAGES #}
 {% elif onglet == 'usages' %}
   <nav class="sommaire-diag fr-mb-3w" aria-label="Sur cette page"><a href="#t-general">Vue générale</a> · <a href="#t-aep">Eau potable</a> · <a href="#t-agriculture">Agriculture</a> · <a href="#t-industrie">Industrie</a></nav>
-  <div class="fr-alert fr-alert--warning fr-alert--sm fr-mb-3w"><p>Les volumes ci-dessous sont des <strong>prélèvements déclarés</strong> (BNPE), pas des volumes prélevables ni des besoins.</p></div>
   <h2 id="t-general" class="fr-h4">Vue générale des prélèvements</h2>
   {% if u %}
   <div class="chiffres-cles">
@@ -159,20 +158,23 @@
   </div>
   {% if u.hors %}<p class="fr-text--xs">Non comptés dans ces totaux : {% for c, v in u.hors.items() %}{{ (v/1e6)|n(0) }} Mm³ d'{{ DG.HORS_TOTAL[c] }}{{ ' ; ' if not loop.last }}{% endfor %} en {{ u.annee }}.</p>{% endif %}
   {% if u.derniere != u.annee %}<p class="fr-text--xs">Les déclarations {{ u.derniere }} sont encore incomplètes : l'année de référence est {{ u.annee }}.</p>{% endif %}
-  <div class="fr-grid-row fr-grid-row--gutters">
-    <div class="fr-col-12 fr-col-lg-5">{% call bloc('b-rep', "Répartition par usage en " ~ u.annee, u.meta, export='g-rep') %}{{ graphe('g-rep', g_repartition, "Répartition des prélèvements par usage") }}{% endcall %}</div>
-    <div class="fr-col-12 fr-col-lg-7">{% call bloc('b-evol', "Évolution sur dix ans, par usage (Mm³)", u.meta, export='g-evol') %}{{ graphe('g-evol', g_evolution, "Évolution des prélèvements par usage") }}{% endcall %}</div>
+  <div class="fr-grid-row fr-grid-row--gutters ligne-graphes">
+    <div class="fr-col-12 fr-col-lg-4">{% call bloc('b-rep', "Répartition par usage en " ~ u.annee, u.meta, export='g-rep') %}{{ graphe('g-rep', g_repartition, "Répartition des prélèvements par usage") }}{% endcall %}</div>
+    <div class="fr-col-12 fr-col-lg-4">{% call bloc('b-evol', "Évolution sur dix ans, par usage (Mm³)", u.meta, export='g-evol') %}{{ graphe('g-evol', g_evolution, "Évolution des prélèvements par usage") }}{% endcall %}</div>
+    {% if g_milieu %}<div class="fr-col-12 fr-col-lg-4">{% call bloc('b-milieu', "Eaux superficielles ou souterraines (Mm³)", u.meta, export='g-milieu') %}{{ graphe('g-milieu', g_milieu, "Prélèvements par type de ressource") }}{% endcall %}</div>{% endif %}
   </div>
-  {% if g_milieu %}{% call bloc('b-milieu', "Eaux superficielles ou souterraines (Mm³)", u.meta, export='g-milieu') %}{{ graphe('g-milieu', g_milieu, "Prélèvements par type de ressource") }}{% endcall %}{% endif %}
   {% call bloc('b-prel', "Points de prélèvement", u.meta, export='carte-prel') %}
     <p class="fr-text--sm">Taille des points : volume moyen des trois dernières années déclarées.</p>
     {{ carte_diag('carte-prel', carte_prel) }}
   {% endcall %}
   {% if u.sous_bassins|length > 1 %}
-  {% call bloc('b-sb', "Prélèvements par sous-bassin en " ~ u.annee ~ " (milliers de m³)", u.meta) %}
+  {% call bloc('b-sb', "Prélèvements par sous-bassin et par usage en " ~ u.annee, u.meta, export='tm-sb') %}
+    <p class="fr-text--sm">Chaque rectangle est un sous-bassin, découpé par usage ; sa surface est proportionnelle au volume prélevé. Survolez un compartiment pour lire le volume.</p>
+    <canvas id="tm-sb" class="treemap" data-treemap='{{ treemap_sb|tojson }}' role="img" aria-label="Prélèvements par sous-bassin et par usage (le tableau des valeurs suit)"></canvas>
+    <details class="fr-mt-1w"><summary class="fr-text--sm">Tableau des valeurs (milliers de m³)</summary>
     <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Prélèvements par sous-bassin</caption>
       <thead><tr><th>Sous-bassin</th>{% for c in u.codes %}<th class="num">{{ u.libelles.get(c, c) }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
-      <tbody>{% for s, v in u.sous_bassins|dictsort %}<tr><td>{{ 'hors sous-bassins' if s == 'hors' else s ~ ' · ' ~ ((d.perimetre.sous_bassins or {}).get(s) or '') }}</td>{% for c in u.codes %}<td class="num">{{ (v.get(c, 0)/1000)|n }}</td>{% endfor %}<td class="num"><strong>{{ (v.values()|sum/1000)|n }}</strong></td></tr>{% endfor %}</tbody></table></div>
+      <tbody>{% for s, v in u.sous_bassins|dictsort %}<tr><td>{{ 'hors sous-bassins' if s == 'hors' else s ~ ' · ' ~ ((d.perimetre.sous_bassins or {}).get(s) or '') }}</td>{% for c in u.codes %}<td class="num">{{ (v.get(c, 0)/1000)|n }}</td>{% endfor %}<td class="num"><strong>{{ (v.values()|sum/1000)|n }}</strong></td></tr>{% endfor %}</tbody></table></div></details>
   {% endcall %}
   {% endif %}
   {% else %}
@@ -191,24 +193,33 @@
      "SISPEA (observatoire des services d'eau et d'assainissement) par service ; ARS et DDT(M) (retours d'expérience des sécheresses 2019, 2022, 2023) ; schéma départemental d'alimentation en eau potable.") }}
 
   <h2 id="t-agriculture" class="fr-h4 fr-mt-4w">Focus agriculture</h2>
-  {% if bloc_agri %}<div class="chiffres-cles">{% for x in bloc_agri.indicateurs if x.niveau == 1 and x.v is not none %}
-    <div class="chiffre-cle"><span class="valeur">{% if x.dec is none %}{{ x.v }}{% else %}{{ x.v|n(x.dec) }} {{ x.unite }}{% endif %}</span><span class="libelle">{{ x.lib }} {{ m.source(x.src, 'Source', x.nature) }}</span></div>{% endfor %}</div>{% endif %}
+  <div class="chiffres-cles chiffres-4">
+    {% for x in chiffres_agri %}{{ chiffre(x.valeur, x.libelle, x.meta, x.nature) }}{% endfor %}
+  </div>
   {% if carte_otex %}
   {% call bloc('b-otex', "Orientations des exploitations par commune", d.agriculture.meta, export='carte-otex') %}
     <p class="fr-text--sm">Orientation technico-économique dominante de chaque commune au recensement agricole 2020 ; la part irriguée de la SAU s'affiche en cochant la seconde couche.</p>
     {{ carte_diag('carte-otex', carte_otex) }}
   {% endcall %}
   {% endif %}
-  {% if carte %}<section class="infographie">{% include "_carte_territoire.html" %}</section>{% endif %}
+  {% if carte %}{% include "_carte_territoire.html" %}{% endif %}
   {% if types %}
-  {% call bloc('b-types', "Grands types d'exploitations du PTGE") %}
-    <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Exploitations types</caption>
-      <thead><tr><th>Type</th><th class="num">Exploitations</th><th class="num">Surface irriguée par exploitation (ha)</th><th class="num">Surface non irriguée par exploitation (ha)</th><th>Ressource</th><th>Statut</th></tr></thead>
-      <tbody>{% for t in types %}<tr><td><strong>{{ t.id }}</strong> {{ t.nom }}</td><td class="num">{{ t.nombre|n }}</td>
-        <td class="num">{{ (t.irrigue.values()|sum)|n(1) }}</td><td class="num">{{ (t.pluvial.values()|sum)|n(1) }}</td><td>{{ t.source_eau }}</td>
-        <td><span class="fr-text--xs">{{ t.statut or 'à vérifier' }}</span></td></tr>{% endfor %}</tbody></table></div>
-    <p class="fr-text--xs fr-mt-1w fr-mb-0">Typologie de l'Agora (phase 1), construite à partir des données publiques. <a href="{{ url_for('phase', n=1) }}">Voir et discuter les exploitations types</a>.</p>
-  {% endcall %}
+  <section class="infographie" aria-labelledby="t-b-types" id="b-types">
+    <h3 id="t-b-types" class="fr-h6">Grands types d'exploitations du PTGE</h3>
+    <p class="fr-text--sm">Cliquez sur un type pour ouvrir sa fiche dans l'Agora : toutes ses caractéristiques, modifiables par l'animation.</p>
+    <div class="types-diag" style="--colonnes: {{ ((types|length + 1) // 2) or 1 }}">
+      {% for t in types %}{% set irr = t.irrigue.values()|sum %}{% set tot = irr + t.pluvial.values()|sum %}
+      <a class="type-diag" href="{{ url_for('phase', n=1) }}#type-{{ t.id }}">
+        <span class="type-id">{{ t.id }}</span>
+        <span class="type-nom">{{ t.nom }}</span>
+        <span>{{ t.nombre|n }} exploitations</span>
+        <span>{{ tot|n(0) }} ha de surface en moyenne</span>
+        <span>{% if irr > 0 %}{{ irr|n(0) }} ha irrigués{% if t.source_eau %} ({{ t.source_eau|lower }}){% endif %}{% else %}non irriguée{% endif %}</span>
+        {% if (t.statut or 'à vérifier') != 'validé' %}<span class="fr-text--xs type-statut">{{ t.statut or 'à vérifier' }}</span>{% endif %}
+      </a>{% endfor %}
+    </div>
+    <p class="fr-text--xs fr-mt-1w fr-mb-0">Typologie de l'Agora (partie 1), construite à partir des données publiques. Surfaces par exploitation.</p>
+  </section>
   {% endif %}
   {{ approfondir("Cheptel (UGB)", "Le nombre d'unités gros bétail par commune est en grande partie couvert par le secret statistique dans le recensement agricole 2020.",
      "Agreste (RA 2020, tableaux à façon) ; chambre d'agriculture ; BDNI pour les bovins.") }}

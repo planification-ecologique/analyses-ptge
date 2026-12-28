@@ -86,35 +86,68 @@ RUBRIQUES: List[Dict[str, Any]] = [
     {"id": "lancement", "titre": "Lancement et cadrage", "icone": "fr-icon-flag-line",
      "accroche": "Les grandes étapes de la démarche, la gouvernance, la feuille de route.",
      "etapes": RP.ETAPES, "texte": RP.GOUVERNANCE,
+     "exemple": ("PTGE du Doux : une feuille de route validée", DOUX["resume"], DOUX),
+     "vulgarisation": [("Un PTGE, c'est quoi ?", "Un accord entre les acteurs d'un bassin (collectivités, agriculteurs, industriels, associations, État) pour partager "
+                        "l'eau disponible aujourd'hui et demain, avec un programme d'actions. Ce n'est pas un document réglementaire : il engage par la concertation."),
+                       ("Pourquoi une feuille de route ?", "Elle fixe dès le départ le périmètre, la gouvernance (qui décide, qui anime), le calendrier et les études à mener, "
+                        "pour que chacun sache où l'on va et comment les décisions seront prises.")],
      "docs": [INSTRUCTION, ADDITIF, GUIDE_2023, CGAAER_2022, DOUX, INFOGRAPHIE]},
     {"id": "hmuc", "titre": "Étude HMUC et volumes prélevables", "icone": "fr-icon-drop-line",
      "accroche": "Hydrologie, milieux, usages, climat : la méthode, les documents de référence, un exemple.",
      "texte": "L'analyse HMUC établit le bilan entre la ressource, les besoins des milieux et les usages, aujourd'hui et sous climat futur. "
               "Dans le bassin Loire-Bretagne, elle sert d'étude d'évaluation des volumes prélevables. Ses résultats (points nodaux, débits "
               "objectifs, volumes prélevables) alimentent le diagnostic et le scénario « sans projet ».",
-     "exemple": ("PTGE Loire en Rhône-Alpes", "Étude HMUC dont les points nodaux sont repris dans le Diagnostic de TERRITEAU (onglet « La ressource »)."),
+     "exemple": ("PTGE Loire en Rhône-Alpes", "Étude HMUC dont les points nodaux sont repris dans le Diagnostic de TERRITEAU (onglet « La ressource »).", None),
+     "vulgarisation": [("H, M, U, C", "Hydrologie : combien d'eau coule, et quand. Milieux : combien il faut en laisser aux rivières et aux nappes pour la vie aquatique. "
+                        "Usages : combien on en prélève, pour quoi. Climat : comment tout cela évolue avec le réchauffement."),
+                       ("Volume prélevable", "Ce que l'on peut prélever sans dégrader les milieux, la plupart des années. À ne pas confondre avec les prélèvements "
+                        "déclarés, qui disent ce qui a été prélevé, ni avec les besoins.")],
      "docs": [HMUC_LB, HMUC_WEBINAIRE, CDC_2023]},
     {"id": "socioeco", "titre": "Analyse socio-économique", "icone": "fr-icon-money-euro-circle-line",
      "accroche": "L'analyse économique et financière d'un PTGE, pas à pas.",
      "texte": "La méthode INRAE de 2019 compare chaque scénario au scénario « sans projet » : valeur créée pour la société (analyse économique), "
               "rentabilité pour chaque acteur (analyse financière), puis effets non monétarisés.",
-     "liens": [("methode", {}, "L'analyse socio-économique d'un PTGE, pas à pas"), ("outils_rubrique", {"r": "methode"}, "La méthode INRAE en schéma interactif")],
+     "liens": [("methode", {}, "L'analyse socio-économique d'un PTGE, pas à pas")],
+     "schema": True,
+     "exemple": ("PTGE Garonne Amont : le programme d'actions 2020 analysé dans l'Agora", "Démonstration de TERRITEAU : les actions du programme adopté "
+                 "sont rattachées aux types d'actions et comparées au scénario « sans projet » (accès avec le mot de passe du PTGE).", None),
+     "vulgarisation": [("Comparer à « sans projet », pas à aujourd'hui", "Sans PTGE, la situation ne resterait pas figée : le climat change, des restrictions "
+                        "s'appliquent. Chaque scénario est donc comparé à cet avenir sans projet, pas à la situation actuelle."),
+                       ("Pour la société, et pour chacun", "L'analyse économique se demande si le projet crée de la valeur pour la collectivité ; "
+                        "l'analyse financière, si chaque acteur (agriculteur, collectivité, financeur) s'y retrouve."),
+                       ("Ce qui ne se chiffre pas", "Paysage, biodiversité, lien social : ces effets sont décrits à côté des chiffres, jamais oubliés.")],
      "docs": [LOUBIER, IREEDD, ENQUETE, TESCOU]},
     {"id": "concertation", "titre": "Concertation et animation des ateliers", "icone": "fr-icon-team-line",
      "accroche": "Mobiliser les acteurs, animer les ateliers, tracer les échanges.",
      "texte": "Un PTGE n'étant pas un objet juridique, le code de l'environnement n'impose pas de modalité de participation : elle se construit "
               "avec les acteurs et doit être tracée (propositions, réponses, décisions).",
+     "exemple": ("Garon'Amont : élaborer un PTGE avec les citoyens", GARONAMONT_CIT["resume"], GARONAMONT_CIT),
+     "vulgarisation": [("Concerter, ce n'est pas informer", "Les acteurs contribuent aux choix : diagnostic partagé, scénarios co-construits, programme discuté. "
+                        "Les propositions reçoivent une réponse, et l'on garde la trace de ce qu'elles sont devenues."),
+                       ("Qui inviter ?", "Tous les usagers de l'eau, les élus, les associations, les services de l'État et, de plus en plus, des citoyens "
+                        "tirés au sort.")],
      "docs": [LISODE_NOTE, LISODE_ADOUR, GARONAMONT_CIT] + _gesteau("Concerter et faciliter") + _gesteau("Comprendre les acteurs et les enjeux")},
     {"id": "prospective", "titre": "Scénarios et prospective", "icone": "fr-icon-road-map-line",
      "accroche": "Construire le scénario tendanciel et les scénarios co-construits, intégrer le climat futur.",
      "texte": "Le scénario « sans projet » intègre le changement climatique et les évolutions réglementaires ; les scénarios avec projet vont du "
               "changement minimal au futur souhaité. Les chaînes climatiques diffèrent d'un PTGE à l'autre : les expliciter.",
+     "exemple": ("Drôme 2050", DROME["resume"], DROME),
+     "vulgarisation": [("Un scénario n'est pas une prévision", "C'est une histoire cohérente de l'avenir qui sert à tester des choix. On en compare plusieurs "
+                        "pour voir ce qui résiste à différents futurs."),
+                       ("Le climat futur", "Les projections climatiques (par exemple la trajectoire de réchauffement de référence, TRACC) donnent la ressource "
+                        "de demain. Il faut dire lesquelles on utilise, car elles diffèrent d'un PTGE à l'autre.")],
      "docs": [GUIDE_RMC, DROME, ENQUETE]},
     {"id": "programme", "titre": "Programme d'actions", "icone": "fr-icon-list-check",
      "accroche": "Le catalogue des types d'actions, leurs effets, leurs financeurs.",
      "texte": "Chaque type d'action indique son effet sur l'eau en clair (économie, substitution, stockage, mobilisation… jamais additionnés), "
               "ses effets économiques et ses financeurs habituels. Les chiffres viennent du programme local ou du référentiel.",
      "catalogue": True,
+     "exemple": ("PTGE Garonne Amont : programme d'actions 2020", "Les fiches-actions du programme adopté sont importées dans le référentiel et rattachées "
+                 "aux types d'actions du catalogue ci-dessous (accès avec le mot de passe du PTGE).", None),
+     "vulgarisation": [("Des effets sur l'eau qui ne s'additionnent pas", "Économiser, substituer une ressource, stocker, mobiliser : ces effets "
+                        "sont de nature différente et ne s'additionnent pas en un total d'« eau gagnée »."),
+                       ("Un coût se lit avec son dénominateur", "Un coût par mètre cube n'a de sens que si l'on dit de quel volume il s'agit : capacité, "
+                        "volume stocké ou volume réellement mobilisé.")],
      "docs": [SOLAGRO, CGAAER_2022] + _gesteau("Conduire la démarche PTGE")[1:3]},
 ]
 

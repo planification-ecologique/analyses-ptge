@@ -1,31 +1,30 @@
 {# Carte agricole du territoire (RPG, RA 2020, besoins CropWat) : Diagnostic › Les usages. Variable attendue : carte #}
 {% import "_macros.html" as m with context %}
   {% if carte %}{% set c = carte %}
-  <section class="fr-mb-3w" aria-labelledby="t-carte">
-    <h2 id="t-carte" class="fr-h4 fr-mb-1w">Carte du territoire</h2>
+  <section class="infographie" aria-labelledby="t-carte">
+    <h3 id="t-carte" class="fr-h6">Irrigation</h3>
     <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-lg-9"><div id="carte-territoire" class="carte-territoire" role="region" aria-label="Carte du périmètre du PTGE"></div></div>
+      <div class="fr-col-12 fr-col-lg-9"><div id="carte-territoire" class="carte-territoire carte-diag" role="region" aria-label="Carte de l'irrigation dans le périmètre du PTGE"></div>
+        <div id="carte-territoire-legende" class="carte-diag-legende" aria-live="polite"></div></div>
       <div class="fr-col-12 fr-col-lg-3">
-        <fieldset class="fr-fieldset choix-indicateur" aria-labelledby="t-indic">
-          <legend id="t-indic" class="fr-fieldset__legend fr-text--sm">Indicateur affiché</legend>
-          <select class="fr-select fr-select--sm" id="indicateur" aria-labelledby="t-indic" size="10">
+        <fieldset class="fr-fieldset carte-diag-couches choix-indicateur" id="indicateur">
+          <legend class="fr-fieldset__legend fr-text--sm fr-mb-1v">Indicateur affiché</legend>
             {% if c.rpg_fichier %}
-            <option value="sau_part" selected data-desc="Part de la surface de chaque commune déclarée à la PAC : donne une idée du poids de l'agriculture." data-methode="Surface des parcelles du RPG {{ c.rpg_sb.meta.annee }} dans la commune ÷ surface de la commune.">Surface agricole déclarée (part)</option>
-            <option value="ete_ha" data-desc="Surface de maïs, soja et sorgho : les cultures d'été, les plus consommatrices d'eau d'irrigation." data-methode="Somme des parcelles de maïs, soja et sorgho du RPG {{ c.rpg_sb.meta.annee }} par commune, en hectares.">Maïs, soja, sorgho (ha)</option>
-            <option value="ete_part" data-desc="Poids des cultures d'été dans la surface agricole de la commune." data-methode="Maïs, soja et sorgho ÷ surface déclarée à la PAC (RPG {{ c.rpg_sb.meta.annee }}).">Maïs, soja, sorgho (part)</option>
-            <option value="prairies_part" data-desc="Poids des prairies et estives : territoires d'élevage, peu irrigués." data-methode="Prairies permanentes, temporaires et estives ÷ surface déclarée à la PAC (RPG {{ c.rpg_sb.meta.annee }}).">Prairies et estives (part)</option>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-sau_part" value="sau_part" checked data-desc="Part de la surface de chaque commune déclarée à la PAC : donne une idée du poids de l'agriculture." data-methode="Surface des parcelles du RPG {{ c.rpg_sb.meta.annee }} dans la commune ÷ surface de la commune."><label class="fr-label" for="ind-sau_part">Surface agricole déclarée (part)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-ete_ha" value="ete_ha" data-desc="Surface de maïs, soja et sorgho : les cultures d'été, les plus consommatrices d'eau d'irrigation." data-methode="Somme des parcelles de maïs, soja et sorgho du RPG {{ c.rpg_sb.meta.annee }} par commune, en hectares."><label class="fr-label" for="ind-ete_ha">Maïs, soja, sorgho (ha)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-ete_part" value="ete_part" data-desc="Poids des cultures d'été dans la surface agricole de la commune." data-methode="Maïs, soja et sorgho ÷ surface déclarée à la PAC (RPG {{ c.rpg_sb.meta.annee }})."><label class="fr-label" for="ind-ete_part">Maïs, soja, sorgho (part)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-prairies_part" value="prairies_part" data-desc="Poids des prairies et estives : territoires d'élevage, peu irrigués." data-methode="Prairies permanentes, temporaires et estives ÷ surface déclarée à la PAC (RPG {{ c.rpg_sb.meta.annee }})."><label class="fr-label" for="ind-prairies_part">Prairies et estives (part)</label></div>
             {% endif %}
             {% if c.irr %}
-            <option value="part_irr" data-desc="Part de la surface agricole irriguée dans la commune. En gris : chiffre couvert par le secret statistique." data-methode="Recensement agricole 2020 (Agreste) : surface irriguée ÷ SAU des exploitations ayant leur siège dans la commune.">Part de la SAU irriguée</option>
-            <option value="irr_ha" data-desc="Surface irriguée estimée dans la commune." data-methode="{{ c.irr.meta.methode.observe }} Communes sous secret : {{ c.irr.meta.methode.impute_sous_bassin }}">Surface irriguée (ha)</option>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-part_irr" value="part_irr" data-desc="Part de la surface agricole irriguée dans la commune. En gris : chiffre couvert par le secret statistique." data-methode="Recensement agricole 2020 (Agreste) : surface irriguée ÷ SAU des exploitations ayant leur siège dans la commune."><label class="fr-label" for="ind-part_irr">Part de la SAU irriguée</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-irr_ha" value="irr_ha" data-desc="Surface irriguée estimée dans la commune." data-methode="{{ c.irr.meta.methode.observe }} Communes sous secret : {{ c.irr.meta.methode.impute_sous_bassin }}"><label class="fr-label" for="ind-irr_ha">Surface irriguée (ha)</label></div>
             {% endif %}
             {% if c.bes %}
-            <option value="besoin_mis" data-desc="Eau à apporter au maïs, en millimètres, une année moyenne, pour qu'il ne manque pas d'eau." data-methode="{{ c.bes.meta.source }} : besoin des cultures moins pluie utile, médiane des années {{ c.bes.meta.annees[0] }}–{{ c.bes.meta.annees[1] }}.">Besoin du maïs, année médiane (mm)</option>
-            <option value="besoin_mis_p80" data-desc="Même besoin, une année sèche sur cinq." data-methode="{{ c.bes.meta.source }} : 80e centile des années {{ c.bes.meta.annees[0] }}–{{ c.bes.meta.annees[1] }}.">Besoin du maïs, année sèche (mm)</option>
-            <option value="rdt_sec_mis" data-desc="Rendement du maïs sans irrigation, en pourcentage du rendement irrigué : plus il est bas, plus l'irrigation compte." data-methode="{{ c.bes.meta.source }} : rendement relatif calculé avec le coefficient de réponse à l'eau de la FAO.">Maïs sans irrigation (% du rendement)</option>
-            <option value="volume_p80" data-desc="Volume d'eau théorique nécessaire aux cultures irriguées de la commune une année sèche." data-methode="Besoin par culture × surfaces irriguées estimées ; assolement irrigué maïs-soja-sorgho dans les proportions du RPG de la commune.">Volume nécessaire, année sèche</option>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-besoin_mis" value="besoin_mis" data-desc="Eau à apporter au maïs, en millimètres, une année moyenne, pour qu'il ne manque pas d'eau." data-methode="{{ c.bes.meta.source }} : besoin des cultures moins pluie utile, médiane des années {{ c.bes.meta.annees[0] }}–{{ c.bes.meta.annees[1] }}."><label class="fr-label" for="ind-besoin_mis">Besoin du maïs, année médiane (mm)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-besoin_mis_p80" value="besoin_mis_p80" data-desc="Même besoin, une année sèche sur cinq." data-methode="{{ c.bes.meta.source }} : 80e centile des années {{ c.bes.meta.annees[0] }}–{{ c.bes.meta.annees[1] }}."><label class="fr-label" for="ind-besoin_mis_p80">Besoin du maïs, année sèche (mm)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-rdt_sec_mis" value="rdt_sec_mis" data-desc="Rendement du maïs sans irrigation, en pourcentage du rendement irrigué : plus il est bas, plus l'irrigation compte." data-methode="{{ c.bes.meta.source }} : rendement relatif calculé avec le coefficient de réponse à l'eau de la FAO."><label class="fr-label" for="ind-rdt_sec_mis">Maïs sans irrigation (% du rendement)</label></div>
+            <div class="fr-radio-group fr-radio-group--sm"><input type="radio" name="indicateur" id="ind-volume_p80" value="volume_p80" data-desc="Volume d'eau théorique nécessaire aux cultures irriguées de la commune une année sèche." data-methode="Besoin par culture × surfaces irriguées estimées ; assolement irrigué maïs-soja-sorgho dans les proportions du RPG de la commune."><label class="fr-label" for="ind-volume_p80">Volume nécessaire, année sèche</label></div>
             {% endif %}
-          </select>
         </fieldset>
       </div>
     </div>
@@ -35,23 +34,7 @@
       <p class="fr-text--xs fr-mb-0"><strong>Calcul :</strong> <span id="indic-methode"></span></p>
     </div>
 
-    {% call m.depliant("Le périmètre", "périmètre strict, périmètre élargi et sous-bassins") %}
-      <ul class="fr-text--sm">
-        <li><strong>{{ c.per.strict.nom }}</strong> : {{ c.per.strict.surface_km2|n }} km², {{ c.nb.strict }} communes (dont {{ c.nb.strict50 }} à plus de la moitié dans le bassin).</li>
-        <li><strong>{{ c.per.elargi.nom }}</strong> : {{ c.per.elargi.surface_km2|n }} km², {{ c.nb.elargi }} communes.</li>
-      </ul>
-      <p class="fr-text--xs">{{ c.conf.description }}</p>
-      <div class="fr-table tableau-compact fr-mb-0"><table><caption>Sous-bassins</caption>
-        <thead><tr><th>Code</th><th>Sous-bassin</th><th class="num">km² {{ m.source("Surface calculée sur les zones hydrographiques BD Carthage 2017 (Sandre).") }}</th>
-          {% if c.rpg_sb %}<th class="num">Surface PAC (ha) {{ m.source("RPG " ~ c.rpg_sb.meta.annee ~ " (déclarations PAC, IGN) : parcelles rattachées au sous-bassin de leur commune.") }}</th><th class="num">Maïs, soja, sorgho (ha)</th>{% endif %}
-          {% if c.irr %}<th class="num">Irrigué estimé (ha) {{ m.source("Recensement agricole 2020 (Agreste), secret statistique imputé à l'échelle du sous-bassin.") }}</th>{% endif %}
-          {% if c.bes %}<th class="num">Volume net médian (Mm³) {{ m.source(c.bes.meta.source ~ ", années " ~ c.bes.meta.annees[0] ~ "–" ~ c.bes.meta.annees[1] ~ ". " ~ c.bes.meta.definition) }}</th><th class="num">Volume net 1 an sur 5 (Mm³)</th>{% endif %}</tr></thead>
-        <tbody>{% for s in c.sbs %}{% set r = c.rpg_sb.donnees.get(s.code) if c.rpg_sb else None %}<tr data-sb="{{ s.code }}"><td><span class="pastille" data-sb="{{ s.code }}"></span>{{ s.code }}</td><td>{{ s.nom }}</td><td class="num">{{ s.surface_km2|n }}</td>
-          {% if c.rpg_sb %}<td class="num">{{ r.sau_rpg_ha|n if r else '–' }}</td><td class="num">{{ (r.cultures_ete_ha.values()|sum)|n if r else '–' }}</td>{% endif %}
-          {% if c.irr %}{% set q = c.irr.sous_bassins.get(s.code) %}<td class="num">{% if q %}{{ q.irr_ha_est|n }}{% else %}–{% endif %}</td>{% endif %}
-          {% if c.bes %}{% set v = c.bes.sous_bassins.get(s.code) %}<td class="num">{{ (v.volume_m3.mediane/1e6)|n(2) if v else '–' }}</td><td class="num">{{ (v.volume_m3.p80/1e6)|n(2) if v else '–' }}</td>{% endif %}</tr>{% endfor %}</tbody>
-      </table></div>
-      <p class="fr-text--xs fr-mt-1w fr-mb-0">Sources : {{ c.conf.sources|join(' ; ') }}. Fond : Plan IGN (Géoplateforme). {{ c.conf.a_valider }}</p>
-    {% endcall %}
+    <p class="source-export fr-sr-only">{{ c.conf.sources|join(' ; ') }}.</p>
+    <div class="infographie-outils"><button type="button" class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-image-line fr-btn--icon-left" data-export="carte-territoire">Exporter en image</button></div>
   </section>
   {% endif %}

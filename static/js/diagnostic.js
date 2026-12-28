@@ -147,6 +147,80 @@
     });
   }
 
+  /* ---- Graphique en rectangles (treemap) : un rectangle par sous-bassin, découpé par usage ---- */
+  function squarify(items, x, y, w, h) {
+    // items triés par valeur décroissante ; renvoie [{item, x, y, w, h}] (algorithme « squarified », Bruls et al. 2000)
+    var out = [], total = items.reduce(function (a, b) { return a + b.v; }, 0);
+    if (!total) { return out; }
+    var restant = items.slice(), aire = w * h;
+    function pire(ligne, cote) {
+      var s = ligne.reduce(function (a, b) { return a + b.a; }, 0), mx = 0, mn = Infinity;
+      ligne.forEach(function (r) { mx = Math.max(mx, r.a); mn = Math.min(mn, r.a); });
+      return Math.max(cote * cote * mx / (s * s), (s * s) / (cote * cote * mn));
+    }
+    var rects = restant.map(function (it) { return { item: it, a: it.v / total * aire }; });
+    while (rects.length) {
+      var cote = Math.min(w, h), ligne = [rects[0]], i = 1;
+      while (i < rects.length && pire(ligne.concat([rects[i]]), cote) <= pire(ligne, cote)) { ligne.push(rects[i]); i++; }
+      rects = rects.slice(i);
+      var s = ligne.reduce(function (a, b) { return a + b.a; }, 0);
+      if (w >= h) {
+        var lw = s / h, yy = y;
+        ligne.forEach(function (r) { var rh = r.a / lw; out.push({ item: r.item, x: x, y: yy, w: lw, h: rh }); yy += rh; });
+        x += lw; w -= lw;
+      } else {
+        var lh = s / w, xx = x;
+        ligne.forEach(function (r) { var rw = r.a / lh; out.push({ item: r.item, x: xx, y: y, w: rw, h: lh }); xx += rw; });
+        y += lh; h -= lh;
+      }
+    }
+    return out;
+  }
+  function initTreemap(cv) {
+    var data = JSON.parse(cv.dataset.treemap || "[]");
+    cv.style.width = "100%";
+    var dpr = window.devicePixelRatio || 1, W = Math.floor(cv.getBoundingClientRect().width) || 600, H = Math.max(260, Math.round(W * 0.42));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var groupes = data.map(function (g) { return { g: g, v: g.parts.reduce(function (a, b) { return a + b.v; }, 0) }; })
+      .filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    var zones = [], total = groupes.reduce(function (a, b) { return a + b.v; }, 0);
+    squarify(groupes, 0, 0, W, H).forEach(function (r) {
+      var entete = r.h > 40 && r.w > 60 ? 18 : 0;
+      var parts = r.item.g.parts.slice().sort(function (a, b) { return b.v - a.v; });
+      squarify(parts, r.x + 2, r.y + 2 + entete, r.w - 4, r.h - 4 - entete).forEach(function (p) {
+        ctx.fillStyle = p.item.couleur; ctx.fillRect(p.x + 1, p.y + 1, Math.max(0, p.w - 2), Math.max(0, p.h - 2));
+        zones.push({ x: p.x, y: p.y, w: p.w, h: p.h, sb: r.item.g.nom, lib: p.item.lib, v: p.item.v, tot: r.item.v });
+        if (p.w > 70 && p.h > 28) {
+          ctx.fillStyle = "#fff"; ctx.font = "11px Marianne, Arial, sans-serif";
+          ctx.fillText(fmt(Math.round(p.item.v / 1000)) + " milliers m³", p.x + 6, p.y + 16, p.w - 10);
+        }
+      });
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+      if (entete) {
+        ctx.fillStyle = "#161616"; ctx.font = "bold 12px Marianne, Arial, sans-serif";
+        ctx.fillText(r.item.g.nom + " · " + fmt(Math.round(100 * r.item.v / total)) + " %", r.x + 5, r.y + 15, r.w - 10);
+      }
+    });
+    var bulle = document.createElement("div"); bulle.className = "treemap-bulle"; bulle.hidden = true;
+    cv.parentElement.style.position = "relative"; cv.parentElement.appendChild(bulle);
+    cv.addEventListener("mousemove", function (ev) {
+      var b = cv.getBoundingClientRect(), mx = ev.clientX - b.left, my = ev.clientY - b.top;
+      var z = zones.find(function (z) { return mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h; });
+      if (!z) { bulle.hidden = true; return; }
+      bulle.innerHTML = "<strong>" + z.sb + "</strong><br>" + z.lib + " : " + fmt(Math.round(z.v / 1000)) + " milliers de m³ (" +
+        fmt(Math.round(100 * z.v / z.tot)) + " % du sous-bassin)";
+      bulle.style.left = (cv.offsetLeft + mx + 12) + "px"; bulle.style.top = (cv.offsetTop + my + 12) + "px"; bulle.hidden = false;
+    });
+    cv.addEventListener("mouseleave", function () { bulle.hidden = true; });
+    // légende des usages sous le graphique
+    var vus = {}, leg = document.createElement("p"); leg.className = "carte-diag-legende";
+    data.forEach(function (g) { g.parts.forEach(function (p) { vus[p.lib] = p.couleur; }); });
+    leg.innerHTML = Object.keys(vus).map(function (k) { return "<span><span class='pastille-couche' style='background:" + vus[k] + ";border-radius:2px'></span>" + k + "</span>"; }).join("");
+    cv.insertAdjacentElement("afterend", leg);
+  }
+
   /* ---- Export PNG ---- */
   function telecharger(canvas, nom) {
     try {
@@ -198,6 +272,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".carte-diag[data-conf]").forEach(initCarte);
+    document.querySelectorAll("canvas[data-treemap]").forEach(initTreemap);
     document.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-export]");
       if (!b) { return; }

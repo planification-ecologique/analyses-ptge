@@ -564,7 +564,7 @@ _TECH = [
     (re.compile(r"Repris du (?:gabarit|démonstrateur) \(valeur générique\) ?: ?à valider pour "), "Valeur générique, à valider pour "),
     (re.compile(r"[;,]?\s*voir docs/[\w./-]+"), ""),
     (re.compile(r"\s*\((?:outils|docs)/[\w./-]+\)"), ""),
-    (re.compile(r"\s*:?\s*\b(?:outils|docs)/[\w./-]+"), ""),
+    (re.compile(r"\s*:?\s*(?<![/\w\"'=])(?:outils|docs)/[\w./-]+"), ""),     # jamais une adresse de lien (/outils/…)
     (re.compile(r"(?:référentiel|méthode) app_cout_irrigation_v3"), "référentiel national des coûts de l'irrigation"),
     (re.compile(r"app_cout_irrigation_v3"), "référentiel national des coûts de l'irrigation"),
     (re.compile(r"table Grist Referentiel_irrigation"), "référentiel des coûts de l'irrigation, dans Grist"),
@@ -902,11 +902,7 @@ def maj_etapes():
 @app.route("/outils")
 def outils():
     from moteur import boite_outils as BO
-    biblio = {}
-    for r in BO.RUBRIQUES:
-        for x in r["docs"]:
-            biblio.setdefault(x["titre"], dict(x, rubriques=[]))["rubriques"].append(r["titre"])
-    return render_template("outils.html", page="outils", espace="outils", BO=BO, biblio=list(biblio.values()))
+    return render_template("outils.html", page="outils", espace="outils", BO=BO)
 
 
 @app.route("/outils/annuaire")
@@ -930,17 +926,18 @@ def outils_annuaire():
 @app.route("/outils/<r>")
 def outils_rubrique(r):
     from moteur import boite_outils as BO
-    if r == "methode":
-        return render_template("outils_methode.html", page="outils_methode", espace="outils")
+    if r in ("methode", "bibliotheque"):        # anciennes pages : le schéma et les documents sont dans chaque thème
+        return redirect(url_for("outils_rubrique", r="socioeco") + ("#schema" if r == "methode" else ""))
     rub = next((x for x in BO.RUBRIQUES if x["id"] == r), None)
     if not rub:
         abort(404)
     cat = None
     if rub.get("catalogue"):
-        from moteur import catalogue_national as CN
-        cat = {}
-        for t in CN.TYPES:
-            cat.setdefault(BO.DOMAINES.get(t.get("Domaine"), t.get("Domaine")), []).append(t)
+        # Valeurs nationales seulement (page publique) : ni action du programme local, ni adaptation locale, ni marge simulée
+        from moteur import catalogue as CAT
+        types, _ = catalogue_national()
+        cat = CAT.construire(D()["leviers"], [], GI.litterature_leviers(), D()["cultures"], {"annees": {"mediane": {"types": {}}}},
+                             {}, param_levier, types=types, rattachement={})
     return render_template("outils_rubrique.html", page="outils_" + r, espace="outils", BO=BO, rub=rub, cat=cat)
 
 
@@ -991,6 +988,32 @@ def _carte(couches, wms=(), titre="", source=""):
 def _pts_nodaux(d):
     pts = list(((d or {}).get("hydrometrie") or {}).get("points_nodaux") or [])
     return pts
+
+
+def _chiffres_agri(d, u, carte):
+    """Chiffres clés du focus agriculture : cheptel, surface déclarée à la PAC, part irriguée estimée, prélèvements d'irrigation.
+    Un chiffre sans source nationale ouverte reste affiché « – » (goutte grise), jamais estimé."""
+    ext = d.get("extraction") or ""
+    nb = lambda x, dec=0: f"{x:,.{dec}f}".replace(",", "\u202f").replace(".", ",")
+    out = [{"valeur": "–", "libelle": "unités gros bétail (UGB)", "nature": "manquante",
+            "meta": {"source": "Non disponible : le cheptel communal du recensement agricole 2020 est en grande partie sous secret statistique, "
+                               "et aucun jeu national ouvert ne le donne à l'échelle du périmètre (voir l'encadré « Cheptel » ci-dessous)",
+                     "extraction": ""}}]
+    sau = None
+    if carte and carte.get("rpg_sb"):
+        sau = sum(v.get("sau_rpg_ha") or 0 for v in carte["rpg_sb"]["donnees"].values())
+        out.append({"valeur": nb(sau) + " ha", "libelle": f"de surface agricole déclarée à la PAC (RPG {carte['rpg_sb']['meta']['annee']})",
+                    "nature": "observee", "meta": {"source": carte["rpg_sb"]["meta"]["source"] + ". Parcelles déclarées, rattachées aux sous-bassins du périmètre ; "
+                                                   "diffère de la SAU du recensement agricole (exploitations non déclarantes, rattachement au siège)", "extraction": ext}})
+    if carte and carte.get("irr") and sau:
+        irr = sum(v.get("irr_ha_est") or 0 for v in carte["irr"]["sous_bassins"].values())
+        out.append({"valeur": nb(100 * irr / sau, 1) + " %", "libelle": f"de cette surface irriguée, soit {nb(irr)} ha",
+                    "nature": "estimee", "meta": {"source": "Estimation : part de la SAU irriguée au recensement agricole 2020 (Agreste, jeu TACCT) appliquée aux surfaces PAC "
+                                                  "des communes ; communes sous secret statistique imputées. " + carte["irr"]["meta"].get("avertissement", ""), "extraction": ext}})
+    if u and u.get("par_usage"):
+        v = u["par_usage"][u["annee"]].get("IRR", 0)
+        out.append({"valeur": nb(v / 1e6, 1) + " Mm³", "libelle": f"prélevés pour l'irrigation en {u['annee']} (déclarés)", "nature": "observee", "meta": u["meta"]})
+    return out
 
 
 def _diagnostic_ctx(onglet, d):
@@ -1067,16 +1090,21 @@ def _diagnostic_ctx(onglet, d):
         u = DG.usages(d)
         ctx["u"] = u
         if u:
-            lib = lambda c: u["libelles"].get(c, c)
+            lib = lambda c: u["libelles"].get(c, c).split(" (")[0]      # libellés courts dans les graphiques
             a = u["annee"]
             ctx["g_repartition"] = graphique("doughnut", [lib(c) for c in u["codes"]], [{"data": [round(u["par_usage"][a].get(c, 0) / 1e6, 2) for c in u["codes"]],
-                                             "backgroundColor": [DG.COULEURS_USAGES.get(c, "#929292") for c in u["codes"]]}], ratio=1.7,
-                                             extra={"plugins": {"legend": {"display": True, "position": "right"}}})
+                                             "backgroundColor": [DG.COULEURS_USAGES.get(c, "#929292") for c in u["codes"]]}], ratio=1.25,
+                                             extra={"plugins": {"legend": {"display": True, "position": "bottom"}}})
             ctx["g_evolution"] = graphique("bar", u["annees"], [{"label": lib(c), "data": [round(u["par_usage"][x].get(c, 0) / 1e6, 2) for x in u["annees"]],
-                                           "backgroundColor": DG.COULEURS_USAGES.get(c, "#929292")} for c in u["codes"]], empile=True, titre_y="Mm³", ratio=2.4)
+                                           "backgroundColor": DG.COULEURS_USAGES.get(c, "#929292")} for c in u["codes"]], empile=True, titre_y="Mm³", ratio=1.25)
             mil = ["superficiel", "souterrain", "non renseigné"]
             ctx["g_milieu"] = None if not u["par_milieu"] else graphique("bar", u["annees"], [{"label": m_.capitalize(), "data": [round(u["par_milieu"][x].get(m_, 0) / 1e6, 2) for x in u["annees"]],
-                                        "backgroundColor": c_} for m_, c_ in zip(mil, ["#0063CB", "#A558A0", "#CECECE"])], empile=True, titre_y="Mm³", ratio=2.4)
+                                        "backgroundColor": c_} for m_, c_ in zip(mil, ["#0063CB", "#A558A0", "#CECECE"])], empile=True, titre_y="Mm³", ratio=1.25)
+            noms_sb = (d.get("perimetre") or {}).get("sous_bassins") or {}
+            ctx["treemap_sb"] = [{"nom": ("hors sous-bassins" if s_ == "hors" else f"{s_} · {noms_sb.get(s_, '')}".strip(" ·")),
+                                  "parts": [{"lib": lib(c), "v": round(v_.get(c, 0)), "couleur": DG.COULEURS_USAGES.get(c, "#929292")}
+                                            for c in u["codes"] if v_.get(c, 0) > 0]}
+                                 for s_, v_ in sorted(u["sous_bassins"].items(), key=lambda x: -sum(x[1].values())) if sum(v_.values()) > 0]
             ctx["g_industrie"] = graphique("bar", [x for x, _ in u["industrie"]], [{"label": "Industrie et activités économiques", "data":
                                            [round(v / 1e6, 3) for _, v in u["industrie"]], "backgroundColor": "#C3992A"}], titre_y="Mm³", legende=False, ratio=2.8)
             ctx["carte_prel"] = _carte([{"nom": "prelevements", "lib": "Points de prélèvement déclarés, par usage", "type": "points", "cat": "usage",
@@ -1097,6 +1125,7 @@ def _diagnostic_ctx(onglet, d):
                                          "info": [["nom", ""], ["part_irr_sau", "% de la SAU irriguée"]], "visible": False, "groupe": "agri"}],
                                        titre="Orientations agricoles des communes", source=DG.source(d["agriculture"]["meta"]))
         ctx["carte"] = contexte_carte()
+        ctx["chiffres_agri"] = _chiffres_agri(d, u, ctx["carte"])
         ctx["types"] = D()["types"] if not accueil_mod.gabarit_fictif(D()) else []
         rep_ = accueil_mod.reperes(D(), g.ref, service.calculer(D(), etat()))
         ctx["bloc_agri"] = next((b for b in rep_ if b["id"] == "agriculture"), None)

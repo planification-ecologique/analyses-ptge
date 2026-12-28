@@ -70,9 +70,8 @@
     <button class="fr-btn--close fr-btn" aria-controls="modal-menu" title="Fermer">Fermer</button>
     <nav class="fr-nav" id="navigation" role="navigation" aria-label="Menu principal"><ul class="fr-nav__list">
       {% if espace == 'outils' %}
-        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils') }}" {% if page == 'outils' %}aria-current="page"{% endif %}>Centre de ressources</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils') }}" {% if page == 'outils' %}aria-current="page"{% endif %}>Thèmes</a></li>
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils_annuaire') }}" {% if page == 'outils_annuaire' %}aria-current="page"{% endif %}>Annuaire des acteurs</a></li>
-        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils_rubrique', r='methode') }}" {% if page == 'outils_methode' %}aria-current="page"{% endif %}>La méthode INRAE en schéma</a></li>
       {% endif %}
       {% if espace == 'boussole' %}
         {# ANALYSE en sept parties calquées sur le guide INRAE 2019 ; chacune ouvre sa synthèse puis les rubriques qui la traitent #}

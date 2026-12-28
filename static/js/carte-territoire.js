@@ -1,6 +1,5 @@
-/* Carte du territoire du PTGE (Leaflet + fond Plan IGN).
-   Couches : périmètre strict / élargi, sous-bassins, communes.
-   Les couches d'indicateurs s'ajouteront au contrôle des couches. */
+/* Carte « Irrigation » du Diagnostic (Leaflet + fond Plan IGN) : contour du périmètre et indicateur communal choisi
+   par boutons radio (un seul à la fois), comme les autres cartes du module ; exportable en PNG (diagnostic.js). */
 (function () {
   "use strict";
   var conf = window.CARTE_TERRITOIRE;
@@ -10,45 +9,22 @@
   var URL_IGN = "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile" +
     "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM" +
     "&FORMAT=image/png&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}";
-  var PALETTE = ["#000091", "#18753C", "#C3992A", "#CE614A", "#6A6AF4", "#009081",
-                 "#A558A0", "#7F7F7F", "#3A55D1", "#B34000", "#68A532", "#E4794A"];
 
-  var carte = L.map(el, { keyboard: true });
+  var carte = L.map(el, { keyboard: true, preferCanvas: true, zoomSnap: 0.25 });
+  el._carte = carte;
+  el._conf = { titre: "Irrigation", source: (document.querySelector("#t-carte ~ .source-export") || {}).textContent || "" };
+  el._actives = [];
   L.tileLayer(URL_IGN, { minZoom: 6, maxZoom: 16, attribution: "Plan IGN – Géoplateforme · Sandre" }).addTo(carte);
   carte.attributionControl.setPrefix("");
 
-  var couleurs = {};
-  function couleurSb(code) {
-    if (!(code in couleurs)) { couleurs[code] = PALETTE[Object.keys(couleurs).length % PALETTE.length]; }
-    return couleurs[code];
-  }
   function fmt(v, d) { return Number(v).toLocaleString("fr-FR", { maximumFractionDigits: d || 0 }); }
 
-  var controle = L.control.layers(null, {}, { collapsed: false }).addTo(carte);
-
   fetch(conf.perimetre).then(function (r) { return r.json(); }).then(function (geo) {
-    var sb = L.geoJSON(geo, {
-      filter: function (f) { return f.properties.nature === "sous_bassin"; },
-      style: function (f) { return { color: "#fff", weight: 1, fillColor: couleurSb(f.properties.code), fillOpacity: 0.28 }; },
-      onEachFeature: function (f, l) {
-        l.bindTooltip("<strong>" + f.properties.code + "</strong> " + f.properties.nom + "<br>" + fmt(f.properties.surface_km2) + " km²", { sticky: true });
-      }
-    }).addTo(carte);
-    var elargi = L.geoJSON(geo, {
-      filter: function (f) { return f.properties.code === "elargi"; },
-      style: { color: "#C3992A", weight: 2.5, dashArray: "6 5", fill: false }, interactive: false
-    }).addTo(carte);
     var strict = L.geoJSON(geo, {
       filter: function (f) { return f.properties.code === "strict"; },
-      style: { color: "#161616", weight: 3, fill: false }, interactive: false
+      style: { color: "#161616", weight: 2.5, fill: false }, interactive: false
     }).addTo(carte);
-    controle.addOverlay(strict, "Périmètre strict (bassin versant)");
-    controle.addOverlay(elargi, "Périmètre élargi (+ Saint-Martory)");
-    controle.addOverlay(sb, "Sous-bassins");
-    carte.fitBounds(elargi.getBounds(), { padding: [10, 10] });
-    document.querySelectorAll(".pastille[data-sb]").forEach(function (p) {
-      p.style.background = couleurSb(p.getAttribute("data-sb"));
-    });
+    carte.fitBounds(strict.getBounds(), { padding: [10, 10] });
   });
 
   /* ---- Indicateurs par commune (choroplèthe) ---- */
@@ -76,7 +52,7 @@
     volume_p80: { src: "bes", lib: "Volume net théorique, 1 année sur 5", unite: "milliers de m³", f: function (r) {
       return r.volume_m3 ? r.volume_m3.p80 / 1000 : null; } }
   };
-  var rpg = null, irr = null, bes = null, communes = null, legende = null;
+  var rpg = null, irr = null, bes = null, communes = null;
   function source(ind) {
     if (ind.src === "irr") { return irr && irr.communes; }
     if (ind.src === "bes") { return bes && bes.communes; }
@@ -96,7 +72,8 @@
 
   function afficher(cle) {
     if (!communes) { return; }
-    if (legende) { carte.removeControl(legende); legende = null; }
+    var zone = document.getElementById("carte-territoire-legende");
+    if (zone) { zone.innerHTML = ""; }
     var ind = INDICATEURS[cle];
     var donnees = ind && source(ind);
     if (!ind || !donnees) {
@@ -118,23 +95,33 @@
     });
     if (!carte.hasLayer(communes)) { communes.addTo(carte); }
     communes.bringToFront();
-    legende = L.control({ position: "bottomright" });
-    legende.onAdd = function () {
-      var d = L.DomUtil.create("div", "legende-carte");
-      var lib = ["0", "> 0 – " + fmt(s[0], 1), fmt(s[0], 1) + " – " + fmt(s[1], 1), fmt(s[1], 1) + " – " + fmt(s[2], 1), "> " + fmt(s[2], 1)];
-      var html = "<strong>" + ind.lib + "</strong> (" + ind.unite + ")<br>";
-      for (var i = 0; i < 5; i++) { html += '<i style="background:' + BLEUS[i] + '"></i>' + lib[i] + "<br>"; }
-      var vide = ind.secret ? '<i style="background:#BBBBBB"></i>secret statistique' : '<i style="background:#fff;border:1px solid #999"></i>sans donnée';
-      var src = ind.src === "irr" ? "RA 2020 (Agreste) et RPG " + irr.meta.annee_rpg
-        : ind.src === "bes" ? bes.meta.source_court + " " + bes.meta.annees[0] + "–" + bes.meta.annees[1] : "RPG " + rpg.meta.annee;
-      d.innerHTML = html + vide + '<br><span class="src">' + src + " · quartiles des valeurs non nulles</span>";
-      return d;
-    };
-    legende.addTo(carte);
+    var lib = ["0", "> 0 – " + fmt(s[0], 1), fmt(s[0], 1) + " – " + fmt(s[1], 1), fmt(s[1], 1) + " – " + fmt(s[2], 1), "> " + fmt(s[2], 1)];
+    var src = ind.src === "irr" ? "RA 2020 (Agreste) et RPG " + irr.meta.annee_rpg
+      : ind.src === "bes" ? bes.meta.source_court + " " + bes.meta.annees[0] + "–" + bes.meta.annees[1] : "RPG " + rpg.meta.annee;
+    var h = "<p class='fr-mb-1v'>" + ind.lib + " (" + ind.unite + ") : ";
+    for (var i = 0; i < 5; i++) { h += "<span><i class='pastille-couche' style='background:" + BLEUS[i] + ";border-radius:2px'></i>" + lib[i] + "</span>"; }
+    h += ind.secret ? "<span><i class='pastille-couche' style='background:#BBBBBB;border-radius:2px'></i>secret statistique</span>"
+                    : "<span><i class='pastille-couche' style='background:#fff;border:1px solid #999;border-radius:2px'></i>sans donnée</span>";
+    if (zone) { zone.innerHTML = h + "</p><p class='fr-mb-0'>" + src + " · classes : quartiles des valeurs non nulles</p>"; }
   }
 
-  var choix = document.getElementById("indicateur");
-  if (choix) { choix.addEventListener("change", function () { afficher(choix.value); }); }
+  var boite = document.getElementById("indicateur");
+  var choix = {
+    get value() { var r = boite && boite.querySelector("input[name=indicateur]:checked"); return r ? r.value : ""; }
+  };
+  function legendeTexte() {
+    var r = boite && boite.querySelector("input[name=indicateur]:checked");
+    if (!r) { return; }
+    var lab = boite.querySelector("label[for='" + r.id + "']");
+    document.getElementById("indic-titre").textContent = lab ? lab.textContent : "";
+    document.getElementById("indic-desc").textContent = r.dataset.desc || "";
+    document.getElementById("indic-methode").textContent = r.dataset.methode || "";
+    el._actives = [{ _lib: lab ? lab.textContent : r.value }];
+  }
+  if (boite) {
+    boite.addEventListener("change", function () { legendeTexte(); afficher(choix.value); });
+    legendeTexte();
+  }
 
   fetch(conf.communes).then(function (r) { return r.json(); }).then(function (geo) {
     communes = L.geoJSON(geo, {
@@ -165,7 +152,6 @@
         }, { sticky: true });
       }
     });
-    controle.addOverlay(communes, "Communes");
     if (choix && choix.value) { afficher(choix.value); }
   });
 

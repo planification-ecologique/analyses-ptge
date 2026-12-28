@@ -534,3 +534,22 @@ a.rubrique-carte:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb
 .schema-panneau { border: 1px solid #DDD; border-radius: 10px; padding: 1.5rem; margin-top: 1rem; }
 .agora-intro { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; background: #FEF7DA; border-radius: 10px; }
 .agora-intro .module-icone { display: inline-flex; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: #716043; color: #fff; align-items: center; justify-content: center; }
+
+/* Diagnostic › Usages (29/12) : trois graphiques sur une ligne, treemap, exploitations types en cartes */
+.ligne-graphes > [class*="fr-col"] > .infographie { height: 100%; }
+.treemap { display: block; width: 100%; }
+.treemap-bulle { position: absolute; z-index: 5; background: #fff; border: 1px solid #929292; padding: .35rem .5rem; font-size: .75rem; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); max-width: 18rem; }
+.chiffres-4 { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.types-diag { display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: .75rem; }
+@media (max-width: 62em) { .types-diag { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.type-diag { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; min-height: 11rem; border: 1px solid var(--border-default-grey); background: #fff;
+  background-image: none; color: var(--text-default-grey); font-size: .85rem; line-height: 1.35; text-decoration: none; }
+.type-diag:hover, .type-diag:focus { background: #E3F3E8; border-color: #18753C; }
+.type-diag .type-id { font-size: 1.4rem; font-weight: 700; color: #18753C; }
+.type-diag .type-nom { font-weight: 700; font-size: .95rem; margin-bottom: .25rem; }
+.type-diag .type-statut { margin-top: auto; color: var(--text-mention-grey); }
+@media print { .treemap-bulle { display: none; } }
+.vulga-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.vulga-carte { background: #F5F5FE; padding: 1rem 1.25rem; }
+.vulga-titre { font-weight: 700; margin-bottom: .4rem; }
+.ligne-graphes { margin-bottom: 1rem; }

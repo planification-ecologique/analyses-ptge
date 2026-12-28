@@ -26,6 +26,11 @@
       }
     });
   });
+  // Arrivée depuis le Diagnostic (#type-T1) : ouvre la fiche du type demandé
+  if (location.hash.indexOf("#type-") === 0) {
+    var cible = document.querySelector(".type-carte[data-type='" + decodeURIComponent(location.hash.slice(6)).replace(/'/g, "") + "']");
+    if (cible) { cible.click(); }
+  }
   // Indicateurs « aujourd'hui → sans projet » : explication sous la grille
   document.querySelectorAll(".barre-carte").forEach(function (b) {
     b.addEventListener("click", function () {

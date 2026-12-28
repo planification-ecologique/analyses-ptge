@@ -17,22 +17,34 @@
   <p class="fr-text--xs">Étapes de la démarche selon le <a href="https://www.gesteau.fr/ptge" target="_blank" rel="noopener">centre de ressources Gest'eau</a>.</p>
   {% endif %}
 
-  {% if rub.exemple %}<div class="fr-callout fr-mb-3w"><h3 class="fr-callout__title">Exemple : {{ rub.exemple[0] }}</h3><p class="fr-callout__text">{{ rub.exemple[1] }}</p></div>{% endif %}
+  {% if rub.vulgarisation or rub.schema %}
+  <h2 class="fr-h4 fr-mt-3w" id="vulgarisation"><span class="fr-icon-lightbulb-line" aria-hidden="true"></span> Pour comprendre</h2>
+  {% if rub.vulgarisation %}<div class="vulga-grille fr-mb-3w">{% for t, x in rub.vulgarisation %}
+    <div class="vulga-carte"><p class="vulga-titre">{{ t }}</p><p class="fr-text--sm fr-mb-0">{{ x }}</p></div>{% endfor %}</div>{% endif %}
+  {% if rub.schema %}<h3 class="fr-h5" id="schema">La méthode INRAE en sept phases</h3>
+  <p class="fr-text--sm">Cliquez sur une phase pour voir la question qu'elle traite et ce que recommande le guide. Chaque scénario est comparé au scénario « sans projet », jamais à la situation actuelle.</p>
+  {% include "_schema_inrae.html" %}{% endif %}
   {% if rub.liens %}<ul class="fr-btns-group fr-btns-group--inline-md fr-mb-3w">{% for c, a, l in rub.liens %}<li><a class="fr-btn fr-btn--secondary" href="{{ url_for(c, **a) }}">{{ l }}</a></li>{% endfor %}</ul>{% endif %}
-
-  {% if cat %}
-  <h2 class="fr-h4">Catalogue des types d'actions</h2>
-  <p class="fr-text--sm">Catalogue national, première version tirée du programme Garonne Amont 2020 et des leviers de TERRITEAU : <strong>à vérifier</strong>.</p>
-  {% for dom, lst in cat.items() %}
-  <h3 class="fr-h6 fr-mt-3w">{{ dom }}</h3>
-  <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">{{ dom }}</caption>
-    <thead><tr><th>Action</th><th>Effet sur l'eau</th><th>Effets économiques</th><th>Financeurs habituels</th></tr></thead>
-    <tbody>{% for t in lst %}<tr><td><strong>{{ t.Libelle }}</strong><br><span class="fr-text--xs">{{ t.Nature }} · {{ t.Description }}</span></td>
-      <td class="fr-text--sm">{{ t.Effet_eau }}</td><td class="fr-text--sm">{{ t.Effet_economique }}</td><td class="fr-text--xs">{{ t.Financeurs }}{% if t.Dispositifs %}<br><em>{{ t.Dispositifs }}</em>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-  {% endfor %}
   {% endif %}
 
-  <h2 class="fr-h4 fr-mt-3w">Documents de référence</h2>
+  {% if rub.exemple %}
+  <h2 class="fr-h4 fr-mt-3w"><span class="fr-icon-map-pin-2-line" aria-hidden="true"></span> Un exemple</h2>
+  <div class="fr-callout fr-mb-3w"><h3 class="fr-callout__title">{{ rub.exemple[0] }}</h3><p class="fr-callout__text fr-text--md">{{ rub.exemple[1] }}</p>
+    {% if rub.exemple[2] and rub.exemple[2].url %}<p class="fr-text--sm fr-mt-1w fr-mb-0">{{ rub.exemple[2].auteur }}{% if rub.exemple[2].annee %}, {{ rub.exemple[2].annee }}{% endif %} :
+      <a href="{{ rub.exemple[2].url }}" target="_blank" rel="noopener">lire le document</a></p>{% endif %}</div>
+  {% endif %}
+
+  {% if cat %}
+  <h2 class="fr-h4 fr-mt-3w" id="catalogue"><span class="fr-icon-list-check" aria-hidden="true"></span> Catalogue des leviers et des types d'actions</h2>
+  <p class="fr-text--sm">Référentiel national (Grist) : pour chaque type d'action, ce qu'il recouvre, ses coûts et ses effets sur l'eau quand ils sont documentés,
+    ses effets économiques et ses financeurs habituels. Valeurs nationales, <strong>à vérifier</strong> ; chaque PTGE les adapte dans l'Agora (partie 3).</p>
+  {% set catalogue = cat %}{% set catalogue_public = True %}
+  {% include "_catalogue_leviers.html" %}
+  {% endif %}
+
+  <h2 class="fr-h4 fr-mt-3w"><span class="fr-icon-book-2-line" aria-hidden="true"></span> Documents de référence</h2>
+  <p class="fr-text--xs">Les résumés « lu par le SGPE » sont des analyses de la base documentaire du SGPE (décembre 2026) ; les passages entre guillemets sont des citations.</p>
   <ul class="docs-liste">{% for x in rub.docs %}{% include "_doc_ref.html" %}{% endfor %}</ul>
 </div>
 {% endblock %}
+{% block scripts %}{% if cat %}<script src="{{ url_for('static', filename='js/analyse.js') }}"></script>{% endif %}{% endblock %}
