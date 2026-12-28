@@ -44,11 +44,11 @@ TYPES: List[Dict[str, str]] = [
     # --- irrigation
     {"Code": "IRR_CONSEIL", "Domaine": "irrigation", "Libelle": "Conseil et diagnostics d'économies d'eau agricoles", "Nature": "économie d'eau",
      "Usage": "irrigation", "Description": "Observatoire des pratiques, diagnostics d'exploitation, réseaux d'agriculteurs et de conseillers.",
-     "Effet_eau": "Prépare et accélère l'adoption des autres leviers.", "Effet_economique": "Coût d'animation ; gains indirects.",
+     "Effet_eau": "Prépare et accélère l'adoption des autres leviers.", "Effet_economique": "Coût d'animation ; gains indirects. Repère : en Adour-Garonne, le conseil collectif en irrigation (bulletins des chambres d'agriculture) coûte en moyenne 2,5 € pour 1 000 m³ prélevés (0,7 à 5,4 selon les départements), soit 67 € par irrigant et par an (37 à 122) (Solagro pour l'agence de l'eau Adour-Garonne, 2018, fiche action 1, p. 5).",
      "Financeurs": f"{_AE}, Région, chambres d'agriculture", "Dispositifs": "Animation agricole de l'agence de l'eau, FEADER (conseil)"},
     {"Code": "IRR_PILOTAGE", "Domaine": "irrigation", "Libelle": "Pilotage de l'irrigation", "Nature": "économie d'eau", "Usage": "irrigation",
      "Levier": "pilotage", "Description": "Sondes, bilans hydriques et outils d'aide à la décision pour apporter la juste dose au bon moment.",
-     "Effet_eau": "Baisse des apports sans perte de rendement.", "Effet_economique": "Équipement et abonnement ; économies d'eau et d'énergie.",
+     "Effet_eau": "Baisse des apports sans perte de rendement.", "Effet_economique": "Équipement et abonnement ; économies d'eau et d'énergie. Repères : sondes tensiométriques 3 à 10 €/ha/an, sondes capacitives 8 à 32 €/ha/an (25 ha de maïs pilotés par un jeu de sondes, amortissement sur 5 ans) ; conseil collectif 67 € par irrigant et par an en moyenne (Solagro pour l'agence de l'eau Adour-Garonne, 2018, fiche action 1, p. 5 et 8).",
      "Financeurs": f"{_AE}, Région (FEADER)", "Dispositifs": "Aides aux investissements hydro-économes"},
     {"Code": "IRR_MATERIEL", "Domaine": "irrigation", "Libelle": "Matériel d'irrigation plus efficient", "Nature": "économie d'eau",
      "Usage": "irrigation", "Levier": "efficience",
@@ -99,7 +99,7 @@ TYPES: List[Dict[str, str]] = [
      "Conditions": "Volumes substitués, engagements de sobriété et analyse économique et financière (instruction PTGE)."},
     {"Code": "STK_REUT", "Domaine": "stockage", "Libelle": "Réutilisation des eaux usées traitées", "Nature": "substitution", "Usage": "tous usages",
      "Levier": "reut", "Description": "Eaux usées traitées utilisées pour l'irrigation ou l'arrosage d'espaces verts.",
-     "Effet_eau": "Substitution d'une partie des prélèvements ; moins d'eau rendue au milieu à l'aval.", "Effet_economique": "Traitement complémentaire et réseau.",
+     "Effet_eau": "Substitution d'une partie des prélèvements ; moins d'eau rendue au milieu à l'aval.", "Effet_economique": "Traitement complémentaire et réseau. Repères : coût minimal de 0,25 à 0,80 €/m³ selon l'INRAE, jusqu'à 5 à 6 €/m³ ; prix de l'eau issue de la REUT pour l'irrigation estimé entre 0,8 et 1 €/m³ par le CGAAER (2022), contre 0,05 à 0,20 €/m³ pour l'eau brute ; à Gruissan, prix de vente fixé à 0,46 €/m³ pour un coût d'investissement de 0,70 €/m³ (mission CGAAER-IGAS-IGEDD n° 23059, juillet 2023, p. 21 et 31 du PDF).",
      "Financeurs": f"{_AE}, collectivités", "Dispositifs": "Appels à projets sobriété et réutilisation"},
     {"Code": "STK_RECHARGE", "Domaine": "stockage", "Libelle": "Recharge de nappe", "Nature": "solution fondée sur la nature", "Usage": "tous usages",
      "Description": "Infiltration des eaux de crue ou pluviales pour recharger les nappes.",
@@ -126,7 +126,7 @@ TYPES: List[Dict[str, str]] = [
      "Effet_eau": "Indirect : décisions mieux fondées.", "Effet_economique": "Coût de suivi.", "Financeurs": f"{_AE}, État, collectivités", "Dispositifs": "—"},
     {"Code": "GOUV_TARIF", "Domaine": "gouvernance", "Libelle": "Tarification incitative de l'eau", "Nature": "gouvernance et animation",
      "Usage": "irrigation", "Levier": "tarification", "Description": "Tarif ou redevance progressifs pour inciter à la sobriété.",
-     "Effet_eau": "Baisse des consommations selon l'élasticité au prix.", "Effet_economique": "Transfert entre usagers et gestionnaire.",
+     "Effet_eau": "Baisse des consommations selon l'élasticité au prix.", "Effet_economique": "Transfert entre usagers et gestionnaire. Repères : élasticité-prix de la demande d'eau potable de -0,1 à -0,6 dans les études françaises (une hausse de prix de 10 % réduit la consommation de 1 à 6 %) ; pour l'eau agricole, élasticité « très variable selon les contextes » mais pouvant être significative ; redevance pour prélèvement de 0,85 à 2,57 c€/m³ selon les bassins, jugée insuffisante pour inciter aux économies (CGDD, 2025, « Le prix de l'eau », p. 2 et 7 du PDF).",
      "Financeurs": "sans objet", "Dispositifs": "—"},
 ]
 
