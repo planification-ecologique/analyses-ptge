@@ -1,0 +1,11 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose*.yml
+render.yaml
+**/__pycache__
+.env
+etat
+docs
+tests
