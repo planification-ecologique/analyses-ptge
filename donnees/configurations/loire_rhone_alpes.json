@@ -73,14 +73,52 @@
   "masses_eau_etat_moyen_ou_mauvais": null,
   "zones_humides_ha": null
  },
- "eau_note": "Tarifs des réseaux collectifs à obtenir (canal du Forez notamment, à vérifier).",
+ "eau_note": "Tarifs du SMIF aux ASA du canal du Forez non disponibles : coût de l'eau du type T2 = référentiel générique ASA (irrigation_v3), à remplacer.",
  "typologie": {
   "T2": [],
   "T1": [
    "K06",
    "K07"
   ],
-  "note": "Réseau collectif non représenté : T2 absent. L'étude HMUC (fiche UG 11) décrit le canal du Forez (≈ 6 300 ha irrigués par une vingtaine d'ASA) : sa représentation en T2 est PROPOSÉE, à valider car elle change les résultats. T1 = plaine du Forez (K06, K07) ; T3 = Aix, Roannais et marges."
+  "note": "T2 = irrigants des 35 communes desservies par le canal du Forez (SMIF, ≈ 6 300 ha irrigués selon l'HMUC ; validé par l'utilisatrice le 28/12/2026). T1 = reste de la plaine du Forez (K06, K07) ; T3 = Aix, Roannais et marges ; T4 = élevages irrigants (maïs fourrage et prairies irriguées).",
+  "T2_communes": [
+   "42005",
+   "42020",
+   "42021",
+   "42022",
+   "42030",
+   "42037",
+   "42038",
+   "42041",
+   "42046",
+   "42075",
+   "42105",
+   "42108",
+   "42130",
+   "42134",
+   "42136",
+   "42147",
+   "42150",
+   "42151",
+   "42174",
+   "42179",
+   "42180",
+   "42211",
+   "42219",
+   "42221",
+   "42228",
+   "42256",
+   "42269",
+   "42279",
+   "42285",
+   "42290",
+   "42299",
+   "42304",
+   "42313",
+   "42315",
+   "42324"
+  ],
+  "source_T2": "Communes « sur le SMIF » de l'annexe 4 de l'étude de la Chambre d'agriculture de la Loire (déc. 2023), lue par extraction du tableau du PDF : 35 communes, liste à vérifier avec le Syndicat mixte d'irrigation du Forez."
  },
  "noms_types": {
   "T1": [
@@ -94,8 +132,8 @@
    "Pompage sur cours d'eau"
   ],
   "T2": [
-   "(absent)",
-   "(absent)",
+   "Irrigants du canal du Forez (ASA du SMIF)",
+   "Canal du Forez",
    "asa",
    {
     "Enrouleur-canon": 1.0
@@ -113,8 +151,8 @@
    "Retenue collinaire"
   ],
   "T4": [
-   "Polyculture-élevage avec maïs irrigué",
-   "Polyculture-élevage",
+   "Élevage irrigant (maïs fourrage et prairies irriguées)",
+   "Élevage irrigant",
    "individuel",
    {
     "Enrouleur-canon": 1.0
@@ -804,5 +842,13 @@
    "industrie": 4.19,
    "abreuvement": 6.17
   }
+ },
+ "assolement_irrigue_ra2020": {
+  "mais_fourrage_ha": 5004,
+  "prairie_ha": 4315,
+  "cereales_ha": 4602,
+  "total_ha": 14878,
+  "source": "Recensement agricole 2020, surfaces irriguées du SAGE Loire en Rhône-Alpes, lues dans l'étude de la Chambre d'agriculture de la Loire (déc. 2023, fiche RGA et § 3) ; « fourrages » = maïs fourrage selon l'étude. Total 14 878 ha lu dans un tableau mal extrait : à vérifier.",
+  "note": "La part des fourrages irrigués (maïs fourrage + prairies = 63 % de la surface irriguée) sert de cible au type T4 et fixe son assolement irrigué. Le RICA ne décrit pas les prairies irriguées (pas de variable)."
  }
 }

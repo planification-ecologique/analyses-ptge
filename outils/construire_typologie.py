@@ -138,7 +138,9 @@ def affecter(com, pra, otex, rpg, ra, ru, part_t4=0.0, regle=None):
         pr = max(pra.get(c, [(1.0, "?", "?")]))[1]
         if irr > 0:
             regle = regle or REGLES_DEFAUT
-            t_gc = "T2" if sb in regle.get("T2", []) else ("T1" if sb in regle.get("T1", []) else "T3")
+            # T2 : sous-bassin de gestion collective, ou commune listée (``T2_communes`` : canal du Forez, Loire)
+            t2 = sb in regle.get("T2", []) or c in regle.get("T2_communes", [])
+            t_gc = "T2" if t2 else ("T1" if sb in regle.get("T1", []) else "T3")
             parts = [("T4", irr * part_t4), (t_gc, irr * (1 - part_t4))] if o.startswith(ELEVAGE) else [(t_gc, irr)]
         else:
             parts = []
@@ -181,7 +183,13 @@ def construire(ident="garonne_amont"):
     ty = typo["types"]
     cible_t4 = typo.get("cible_t4") or (ty["mais_fourrages"]["sau_irriguee_ha"]
                                         / sum(ty[k]["sau_irriguee_ha"] for k in ("mais", "mais_soja", "mais_autres_gc", "mais_fourrages")))
-    rt = dict(RICA_TYPES_DEFAUT, **config(ident).get("rica_types", {}))
+    cfg = config(ident)
+    # Assolement irrigué du recensement agricole 2020 (option ``assolement_irrigue_ra2020``) : la part des fourrages irrigués
+    # (maïs fourrage et prairies) dans la surface irriguée remplace la cible T4 et fixe l'assolement irrigué de T4
+    asr = cfg.get("assolement_irrigue_ra2020")
+    if asr:
+        cible_t4 = (asr["mais_fourrage_ha"] + asr["prairie_ha"]) / asr["total_ha"]
+    rt = dict(RICA_TYPES_DEFAUT, **cfg.get("rica_types", {}))
     ori = {k: moyenne_rica(rica, v) for k, v in rt.items()}
     rg = regles(ident)
     T, *_ = affecter(com, pra, otex, rpg, ra, ru, 1.0, rg)
@@ -213,8 +221,12 @@ def construire(ident="garonne_amont"):
         sb_tot = sum(meta[tid]["sb"].values())
         mss = a["irr_MIS"] + a["irr_SOJ"] + a["irr_SOG"] or 1.0
         if tid == "T4":
-            pf = reg.get("part_mais_fourrage_irrigue", 0.5)
-            irrigue = {"mais_grain": round(irr_f * (1 - pf), 1), "mais_fourrage": round(irr_f * pf, 1)}
+            if asr:
+                pp = asr["prairie_ha"] / (asr["mais_fourrage_ha"] + asr["prairie_ha"])
+                irrigue = {"mais_fourrage": round(irr_f * (1 - pp), 1), "prairie": round(irr_f * pp, 1)}
+            else:
+                pf = reg.get("part_mais_fourrage_irrigue", 0.5)
+                irrigue = {"mais_grain": round(irr_f * (1 - pf), 1), "mais_fourrage": round(irr_f * pf, 1)}
             sec = sau_f - irr_f
             pluvial = {"prairie": round(sec * 0.6, 1), "ble": round(sec * 0.3, 1), "tournesol": round(sec * 0.1, 1)}
             r = ori["T4"]
@@ -224,8 +236,8 @@ def construire(ident="garonne_amont"):
             sec = sau_f - irr_f
             pluvial = {"ble": round(sec * 0.6, 1), "tournesol": round(sec * 0.3, 1), "prairie": round(sec * 0.1, 1)}
             r = ori[tid]
-        lab_irrigants += n * (sum(irrigue.values()) + pluvial.get("ble", 0) + pluvial.get("tournesol", 0))
-        herbe_irrigants += n * pluvial.get("prairie", 0)
+        lab_irrigants += n * (sum(v for k, v in irrigue.items() if k != "prairie") + pluvial.get("ble", 0) + pluvial.get("tournesol", 0))
+        herbe_irrigants += n * (pluvial.get("prairie", 0) + irrigue.get("prairie", 0))
         v_att = vol_irr * a["irr"] / total_irr / n  # volume BNPE 2018 réparti au prorata de la surface irriguée
         types.append({
             "id": tid, "n_calcule": n, "sau": round(sau_f, 1), "irr_ha": round(irr_f, 1),
@@ -275,7 +287,7 @@ def construire(ident="garonne_amont"):
                 "prelevement_moyen_m3_ha": round(vol_irr / total_irr), "terres_labourables_rpg_ha": round(lab_tot),
                 "herbe_rpg_ha": round(herbe_tot), "labours_irrigants_ha": round(lab_irrigants),
                 "herbe_irrigants_ha": round(herbe_irrigants), "rica_gc_moyenne": gc, "rica_bv_moyenne": bv,
-                "rica_pcpe_moyenne": pe}
+                "rica_pcpe_moyenne": pe, "assolement_irrigue_ra2020": asr}
     return types, controle
 
 

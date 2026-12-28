@@ -1201,14 +1201,56 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "loire_amont": 0.52,
-    "plaine_forez": 0.48
+    "plaine_forez": 0.533,
+    "loire_amont": 0.467
    },
-   "nombre": 318,
+   "nombre": 71,
    "irrigue": {
-    "mais_grain": 26.2,
+    "mais_grain": 26.3,
     "soja": 0.1,
     "sorgho": 0.7
+   },
+   "pluvial": {
+    "ble": 50.2,
+    "tournesol": 25.1,
+    "prairie": 8.4
+   },
+   "v_attribue": 43000.0,
+   "taux_conso_hist": 1.0,
+   "charges_structure": 92400.0,
+   "aides": 30900.0,
+   "annuites": 36900.0,
+   "uta": 1.77,
+   "uta_familiale": 1.2,
+   "salaries": 0.57,
+   "modele_regional": "mais_soja",
+   "statut": "proposition à valider",
+   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 81 mm). À valider en atelier."
+  },
+  {
+   "id": "T2",
+   "nom": "Irrigants du canal du Forez (ASA du SMIF)",
+   "court": "Canal du Forez",
+   "sol": "moyen",
+   "pra": "42193",
+   "acces": "asa",
+   "efficience": 0.875,
+   "materiel": {
+    "Enrouleur-canon": 1.0
+   },
+   "source_eau": "ASA",
+   "zre": true,
+   "acces_amorti": true,
+   "sous_bassins": {
+    "loire_amont": 0.547,
+    "plaine_forez": 0.373,
+    "aix": 0.08
+   },
+   "nombre": 117,
+   "irrigue": {
+    "mais_grain": 25.9,
+    "soja": 0.3,
+    "sorgho": 0.9
    },
    "pluvial": {
     "ble": 50.2,
@@ -1223,9 +1265,9 @@
    "uta": 1.77,
    "uta_familiale": 1.2,
    "salaries": 0.57,
-   "modele_regional": "mais_soja",
+   "modele_regional": "mais_autres_gc",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais_soja) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 98 mm). À valider en atelier."
+   "recit": "Type construit à partir des données publiques (mais_autres_gc) : 111 ha de SAU dont 27 ha irrigués, sol moyen (RU 108 mm). À valider en atelier."
   },
   {
    "id": "T3",
@@ -1243,20 +1285,20 @@
    "zre": true,
    "acces_amorti": true,
    "sous_bassins": {
-    "aix": 0.58,
-    "roannais": 0.42
+    "roannais": 0.587,
+    "aix": 0.413
    },
-   "nombre": 63,
+   "nombre": 24,
    "irrigue": {
-    "mais_grain": 25.2,
-    "sorgho": 1.9
+    "mais_grain": 25.5,
+    "sorgho": 1.6
    },
    "pluvial": {
     "ble": 50.2,
     "tournesol": 25.1,
     "prairie": 8.4
    },
-   "v_attribue": 42900.0,
+   "v_attribue": 43200.0,
    "taux_conso_hist": 1.0,
    "charges_structure": 92400.0,
    "aides": 30900.0,
@@ -1266,12 +1308,12 @@
    "salaries": 0.57,
    "modele_regional": "mais",
    "statut": "proposition à valider",
-   "recit": "Type construit à partir des données publiques (mais) : 111 ha de SAU dont 27 ha irrigués, sol superficiel (RU 67 mm). À valider en atelier."
+   "recit": "Type construit à partir des données publiques (mais) : 111 ha de SAU dont 27 ha irrigués, sol superficiel (RU 59 mm). À valider en atelier."
   },
   {
    "id": "T4",
-   "nom": "Polyculture-élevage avec maïs irrigué",
-   "court": "Polyculture-élevage",
+   "nom": "Élevage irrigant (maïs fourrage et prairies irriguées)",
+   "court": "Élevage irrigant",
    "sol": "moyen",
    "pra": "42193",
    "acces": "individuel",
@@ -1288,17 +1330,17 @@
     "aix": 0.101,
     "roannais": 0.066
    },
-   "nombre": 200,
+   "nombre": 381,
    "irrigue": {
-    "mais_grain": 15.2,
-    "mais_fourrage": 9.9
+    "mais_fourrage": 13.5,
+    "prairie": 11.7
    },
    "pluvial": {
     "prairie": 70.7,
     "ble": 35.3,
     "tournesol": 11.8
    },
-   "v_attribue": 40100.0,
+   "v_attribue": 40200.0,
    "taux_conso_hist": 1.0,
    "charges_structure": 131600.0,
    "aides": 54200.0,
@@ -1310,9 +1352,9 @@
    "statut": "proposition à valider",
    "atelier": {
     "libelle": "Atelier bovins (calé sur l'EBE RICA)",
-    "produit": 154600.0,
+    "produit": 174600.0,
     "charges": 0.0,
-    "besoin_fourrage_t": 573,
+    "besoin_fourrage_t": 1026,
     "note": "Produit net de l'atelier calé pour que l'EBE de l'année médiane égale l'EBE RICA Auvergne-Rhône-Alpes elevage polyculture irrigantes (moyenne 2024, ramenée à la SAU)"
    },
    "recit": "Type construit à partir des données publiques (mais_fourrages) : 143 ha de SAU dont 25 ha irrigués, sol moyen (RU 93 mm). À valider en atelier."
@@ -1372,7 +1414,7 @@
     "loire_amont": 0.315,
     "aix": 0.119
    },
-   "nombre": 1228,
+   "nombre": 1082,
    "irrigue": {},
    "pluvial": {
     "prairie": 108.6
@@ -2057,9 +2099,9 @@
   },
   {
    "cle": "typologie",
-   "libelle": "Typologie des exploitations (5 types)",
+   "libelle": "Typologie des exploitations (6 types)",
    "categorie": "Agriculture",
-   "valeur": "5 types",
+   "valeur": "6 types",
    "unite": "",
    "statut": "locale",
    "source": "RA 2020 (OTEX communales, part irriguée), RICA Auvergne-Rhône-Alpes, RPG 2024, DRAAF Occitanie (typologie des irrigants 2020, structure reprise faute de typologie régionale le cas échéant) : outils/construire_typologie.py ; à valider en atelier",
@@ -2458,7 +2500,7 @@
   "url": "https://www.ecologie.gouv.fr/politiques-publiques/trajectoire-rechauffement-reference-ladaptation-changement-climatique-tracc"
  },
  "trajectoires_note": "Climats de l'abaque CropWat : « ref » = série observée 2003-2022 (ERA5), proche du climat actuel ; « H2 » et « H3 » = même série corrigée des écarts mensuels DRIAS (ALADIN63_CNRM-CM5, RCP4.5) entre 2021-2050 et 2041-2070 (H2) ou 2071-2100 (H3). Correspondance retenue avec la TRACC : 2025 = ref, 2050 (+2,7 °C) = H2, 2070 (≈ +3,2 °C) = H3 ; entre deux ancres, les couples volume-rendement de chaque stratégie sont interpolés linéairement. HYPOTHÈSE À REMPLACER par les projections DRIAS par niveau de réchauffement de la TRACC (Météo-France, DRIAS-2020 et Explore2) dès qu'elles seront dans l'abaque. Les facteurs globaux (maïs grain, sol moyen) ne servent qu'aux cultures hors abaque (blé, prairie). La baisse de la ressource (Explore2) n'est pas encore représentée : disponibilité = 1.",
- "eau_note": "Tarifs des réseaux collectifs à obtenir (canal du Forez notamment, à vérifier).",
+ "eau_note": "Tarifs du SMIF aux ASA du canal du Forez non disponibles : coût de l'eau du type T2 = référentiel générique ASA (irrigation_v3), à remplacer.",
  "marches_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
  "intrants_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
  "structures_note": "Repris du gabarit (valeur générique) : à valider pour le territoire",
