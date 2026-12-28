@@ -152,6 +152,9 @@ def _ecrire(t: str, e: Dict[str, Any]) -> None:
     _CACHE[t] = {"e": copy.deepcopy(e), "t": time.time(), "row": row}
 
 
+APRES_ENREGISTRER = None   # fonction (registre, entrée du journal) appelée après chaque enregistrement
+
+
 def enregistrer(e: Dict[str, Any], action: str, auteur: str = "utilisateur") -> None:
     t = e.get("territoire") or "gabarit"
     entree = {"date": maintenant(), "auteur": auteur, "action": action}
@@ -160,6 +163,11 @@ def enregistrer(e: Dict[str, Any], action: str, auteur: str = "utilisateur") -> 
         _ecrire(t, e)
     if grist_actif():
         _grist_journal(t, entree)
+    if APRES_ENREGISTRER is not None:      # D2 : report dans le référentiel Grist (défini par app.py) ; jamais bloquant
+        try:
+            APRES_ENREGISTRER(e, entree)
+        except Exception:
+            pass
 
 
 def reinitialiser(data: Dict[str, Any]) -> Dict[str, Any]:

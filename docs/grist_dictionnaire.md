@@ -1,6 +1,6 @@
 # Dictionnaire du référentiel Grist « TERRITEAU – PTGE »
 
-*Généré depuis `referentiel_grist/schema.py` (schéma 1.5.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
+*Généré depuis `referentiel_grist/schema.py` (schéma 1.6.0). Ne pas modifier à la main : modifier le schéma puis relancer `python -m referentiel_grist.documenter`.*
 
 Conventions : chaque table territoriale porte une colonne **PTGE** (référence directe), filtrée par les règles d'accès. Les tables **nationales** n'en ont pas et sont en lecture seule hors SGPE. **Statut de la donnée** (d'où vient-elle) et **statut de validation** (qu'en a décidé l'instance) sont distincts. Une valeur validée ne se modifie pas : on ajoute une nouvelle ligne (colonne *Remplace*, *Version* + 1). Volumes en m³ (unité canonique).
 
@@ -1191,6 +1191,7 @@ Contestations d'hypothèses ou de scénarios.
 | `Statut` | Choix |  | Statut. Choix : ouverte, close, rejetée. |
 | `Resolution` | Texte |  | Résolution. |
 | `Date` | Date |  | Date. |
+| `Id_application` | Texte |  | Identifiant de la contestation dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2). |
 
 ### Propositions
 
@@ -1211,6 +1212,7 @@ Propositions et engagements.
 | `Scenario` | Référence → Scenarios |  | Scénario. |
 | `Seance` | Référence → Seances |  | Séance. |
 | `Date_creation` | Date |  | Date. |
+| `Id_application` | Texte |  | Identifiant de la proposition dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2). |
 
 ### Decisions
 

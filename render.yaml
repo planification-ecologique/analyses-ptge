@@ -20,7 +20,7 @@ services:
         sync: false
       - key: GRIST_API_KEY         # clé d'API Grist (Profil > API) du compte qui possède le document des registres
         sync: false
-      - key: GRIST_DOC_ID          # identifiant du document « TERRITEAU – registres des projets »
+      - key: GRIST_DOC_ID          # document « registres des projets » : état JSON de l'application (valeurs, variantes) en attendant le lot 7 ; séances, propositions, contestations et journal vont au référentiel (D2, 28/12/2026)
         sync: false
       - key: GRIST_REF_DOC_ID      # identifiant du référentiel national « TERRITEAU – PTGE » (ouverture /ptge/<code>)
         sync: false

@@ -493,6 +493,27 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
 
 
 GI.LECTEUR_GRIST = lignes_grist_ptge
+
+
+def reporter_registres_grist(e: dict, entree: dict) -> None:
+    """D2 (28/12/2026) : séances, propositions, contestations et journal de l'Animation écrits dans le référentiel Grist
+    (tables Seances, Propositions, Contestations, Journal), pour le PTGE courant. Sans code PTGE (gabarit fictif) ou
+    sans Grist : rien. Les erreurs sont mémorisées dans REPORT_GRIST, l'enregistrement local n'est jamais bloqué."""
+    from moteur import registres_grist as RG
+    code = _code_ptge()
+    if not (code and Grist.disponible()):
+        return
+    try:
+        cl = Grist()
+        pid = _id_ptge_grist(cl, code)
+        if pid:
+            REPORT_GRIST.update(RG.synchroniser(cl, pid, e, entree), erreur="")
+    except (ErreurGrist, LookupError, OSError, KeyError, ValueError) as x:
+        REPORT_GRIST["erreur"] = str(x)[:200]
+
+
+REPORT_GRIST: dict = {}
+E.APRES_ENREGISTRER = reporter_registres_grist
 _CATALOGUE_GRIST: dict = {}
 
 

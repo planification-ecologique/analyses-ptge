@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.5.0"   # 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.6.0"   # 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -488,11 +488,13 @@ T.append(Table("Contestations", "E. Concertation", "Contestations d'hypothèses 
     Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Hypothese", "Text", "Clé de l'hypothèse ou code du scénario contesté."), Col("Auteur", "Text", "Auteur."),
     Col("College", "Text", "Collège."), Col("Argument", "Text", "Argument."), Col("Valeur_proposee", "Numeric", "Valeur proposée."),
     Col("Source", "Text", "Source de la valeur proposée."), Col("Statut", "Choice", "Statut.", choices=["ouverte", "close", "rejetée"]),
-    Col("Resolution", "Text", "Résolution."), Col("Date", "Date", "Date.")]))
+    Col("Resolution", "Text", "Résolution."), Col("Date", "Date", "Date."),
+    Col("Id_application", "Text", "Identifiant de la contestation dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2).")]))
 T.append(Table("Propositions", "E. Concertation", "Propositions et engagements.", cols=[
     Col("Titre", "Text", "Titre.", required=True), Col("Description", "Text", "Description."), Col("Porteur", "Text", "Porteur."), Col("Echeance", "Date", "Échéance."),
     Col("Conditions", "Text", "Conditions."), Col("Statut", "Choice", "Statut.", choices=["proposition", "engagement", "réalisé", "abandonné"]),
-    Col("Scenario", "Ref", "Scénario.", ref="Scenarios"), Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Date_creation", "Date", "Date.")]))
+    Col("Scenario", "Ref", "Scénario.", ref="Scenarios"), Col("Seance", "Ref", "Séance.", ref="Seances"), Col("Date_creation", "Date", "Date."),
+    Col("Id_application", "Text", "Identifiant de la proposition dans TERRIT'EAU (territoire-numéro), pour la synchronisation sans doublon (D2).")]))
 T.append(Table("Decisions", "E. Concertation", "Décisions des instances.", cols=[
     Col("Objet", "Text", "Objet.", required=True), Col("Instance", "Text", "Instance."), Col("Date_decision", "Date", "Date."), Col("Decision", "Text", "Décision."),
     Col("Scenario_concerne", "Ref", "Scénario.", ref="Scenarios"), Col("Statut_validation", "Choice", "Statut.", choices=STATUT_VALIDATION),
