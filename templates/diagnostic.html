@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% set titres = {'ressource': 'La ressource', 'usages': 'Les usages', 'vulnerabilites': 'Les vulnérabilités'} %}
+{% block titre %}Diagnostic · {{ titres[onglet] }}{% endblock %}
+{% block entete %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+
+{# ---------- Briques des infographies ---------- #}
+{% macro carte_diag(id, conf, hauteur='') -%}
+<div class="fr-grid-row fr-grid-row--gutters">
+  <div class="fr-col-12 fr-col-lg-9"><div id="{{ id }}" class="carte-diag" data-conf='{{ conf }}' role="region" aria-label="Carte"{% if hauteur %} style="height:{{ hauteur }}"{% endif %}></div>
+    <div id="{{ id }}-legende" class="carte-diag-legende" aria-live="polite"></div></div>
+  <div class="fr-col-12 fr-col-lg-3"><fieldset class="fr-fieldset carte-diag-couches"><legend class="fr-fieldset__legend fr-text--sm fr-mb-1v">Couches affichées</legend>
+    <div id="{{ id }}-couches"></div></fieldset></div>
+</div>
+{%- endmacro %}
+{% macro outils_export(cible) -%}
+<div class="infographie-outils"><button type="button" class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-image-line fr-btn--icon-left" data-export="{{ cible }}">Exporter en image</button></div>
+{%- endmacro %}
+{% macro bloc(id, titre, meta=none, nature='observee', export=none) -%}
+<section class="infographie" aria-labelledby="t-{{ id }}" id="{{ id }}">
+  <h3 id="t-{{ id }}" class="fr-h6">{{ titre }} {% if meta %}{{ m.source(DG.source(meta), 'Source', DG.nature(meta)) }}{% endif %}</h3>
+  {% if meta %}<p class="source-export fr-sr-only">{{ DG.source(meta) }}</p>{% endif %}
+  {{ caller() }}
+  {% if export %}{{ outils_export(export) }}{% endif %}
+</section>
+{%- endmacro %}
+{% macro approfondir(titre, texte, sources) -%}
+<section class="a-approfondir">
+  <h4 class="fr-h6 fr-mb-1v"><span class="fr-icon-search-line fr-icon--sm" aria-hidden="true"></span> {{ titre }} : analyse à approfondir</h4>
+  <p class="fr-text--sm fr-mb-1v">{{ texte }}</p>
+  <p class="fr-text--xs fr-mb-0"><strong>Source à mobiliser :</strong> {{ sources }}</p>
+</section>
+{%- endmacro %}
+{% macro chiffre(valeur, libelle, meta=none, nature=none) -%}
+<div class="chiffre-cle"><span class="valeur">{{ valeur }}</span><span class="libelle">{{ libelle }} {% if meta %}{{ m.source(DG.source(meta), 'Source', nature or DG.nature(meta)) }}{% endif %}</span></div>
+{%- endmacro %}
+{% macro graphe(id, cfg, label) -%}
+<canvas id="{{ id }}" data-graph='{{ cfg }}' role="img" aria-label="{{ label }}"></canvas>
+{%- endmacro %}
+
+{% block contenu %}
+<div class="fr-container fr-mt-4w">
+  {% include "_onglets_diagnostic.html" %}
+  <div class="fr-grid-row fr-grid-row--middle fr-mb-2w">
+    <div class="fr-col"><h1 class="fr-h3 fr-mb-0">{{ titres[onglet] }} <span class="fr-text--lg fr-text--regular">· PTGE {{ REF.nom }}</span></h1></div>
+    <div class="fr-col-auto no-print"><button type="button" id="imprimer-onglet" class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-printer-line fr-btn--icon-left">Exporter l'onglet (PDF)</button></div>
+  </div>
+  {% include "_legende_gouttes.html" %}
+
+  {% if not extrait %}
+  <div class="fr-alert fr-alert--info fr-mb-3w"><p>Les données du Diagnostic ne sont pas encore extraites pour ce PTGE. Elles sont produites par
+    <code>outils/diagnostic_extraire.py</code> à partir des bases nationales (BNPE, Hub'Eau, Sandre, Open-Meteo, Agreste, VigiEau).</p></div>
+  {% else %}
+  <p class="fr-text--xs">Données extraites le {{ d.extraction[8:10] }}/{{ d.extraction[5:7] }}/{{ d.extraction[:4] }} sur le périmètre de
+    {{ d.perimetre.surface_km2|n }} km². Toutes les valeurs sont « à vérifier » par l'animation du PTGE.
+    {% if d.erreurs %}Blocs non extraits : {{ d.erreurs.keys()|join(', ') }}.{% endif %}</p>
+  {% endif %}
+
+{# =========================================================================== LA RESSOURCE #}
+{% if onglet == 'ressource' and extrait %}
+  <nav class="sommaire-diag fr-mb-3w" aria-label="Sur cette page"><a href="#hydrologie">Hydrologie</a> · <a href="#infra">Infrastructures</a> · <a href="#pedoclimat">Pédoclimat</a></nav>
+  <h2 id="hydrologie" class="fr-h4">Hydrologie</h2>
+  {% set hg = d.hydrographie %}
+  {% if hg %}
+  <div class="chiffres-cles">
+    {{ chiffre(hg.lineaire_km|n ~ ' km', "de cours d'eau dans le périmètre", hg.meta) }}
+    {% if d.hydrometrie %}{{ chiffre(d.hydrometrie.en_service, "stations hydrométriques en service", d.hydrometrie.meta) }}{% endif %}
+    {% if d.onde %}{{ chiffre(d.onde.stations, "stations d'observation des étiages (ONDE)", d.onde.meta) }}{% endif %}
+    {% if d.piezometrie %}{{ chiffre(d.piezometrie.stations, "piézomètres (suivi des nappes)", d.piezometrie.meta) }}{% endif %}
+  </div>
+  {% endif %}
+  {% call bloc('b-hydro', "Cours d'eau, points nodaux et points de suivi", hg.meta if hg else d.hydrometrie.meta if d.hydrometrie else none, export='carte-hydro') %}
+    <p class="fr-text--sm">Le réseau complet (affluents, sources) s'affiche à partir du service BD TOPAGE du Sandre ; les cours d'eau principaux sont ceux dont plus de 30 km traversent le périmètre.</p>
+    {{ carte_diag('carte-hydro', carte_hydro) }}
+    {% if hg and hg.cours_eau_principaux %}<p class="fr-text--xs fr-mt-1w fr-mb-0"><strong>Principaux cours d'eau</strong> (km dans le périmètre) :
+      {% for n_, l_ in hg.cours_eau_principaux %}{{ n_ }} ({{ l_|n }}){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+    {% if points_nodaux %}
+    <div class="fr-table tableau-compact fr-mt-2w fr-mb-0"><table><caption class="fr-text--sm">Points nodaux et points de suivi réglementaire de l'étude HMUC ou du SDAGE</caption>
+      <thead><tr><th>Point</th><th>Station</th><th>Source</th></tr></thead>
+      <tbody>{% for p in points_nodaux %}<tr><td>{{ p.nom }}</td><td>{{ p.station or '–' }}</td><td class="fr-text--xs">{{ p.source }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}
+    <p class="fr-text--xs fr-mt-1w">Points nodaux : non renseignés pour ce PTGE (SDAGE ou étude HMUC à saisir dans le référentiel).</p>
+    {% endif %}
+  {% endcall %}
+
+  {% if d.masses_eau %}{% set me = d.masses_eau %}
+  {% call bloc('b-nappes', "Nappes : masses d'eau souterraines affleurantes", me.meta, export='carte-nappes') %}
+    <p class="fr-text--sm">Type d'aquifère selon le référentiel des masses d'eau (état des lieux 2019). La carte géologique du BRGM peut être superposée.
+      Profondeur et fonctionnement détaillé des nappes : fiches des masses d'eau (SIGES, BRGM).</p>
+    {{ carte_diag('carte-nappes', carte_nappes) }}
+    <div class="fr-table tableau-compact fr-mt-2w fr-mb-0"><table><caption class="fr-text--sm">Masses d'eau souterraines du périmètre (niveau affleurant)</caption>
+      <thead><tr><th>Code</th><th>Nom</th><th>Type (code Sandre {{ m.source("Libellé du type d'après le code du référentiel ; correspondance à vérifier sur la fiche Sandre de la masse d'eau.") }})</th><th>Karstique</th><th class="num">km² dans le périmètre</th></tr></thead>
+      <tbody>{% for x in me.souterraines %}<tr><td>{{ x.code }}</td><td>{{ x.nom }}</td><td>{{ x.type }}{% if x.type_code %} ({{ x.type_code }}){% endif %}</td><td>{{ 'oui' if x.karstique else 'non' }}</td><td class="num">{{ x.km2|n }}</td></tr>{% endfor %}</tbody></table></div>
+  {% endcall %}
+  {% call bloc('b-dce', "Masses d'eau superficielles, zones humides et tourbières", me.meta, export='carte-dce') %}
+    <p class="fr-text--sm">{{ me.rivieres }} masses d'eau cours d'eau traversent le périmètre. Les zones humides probables (OFB) et les tourbières
+      protégées (BCAE) proviennent des services de la Géoplateforme ; elles ne remplacent pas les inventaires locaux.</p>
+    {{ carte_diag('carte-dce', carte_dce) }}
+  {% endcall %}
+  {% endif %}
+
+  <h2 id="infra" class="fr-h4 fr-mt-4w">Infrastructures</h2>
+  {% set inf = d.infrastructures %}
+  {% if inf %}
+  <div class="chiffres-cles">
+    {{ chiffre(inf.barrages|n, "barrages (ROE)", inf.meta) }}
+    {{ chiffre(inf.obstacles|n, "ouvrages en travers des cours d'eau (barrages, seuils…)", inf.meta) }}
+    {{ chiffre(inf.hydroelectriques|n, "ouvrages à usage hydroélectrique", inf.meta) }}
+    {{ chiffre(retenues.nombre|n, "retenues (barrage, collinaire, digue…) : " ~ retenues.ha|n ~ " ha", inf.meta) }}
+    {{ chiffre(inf.steu|n, "stations de traitement des eaux usées", inf.meta) }}
+  </div>
+  {% call bloc('b-infra', "Carte des infrastructures", inf.meta, export='carte-infra') %}
+    {{ carte_diag('carte-infra', carte_infra) }}
+    <div class="fr-table tableau-compact fr-mt-2w fr-mb-0"><table><caption class="fr-text--sm">Plans d'eau par nature (BD TOPAGE)</caption>
+      <thead><tr><th>Nature</th><th class="num">Nombre</th><th class="num">Surface (ha)</th></tr></thead>
+      <tbody>{% for n_, v in inf.plans_eau.items() %}<tr><td>{{ n_|replace('PE - ', '') }}</td><td class="num">{{ v.nombre|n }}</td><td class="num">{{ v.ha|n }}</td></tr>{% endfor %}</tbody></table></div>
+  {% endcall %}
+  {% endif %}
+  {{ approfondir("Retenues de substitution, canaux et transferts, captages et usines d'eau potable",
+     "La BD TOPAGE ne distingue pas les retenues de substitution des autres retenues ; les canaux et transferts, les forages et les usines de production d'eau potable n'ont pas de couche nationale homogène et ouverte. Les points de prélèvement déclarés (forages, pompages, captages) figurent dans la couche BNPE de la carte.",
+     "inventaire des retenues de la DDT(M) ou de l'OUGC ; volumes de substitution de l'étude HMUC ; schéma départemental d'alimentation en eau potable ; ARS (captages et unités de distribution).") }}
+
+  <h2 id="pedoclimat" class="fr-h4 fr-mt-4w">Pédoclimat</h2>
+  {% if d.climat %}{% set cl = d.climat %}
+  <div class="chiffres-cles">
+    {{ chiffre(cl.moyennes.p_an|n ~ ' mm', "de pluie par an (normale 1991-2020)", cl.meta, 'estimee') }}
+    {{ chiffre(cl.moyennes.p_ete|n ~ ' mm', "de pluie en été (juin-août, normale)", cl.meta, 'estimee') }}
+    {{ chiffre(cl.moyennes.p_hiver|n ~ ' mm', "de pluie en hiver (décembre-février, normale)", cl.meta, 'estimee') }}
+    {{ chiffre(cl.moyennes.etp_an|n ~ ' mm', "d'évapotranspiration de référence par an (normale)", cl.meta, 'estimee') }}
+  </div>
+  {% if carte_climat %}
+  {% call bloc('b-climat', "Pluie, évapotranspiration et déficit climatique d'été", cl.meta, export='carte-climat') %}
+    <p class="fr-text--sm">Choisissez la carte à afficher. Mailles d'environ 8 km, moyennes {{ cl.periode_cartes }} des mois de juin à août.</p>
+    {{ carte_diag('carte-climat', carte_climat) }}
+  {% endcall %}
+  {% endif %}
+  {% call bloc('b-pluie', "Pluie annuelle : écart à la normale 1991-2020", cl.meta, export='g-pluie') %}
+    <p class="fr-text--sm">Normale du périmètre : {{ cl.normale_p_mm|n }} mm par an. En rouge, les années plus sèches que la normale.</p>
+    {{ graphe('g-pluie', g_pluie, "Écart annuel des précipitations à la normale") }}
+  {% endcall %}
+  {{ approfondir("Cartes annuelles et d'hiver, humidité des sols",
+     "Les données climatiques par maille disponibles dans TERRITEAU couvrent mars à octobre (2003-2022) : la pluie annuelle et d'hiver par maille, et l'humidité des sols, ne sont pas encore cartographiées.",
+     "SAFRAN-SIM2 de Météo-France (pluie, ETP, indice d'humidité des sols SWI), données quotidiennes sur data.gouv.fr.") }}
+  {% else %}
+  {{ approfondir("Climat", "Les données climatiques n'ont pas encore été extraites pour ce PTGE.", "Open-Meteo (ERA5-Land) ou SAFRAN/SIM2 de Météo-France.") }}
+  {% endif %}
+
+{# =========================================================================== LES USAGES #}
+{% elif onglet == 'usages' %}
+  <nav class="sommaire-diag fr-mb-3w" aria-label="Sur cette page"><a href="#t-general">Vue générale</a> · <a href="#t-aep">Eau potable</a> · <a href="#t-agriculture">Agriculture</a> · <a href="#t-industrie">Industrie</a></nav>
+  <div class="fr-alert fr-alert--warning fr-alert--sm fr-mb-3w"><p>Les volumes ci-dessous sont des <strong>prélèvements déclarés</strong> (BNPE), pas des volumes prélevables ni des besoins.</p></div>
+  <h2 id="t-general" class="fr-h4">Vue générale des prélèvements</h2>
+  {% if u %}
+  <div class="chiffres-cles">
+    {{ chiffre((u.total/1e6)|n(1) ~ ' Mm³', "prélevés en " ~ u.annee ~ " (dernière année complète)", u.meta) }}
+    {{ chiffre((u.moyenne/1e6)|n(1) ~ ' Mm³', "par an en moyenne " ~ u.annees[0] ~ "-" ~ u.annees[-1], u.meta) }}
+    {% if u.par_milieu %}{% set sout = u.par_milieu[u.annee].get('souterrain', 0) %}
+    {{ chiffre((100 * sout / u.total)|n(0) ~ ' %', "prélevés dans les nappes en " ~ u.annee, u.meta) }}{% endif %}
+  </div>
+  {% if u.hors %}<p class="fr-text--xs">Non comptés dans ces totaux : {% for c, v in u.hors.items() %}{{ (v/1e6)|n(0) }} Mm³ d'{{ DG.HORS_TOTAL[c] }}{{ ' ; ' if not loop.last }}{% endfor %} en {{ u.annee }}.</p>{% endif %}
+  {% if u.derniere != u.annee %}<p class="fr-text--xs">Les déclarations {{ u.derniere }} sont encore incomplètes : l'année de référence est {{ u.annee }}.</p>{% endif %}
+  <div class="fr-grid-row fr-grid-row--gutters">
+    <div class="fr-col-12 fr-col-lg-5">{% call bloc('b-rep', "Répartition par usage en " ~ u.annee, u.meta, export='g-rep') %}{{ graphe('g-rep', g_repartition, "Répartition des prélèvements par usage") }}{% endcall %}</div>
+    <div class="fr-col-12 fr-col-lg-7">{% call bloc('b-evol', "Évolution sur dix ans, par usage (Mm³)", u.meta, export='g-evol') %}{{ graphe('g-evol', g_evolution, "Évolution des prélèvements par usage") }}{% endcall %}</div>
+  </div>
+  {% if g_milieu %}{% call bloc('b-milieu', "Eaux superficielles ou souterraines (Mm³)", u.meta, export='g-milieu') %}{{ graphe('g-milieu', g_milieu, "Prélèvements par type de ressource") }}{% endcall %}{% endif %}
+  {% call bloc('b-prel', "Points de prélèvement", u.meta, export='carte-prel') %}
+    <p class="fr-text--sm">Taille des points : volume moyen des trois dernières années déclarées.</p>
+    {{ carte_diag('carte-prel', carte_prel) }}
+  {% endcall %}
+  {% if u.sous_bassins|length > 1 %}
+  {% call bloc('b-sb', "Prélèvements par sous-bassin en " ~ u.annee ~ " (milliers de m³)", u.meta) %}
+    <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Prélèvements par sous-bassin</caption>
+      <thead><tr><th>Sous-bassin</th>{% for c in u.codes %}<th class="num">{{ u.libelles.get(c, c) }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+      <tbody>{% for s, v in u.sous_bassins|dictsort %}<tr><td>{{ 'hors sous-bassins' if s == 'hors' else s ~ ' · ' ~ ((d.perimetre.sous_bassins or {}).get(s) or '') }}</td>{% for c in u.codes %}<td class="num">{{ (v.get(c, 0)/1000)|n }}</td>{% endfor %}<td class="num"><strong>{{ (v.values()|sum/1000)|n }}</strong></td></tr>{% endfor %}</tbody></table></div>
+  {% endcall %}
+  {% endif %}
+  {% else %}
+  {{ approfondir("Prélèvements", "Les prélèvements déclarés n'ont pas encore été extraits pour ce PTGE.", "BNPE, API Hub'Eau « Prélèvements en eau ».") }}
+  {% endif %}
+
+  <h2 id="t-aep" class="fr-h4 fr-mt-4w">Focus eau potable</h2>
+  <div class="chiffres-cles">
+    {% if d.population %}{{ chiffre(d.population.habitants|n, "habitants dans le périmètre", d.population.meta, 'estimee') }}{% endif %}
+    {% if u %}{{ chiffre((u.aep/1e6)|n(1) ~ ' Mm³', "prélevés pour l'eau potable en " ~ u.annee, u.meta) }}{% endif %}
+    {% if aep_l_hab_j %}{{ chiffre(aep_l_hab_j ~ ' L', "prélevés par habitant et par jour",
+       {'source': "Volume prélevé pour l'eau potable (BNPE) ÷ habitants du périmètre ÷ 365. Comprend les fuites des réseaux, les usages non domestiques raccordés et l'eau exportée hors du périmètre ou importée : ce n'est pas la consommation par habitant", 'extraction': d.extraction}, 'estimee') }}{% endif %}
+  </div>
+  {{ approfondir("Population desservie, consommation par habitant, communes en difficulté d'approvisionnement",
+     "La population desservie et la consommation facturée sont publiées par service d'eau, dont le territoire ne coïncide pas avec le périmètre du PTGE ; les communes ayant connu des difficultés d'approvisionnement en sécheresse (citernes, interconnexions de secours) ne font pas l'objet d'une base nationale ouverte.",
+     "SISPEA (observatoire des services d'eau et d'assainissement) par service ; ARS et DDT(M) (retours d'expérience des sécheresses 2019, 2022, 2023) ; schéma départemental d'alimentation en eau potable.") }}
+
+  <h2 id="t-agriculture" class="fr-h4 fr-mt-4w">Focus agriculture</h2>
+  {% if bloc_agri %}<div class="chiffres-cles">{% for x in bloc_agri.indicateurs if x.niveau == 1 and x.v is not none %}
+    <div class="chiffre-cle"><span class="valeur">{% if x.dec is none %}{{ x.v }}{% else %}{{ x.v|n(x.dec) }} {{ x.unite }}{% endif %}</span><span class="libelle">{{ x.lib }} {{ m.source(x.src, 'Source', x.nature) }}</span></div>{% endfor %}</div>{% endif %}
+  {% if carte_otex %}
+  {% call bloc('b-otex', "Orientations des exploitations par commune", d.agriculture.meta, export='carte-otex') %}
+    <p class="fr-text--sm">Orientation technico-économique dominante de chaque commune au recensement agricole 2020 ; la part irriguée de la SAU s'affiche en cochant la seconde couche.</p>
+    {{ carte_diag('carte-otex', carte_otex) }}
+  {% endcall %}
+  {% endif %}
+  {% if carte %}<section class="infographie">{% include "_carte_territoire.html" %}</section>{% endif %}
+  {% if types %}
+  {% call bloc('b-types', "Grands types d'exploitations du PTGE") %}
+    <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Exploitations types</caption>
+      <thead><tr><th>Type</th><th class="num">Exploitations</th><th class="num">Surface irriguée par exploitation (ha)</th><th class="num">Surface non irriguée par exploitation (ha)</th><th>Ressource</th><th>Statut</th></tr></thead>
+      <tbody>{% for t in types %}<tr><td><strong>{{ t.id }}</strong> {{ t.nom }}</td><td class="num">{{ t.nombre|n }}</td>
+        <td class="num">{{ (t.irrigue.values()|sum)|n(1) }}</td><td class="num">{{ (t.pluvial.values()|sum)|n(1) }}</td><td>{{ t.source_eau }}</td>
+        <td><span class="fr-text--xs">{{ t.statut or 'à vérifier' }}</span></td></tr>{% endfor %}</tbody></table></div>
+    <p class="fr-text--xs fr-mt-1w fr-mb-0">Typologie de l'Agora (phase 1), construite à partir des données publiques. <a href="{{ url_for('phase', n=1) }}">Voir et discuter les exploitations types</a>.</p>
+  {% endcall %}
+  {% endif %}
+  {{ approfondir("Cheptel (UGB)", "Le nombre d'unités gros bétail par commune est en grande partie couvert par le secret statistique dans le recensement agricole 2020.",
+     "Agreste (RA 2020, tableaux à façon) ; chambre d'agriculture ; BDNI pour les bovins.") }}
+
+  <h2 id="t-industrie" class="fr-h4 fr-mt-4w">Focus industrie</h2>
+  {% if u %}
+  {% call bloc('b-ind', "Prélèvements industriels sur dix ans (Mm³)", u.meta, export='g-ind') %}{{ graphe('g-ind', g_industrie, "Prélèvements de l'industrie") }}{% endcall %}
+  {% endif %}
+  {{ approfondir("Industrie", "Les volumes déclarés ne disent ni la part restituée au milieu, ni les perspectives des sites, ni leur sensibilité aux restrictions.",
+     "DREAL (installations classées), CCI, échanges avec les principaux sites préleveurs ; registre GEREP pour les plus gros établissements.") }}
+
+{# =========================================================================== LES VULNÉRABILITÉS #}
+{% elif onglet == 'vulnerabilites' and extrait %}
+  {{ approfondir("Évolution future des débits (Explore2)",
+     "La carte des évolutions de débit projetées n'est pas encore produite : les indicateurs Explore2 par station seront intégrés lorsque le service DRIAS-Eau les diffusera sous une forme exploitable.",
+     "Explore2 (INRAE, OFB, Météo-France), portail DRIAS-Eau ; étude HMUC du PTGE.") }}
+  {% if q %}
+  {% call bloc('b-debits', "Débits journaliers sur dix ans : " ~ q.reference.nom, q.meta, export='g-debits') %}
+    <p class="fr-text--sm">Station {{ q.reference.code }}, choisie comme {{ q.reference.choix }}. Échelle logarithmique pour lire les étiages. Débits mesurés, influencés par les ouvrages (barrages, soutien d'étiage) et les prélèvements situés en amont.
+      {% if doe %}En pointillés, le débit objectif d'étiage du point nodal.{% endif %}</p>
+    {{ graphe('g-debits', g_debits, "Chronique des débits journaliers") }}
+    <p class="fr-text--xs fr-mt-1w fr-mb-0"><strong>Débit le plus bas de l'année (moyenne sur 7 jours, m³/s) :</strong>
+      {% for a, v in q.vcn7|dictsort %}{{ a }} : {{ v|n(2) }}{{ ' · ' if not loop.last }}{% endfor %}.</p>
+  {% endcall %}
+  {% endif %}
+  {% if g_onde %}
+  {% call bloc('b-onde', "Assecs observés en été (ONDE)", d.onde.meta, export='g-onde') %}
+    <p class="fr-text--sm">Part des observations de mai à septembre, sur {{ d.onde.stations }} stations : écoulement visible, faible, non visible ou assec.</p>
+    {{ graphe('g-onde', g_onde, "Résultats des campagnes ONDE par année") }}
+  {% endcall %}
+  {% endif %}
+  {% if g_vigieau %}
+  {% call bloc('b-vigieau', "Surface du périmètre sous restriction sécheresse", d.vigieau.meta, export='g-vigieau') %}
+    <p class="fr-text--sm">Niveau le plus élevé atteint dans l'année (arrêtés préfectoraux), en part de la surface du périmètre.</p>
+    {{ graphe('g-vigieau', g_vigieau, "Restrictions par année") }}
+  {% endcall %}
+  {% else %}
+  {{ approfondir("Restrictions sécheresse", "L'historique des restrictions n'a pas encore été extrait pour ce PTGE.", "VigiEau, historique des restrictions par commune (data.gouv.fr) ; Propluvia avant 2023.") }}
+  {% endif %}
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/diagnostic.js') }}"></script>
+{% if carte %}{% include "_carte_territoire_js.html" %}{% endif %}
+{% endblock %}

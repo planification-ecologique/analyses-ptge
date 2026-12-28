@@ -107,6 +107,28 @@ def identifier(g, email: str, code: str) -> Dict[str, Any]:
     return u
 
 
+def chantiers(g, ptge_id: int) -> List[Dict[str, Any]]:
+    """Prochaines étapes du PTGE (table Chantiers), par échéance."""
+    return sorted(g.lire("Chantiers", {"PTGE": [ptge_id]}), key=lambda r: (r.get("Statut") in ("fait", "abandonné"), r.get("Echeance") or 9e12))
+
+
+def enregistrer_chantier(g, ptge_id: int, rec: Dict[str, Any], ident: Optional[int] = None, auteur: str = "") -> int:
+    """Ajoute ou modifie une prochaine étape (journalisée) ; une ligne d'un autre PTGE n'est jamais modifiée."""
+    champs = {k: rec.get(k) for k in ("Etape", "Libelle", "Responsable", "Echeance", "Statut", "Commentaire")}
+    avant = None
+    if ident:
+        r = g.lire("Chantiers", {"id": [ident]})
+        if not r or r[0].get("PTGE") != ptge_id:
+            raise Refus("Étape d'un autre PTGE.")
+        avant = r[0].get("Libelle")
+        g.modifier("Chantiers", [dict(champs, id=ident)])
+    else:
+        ident = g.ajouter("Chantiers", [dict(champs, PTGE=ptge_id)])[0]
+    _journaliser(g, ptge_id, "Chantiers", str(ident), avant, champs["Libelle"], auteur, "Saisie TERRITEAU (Diagnostic, prochaines étapes)",
+                 "", champs["Statut"], "modification" if avant is not None else "création")
+    return ident
+
+
 def mot_de_passe_acces(g, code: str) -> str:
     """Mot de passe commun d'accès au site TERRITEAU du PTGE (colonne lisible du seul SGPE) ; vide s'il n'est pas défini."""
     return (fiche(g, code).get("Mot_de_passe_acces") or "").strip()

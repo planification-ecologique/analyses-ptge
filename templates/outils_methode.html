@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titre %}La méthode INRAE en schéma · Boîte à outils{% endblock %}
+{% block contenu %}
+<div class="fr-container fr-mt-4w">
+  <nav class="fr-breadcrumb fr-mb-2w" aria-label="vous êtes ici :"><ol class="fr-breadcrumb__list">
+    <li><a class="fr-breadcrumb__link" href="{{ url_for('outils') }}">Boîte à outils</a></li>
+    <li><a class="fr-breadcrumb__link" aria-current="page">La méthode INRAE en schéma</a></li></ol></nav>
+  <h1 class="fr-h2">L'analyse économique et financière d'un PTGE en sept phases</h1>
+  <p class="accueil-intro">Cliquez sur une phase pour voir la question qu'elle traite et ce que recommande le guide. Les scénarios (phases 3 à 5)
+    se construisent par allers-retours avec les acteurs : chaque scénario est comparé au scénario « sans projet », jamais à la situation actuelle.</p>
+
+  <div class="schema-inrae" role="tablist" aria-label="Phases de la méthode">
+    {% for p in GUIDE.PHASES %}
+    <button type="button" role="tab" class="schema-phase{% if p.num in (3, 4, 5) %} schema-boucle{% endif %}" id="ph-{{ p.num }}" aria-controls="panneau-{{ p.num }}"
+            aria-selected="{{ 'true' if loop.first else 'false' }}" data-phase="{{ p.num }}">
+      <span class="schema-num">{{ p.num }}</span><span class="schema-titre">{{ p.titre }}</span></button>
+    {% if not loop.last %}<span class="schema-fleche" aria-hidden="true">→</span>{% endif %}
+    {% endfor %}
+  </div>
+  <p class="schema-legende fr-text--xs"><span class="schema-boucle-ex"></span> phases parcourues pour chaque scénario, en allers-retours avec la concertation</p>
+
+  {% for p in GUIDE.PHASES %}
+  <section class="schema-panneau" id="panneau-{{ p.num }}" role="tabpanel" aria-labelledby="ph-{{ p.num }}" {% if not loop.first %}hidden{% endif %}>
+    <p class="fr-text--xs fr-mb-1v">Phase {{ p.num }} · guide INRAE 2019, {{ p.partie }}</p>
+    <h2 class="fr-h4 fr-mb-1w">{{ p.titre }}</h2>
+    <p class="fr-text--lg"><strong>{{ p.question }}</strong></p>
+    <h3 class="fr-h6">Ce que recommande le guide</h3>
+    <ul>{% for txt, pages in p.recommandations %}<li>{{ txt }} <span class="fr-text--xs">({{ pages }})</span></li>{% endfor %}</ul>
+    <a class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right" href="{{ url_for('phase', n=p.num) }}">Traiter cette phase dans l'Agora</a>
+  </section>
+  {% endfor %}
+  <p class="fr-text--xs fr-mt-3w">Source : Loubier, Garin, Hassenforder, Lejars (2019), <em>Analyse économique et financière des PTGE à composante agricole :
+    principes méthodologiques</em>, INRAE, Cirad. Recommandations résumées par TERRITEAU, avec les pages du guide.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".schema-phase").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.querySelectorAll(".schema-phase").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+    document.querySelectorAll(".schema-panneau").forEach(function (s) { s.hidden = s.id !== "panneau-" + b.dataset.phase; });
+  });
+  b.addEventListener("keydown", function (ev) {
+    var t = Array.prototype.slice.call(document.querySelectorAll(".schema-phase")), i = t.indexOf(b);
+    if (ev.key === "ArrowRight" && i < t.length - 1) { t[i + 1].focus(); t[i + 1].click(); }
+    if (ev.key === "ArrowLeft" && i > 0) { t[i - 1].focus(); t[i - 1].click(); }
+  });
+});
+</script>
+{% endblock %}

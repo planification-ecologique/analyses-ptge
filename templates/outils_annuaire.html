@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Annuaire des acteurs · Boîte à outils{% endblock %}
+{% block contenu %}
+<div class="fr-container fr-mt-4w">
+  <nav class="fr-breadcrumb fr-mb-2w" aria-label="vous êtes ici :"><ol class="fr-breadcrumb__list">
+    <li><a class="fr-breadcrumb__link" href="{{ url_for('outils') }}">Boîte à outils</a></li>
+    <li><a class="fr-breadcrumb__link" aria-current="page">Annuaire des acteurs</a></li></ol></nav>
+  <h1 class="fr-h2"><span class="fr-icon-team-line" aria-hidden="true"></span> Annuaire des acteurs</h1>
+  <p class="accueil-intro">Les organismes à solliciter et leur rôle dans un PTGE. L'annuaire recense des organismes et des coordonnées
+    fonctionnelles, jamais de noms de personnes.</p>
+
+  {% if locaux %}
+  <h2 class="fr-h4 fr-mt-3w">Organismes du PTGE {{ REF.nom }}</h2>
+  <p class="fr-text--xs">Annuaire du référentiel Grist du PTGE (table Acteurs_locaux). Les informations sont « à vérifier » tant qu'elles ne sont pas validées par l'animation.</p>
+  <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Organismes du PTGE</caption>
+    <thead><tr><th>Organisme</th><th>Collège</th><th>Rôles</th><th>Contact fonctionnel</th></tr></thead>
+    <tbody>{% for x in locaux %}<tr><td><strong>{{ x.Organisme }}</strong>{% if x.Service %}<br><span class="fr-text--xs">{{ x.Service }}</span>{% endif %}</td>
+      <td class="fr-text--sm">{{ x.College or '' }}</td><td class="fr-text--sm">{{ x.Roles or '' }}</td>
+      <td class="fr-text--sm">{{ x.Contact_fonctionnel or '' }}{% if x.Site %} <a href="{{ x.Site }}" target="_blank" rel="noopener">site</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+  <p class="fr-text--sm encadre-gris">Choisissez un PTGE dans la barre de navigation (puis saisissez son mot de passe d'accès) pour afficher aussi les organismes de son territoire.</p>
+  {% endif %}
+
+  <h2 class="fr-h4 fr-mt-4w">Les familles d'acteurs</h2>
+  <div class="fr-grid-row fr-grid-row--gutters">
+  {% for f in BO.ANNUAIRE %}
+    <div class="fr-col-12 fr-col-md-6"><section class="infographie">
+      <h3 class="fr-h6">{{ f.famille }}</h3>
+      <ul class="fr-text--sm fr-mb-0">{% for nom, role, site in f.organismes %}<li><strong>{% if site %}<a href="{{ site }}" target="_blank" rel="noopener">{{ nom }}</a>{% else %}{{ nom }}{% endif %}</strong> : {{ role }}</li>{% endfor %}</ul>
+    </section></div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

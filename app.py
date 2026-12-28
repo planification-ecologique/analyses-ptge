@@ -24,6 +24,7 @@ import urllib.request
 
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_file, send_from_directory, session, url_for
 
+from moteur import diagnostic as DG
 from moteur import accueil as accueil_mod, etat as E, expertise as X, export_excel, financier, guide_inrae as GI, programme as P, referentiel as R, scenario as S, service, textes
 from moteur.financier import MATERIELS_CIBLES
 from moteur.amc import CRITERES
@@ -83,7 +84,7 @@ def lien_grist():
 _MDP_PTGE: dict = {}            # code national -> (heure de lecture, mot de passe) : relu dans Grist toutes les 2 minutes
 _ECHECS_ACCES: dict = {}        # (code, adresse IP) -> (nombre d'échecs, heure du premier)
 OUVERT_SANS_ACCES = {"static", "robots", "acces_ptge", "identification", "deconnexion_referentiel", "deconnexion", "connexion",
-                     "ouvrir_ptge", "quitter_ptge"}
+                     "ouvrir_ptge", "quitter_ptge", "presentation", "outils", "outils_rubrique", "outils_annuaire"}   # pages sans données d'un PTGE
 
 
 def code_courant():
@@ -831,6 +832,119 @@ app.jinja_env.globals["libelle_hyp"] = libelle_hyp
 # ACCUEIL
 # =============================================================================================
 @app.route("/")
+def presentation():
+    """Page d'accueil publique : présentation de TERRITEAU et de ses trois modules ; le PTGE se choisit dans l'en-tête."""
+    if request.args.get("ptge"):
+        return redirect(url_for("accueil"))
+    return render_template("presentation.html", page="presentation", espace="presentation")
+
+
+def _ptge_id_courant():
+    """Identifiant Grist du PTGE consulté (None sans référentiel)."""
+    cl = referentiel_grist()
+    if cl is None:
+        return None
+    lien = session.get("grist")
+    if lien:
+        return lien["ptge_id"]
+    code = code_courant()
+    return GC.fiche(cl, code)["id"] if code else None
+
+
+def prochaines_etapes() -> list:
+    """Table Chantiers du référentiel (PTGE consulté) ; sans référentiel, registre local."""
+    pid = None
+    try:
+        pid = _ptge_id_courant()
+    except (ErreurGrist, LookupError):
+        g.alerte_grist = "Le référentiel Grist est momentanément inaccessible : prochaines étapes non affichées."
+        return []
+    if pid is None:
+        return list(etat().get("chantiers") or [])
+    out = []
+    for r in GC.chantiers(referentiel_grist(), pid):
+        ech = r.get("Echeance")
+        out.append(dict(r, echeance_iso=time.strftime("%Y-%m-%d", time.gmtime(ech)) if isinstance(ech, (int, float)) else ""))
+    return out
+
+
+@app.post("/diagnostic/etapes")
+def maj_etapes():
+    """L'animateur ajoute ou met à jour une prochaine étape (enregistrée dans Grist, table Chantiers)."""
+    f = request.form
+    rec = {"Etape": f.get("etape") or None, "Libelle": f.get("libelle", "").strip()[:300], "Responsable": f.get("responsable", "").strip()[:150],
+           "Statut": f.get("statut") or "à faire", "Commentaire": f.get("commentaire", "").strip()[:600]}
+    if not rec["Libelle"]:
+        return redirect(url_for("accueil") + "#t-suite")
+    ech = f.get("echeance", "")
+    try:
+        pid = _ptge_id_courant()
+        if pid is None:
+            e = etat()
+            lst = e.setdefault("chantiers", [])
+            rec["echeance_iso"] = ech
+            if f.get("id") and f["id"].isdigit() and int(f["id"]) < len(lst):
+                lst[int(f["id"])] = dict(rec, id=int(f["id"]))
+            else:
+                lst.append(dict(rec, id=len(lst)))
+            E.enregistrer(e, f"Prochaine étape : {rec['Libelle']}", auteur())
+        else:
+            rec["Echeance"] = int(time.mktime(time.strptime(ech, "%Y-%m-%d"))) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", ech) else None
+            GC.enregistrer_chantier(referentiel_grist(), pid, rec, int(f["id"]) if (f.get("id") or "").isdigit() else None, auteur())
+    except (ErreurGrist, GC.Refus) as x:
+        return render_template("base.html", page="", espace="", erreur=f"Étape non enregistrée : {x}"), 400
+    return redirect(url_for("accueil") + "#t-suite")
+
+
+# =============================================================================================
+# BOÎTE À OUTILS (accès libre, sans données d'un PTGE)
+# =============================================================================================
+@app.route("/outils")
+def outils():
+    from moteur import boite_outils as BO
+    biblio = {}
+    for r in BO.RUBRIQUES:
+        for x in r["docs"]:
+            biblio.setdefault(x["titre"], dict(x, rubriques=[]))["rubriques"].append(r["titre"])
+    return render_template("outils.html", page="outils", espace="outils", BO=BO, biblio=list(biblio.values()))
+
+
+@app.route("/outils/annuaire")
+def outils_annuaire():
+    """Annuaire : familles d'organismes (national) ; organismes locaux du PTGE consulté seulement si son accès est ouvert."""
+    from moteur import boite_outils as BO
+    locaux = None
+    code = code_courant() if session.get("ptge") or session.get("grist") else None
+    if code and acces_ok(code):
+        lignes = lignes_grist_ptge("Acteurs_locaux")
+        if lignes:
+            locaux = [{k: r.get(k) for k in ("Organisme", "Service", "College", "Roles", "Contact_fonctionnel", "Site")} for r in lignes
+                      if r.get("Actif", True) is not False]
+            for x in locaux:
+                if isinstance(x["Roles"], list):
+                    x["Roles"] = ", ".join(str(v) for v in x["Roles"][1:] if v)
+            locaux.sort(key=lambda x: (x.get("College") or "~", x.get("Organisme") or ""))
+    return render_template("outils_annuaire.html", page="outils_annuaire", espace="outils", BO=BO, locaux=locaux)
+
+
+@app.route("/outils/<r>")
+def outils_rubrique(r):
+    from moteur import boite_outils as BO
+    if r == "methode":
+        return render_template("outils_methode.html", page="outils_methode", espace="outils")
+    rub = next((x for x in BO.RUBRIQUES if x["id"] == r), None)
+    if not rub:
+        abort(404)
+    cat = None
+    if rub.get("catalogue"):
+        from moteur import catalogue_national as CN
+        cat = {}
+        for t in CN.TYPES:
+            cat.setdefault(BO.DOMAINES.get(t.get("Domaine"), t.get("Domaine")), []).append(t)
+    return render_template("outils_rubrique.html", page="outils_" + r, espace="outils", BO=BO, rub=rub, cat=cat)
+
+
+@app.route("/diagnostic")
 def accueil():
     """Titre, démarche (Gest'eau puis Grist), carte du périmètre Gest'eau, synthèse du territoire (sources en gouttes
     d'information), statu quo et scénarios analysés (PTGE calculable seulement), prochaines étapes."""
@@ -852,11 +966,193 @@ def accueil():
                          "backgroundColor": ["#000091", "#7F7F7F", "#18753C", "#C3992A"][:len(usages)]}], ratio=1.9,
                          extra={"plugins": {"legend": {"display": True, "position": "right"}}}) if usages else None
     manques = accueil_mod.a_completer(D(), g.ref)
-    return render_template("accueil.html", page="accueil", espace="accueil", e=e, statut=statut, reperes=rep, g_usages=g_usages,
-                           sans=accueil_mod.sans_programme(calc, statut, e["reference"]["horizon"]), gesteau=gest,
-                           manques=manques, carte=carte, carte_source=carte_source,
-                           scenarios=accueil_mod.scenarios_analyses(calc, e, statut),
-                           etapes=accueil_mod.prochaines_etapes(gest, manques, e))
+    return render_template("accueil.html", page="accueil", espace="diagnostic", onglet="synthese", ONGLETS=DG.ONGLETS, e=e, statut=statut,
+                           reperes=rep, g_usages=g_usages, gesteau=gest, manques=manques, carte=carte, carte_source=carte_source,
+                           etapes=prochaines_etapes(), ETAPES_PTGE=GC_ETAPES)
+
+
+GC_ETAPES = [("1", "1. Émergence"), ("2", "2. État des lieux et diagnostic"), ("3", "3. Élaboration du programme d'actions"),
+             ("4", "4. Mise en œuvre")]
+
+
+SANDRE_WMS = "https://services.sandre.eaufrance.fr/geo/"
+GEOPF_WMS = "https://data.geopf.fr/wms-r"
+
+
+def _carte(couches, wms=(), titre="", source=""):
+    """Configuration d'une carte du Diagnostic (static/js/diagnostic.js) : périmètre, couches GeoJSON et WMS à cocher."""
+    tid = D().get("id", "")
+    for c in couches:
+        c["url"] = url_for("diagnostic_couche", nom=c.pop("nom"))
+    return json.dumps({"perimetre": url_for("perimetre_geojson", fichier=tid + ".geojson"), "couches": list(couches),
+                       "wms": list(wms), "titre": titre, "source": source}, ensure_ascii=False)
+
+
+def _pts_nodaux(d):
+    pts = list(((d or {}).get("hydrometrie") or {}).get("points_nodaux") or [])
+    return pts
+
+
+def _diagnostic_ctx(onglet, d):
+    """Cartes, graphiques et chiffres d'un onglet du Diagnostic, à partir des données extraites (jamais complétées)."""
+    ctx = {}
+    if onglet == "ressource":
+        hg = d.get("hydrographie")
+        ctx["carte_hydro"] = _carte([
+            {"nom": "cours_eau", "lib": "Cours d'eau principaux (plus de 30 km dans le périmètre)", "type": "lignes", "cat": "rang",
+             "couleurs": {"principal": "#0063CB", "secondaire": "#6A9FE0"}, "epaisseurs": {"principal": 3, "secondaire": 1.6},
+             "info": [["nom", ""], ["km", "km dans le périmètre"]], "visible": True},
+            {"nom": "stations_hydro", "lib": "Stations hydrométriques", "type": "points", "couleur": "#000091", "rayon": 5,
+             "info": [["nom", ""], ["code", "code"]], "visible": True},
+            {"nom": "onde", "lib": "Stations ONDE (observation des étiages)", "type": "points", "couleur": "#C3992A", "rayon": 4,
+             "info": [["nom", ""], ["assecs", "observations d'assec (mai-sept.)"]], "visible": False},
+            {"nom": "piezometres", "lib": "Piézomètres (nappes)", "type": "points", "couleur": "#A558A0", "rayon": 4,
+             "info": [["nom", ""], ["code", "code BSS"]], "visible": False}],
+            wms=[{"id": "topage", "lib": "Réseau hydrographique complet (BD TOPAGE)", "url": SANDRE_WMS + "topage2019",
+                  "layers": "CoursEau_FXX_Topage2019", "visible": True, "opacite": 0.55}],
+            titre="Réseau hydrographique et points de suivi", source=DG.source((hg or {}).get("meta")))
+        ctx["points_nodaux"] = _pts_nodaux(d)
+        ctx["carte_nappes"] = _carte([
+            {"nom": "masses_eau_souterraines", "lib": "Masses d'eau souterraines affleurantes, par type", "type": "polygones", "cat": "type",
+             "couleurs": {"alluvial": "#6A9FE0", "dominante sédimentaire": "#C3992A", "socle": "#A0522D", "volcanisme": "#7F7F7F",
+                          "intensément plissé": "#A558A0", "imperméable localement aquifère": "#E4794A", "système complexe": "#009081",
+                          "édifice volcanique": "#3A3A3A"}, "info": [["nom", ""], ["type", "type"], ["km2", "km² dans le périmètre"]], "visible": True}],
+            wms=[{"id": "geol", "lib": "Carte géologique au 1/1 000 000 (BRGM)", "url": "https://geoservices.brgm.fr/geologie",
+                  "layers": "GEOLOGIE", "visible": False, "opacite": 0.55}],
+            titre="Nappes : masses d'eau souterraines", source=DG.source((d.get("masses_eau") or {}).get("meta")))
+        ctx["carte_dce"] = _carte([
+            {"nom": "masses_eau_riviere", "lib": "Masses d'eau cours d'eau (DCE, état des lieux 2019)", "type": "lignes", "couleur": "#0063CB",
+             "info": [["nom", ""], ["code", "code"]], "visible": True}],
+            wms=[{"id": "zh", "lib": "Zones humides probables (OFB)", "url": GEOPF_WMS, "layers": "OFB_ZONES-HUMIDES-PROBABLES", "visible": True, "opacite": 0.6},
+                 {"id": "tourb", "lib": "Tourbières et zones humides protégées (BCAE)", "url": GEOPF_WMS, "layers": "TOURBIERES_ZONES-HUMIDES.BCAE",
+                  "visible": False, "opacite": 0.7}],
+            titre="Masses d'eau et zones humides", source=DG.source((d.get("masses_eau") or {}).get("meta")) +
+            " Zones humides probables : OFB, Géoplateforme (IGN).")
+        natures_pe = {"PE - retenue - barrage": "#000091", "PE - retenue - collinaire": "#18753C", "PE - retenue - bassin portuaire": "#7F7F7F",
+                      "PE - retenue - digue": "#3A55D1", "PE - réservoir - piscicole": "#009081", "PE - gravière": "#C3992A",
+                      "PE - naturel": "#6A9FE0", "PE - réservoir - bassin d'orage": "#A558A0", "PE - réservoir - écrêteur de crues": "#E4794A"}
+        ctx["carte_infra"] = _carte([
+            {"nom": "obstacles", "lib": "Barrages et seuils (ROE)", "type": "points", "cat": "barrage", "couleurs": {"true": "#CE0500", "false": "#E4794A"},
+             "rayon": 4, "info": [["nom", ""], ["type", "type"], ["usages", "usages"], ["hauteur_m", "hauteur de chute (m)"]], "visible": True},
+            {"nom": "plans_eau", "lib": "Plans d'eau et retenues (BD TOPAGE)", "type": "points", "cat": "nature", "couleurs": natures_pe,
+             "couleur": "#6A9FE0", "taille": "ha", "rayon": 3, "info": [["nom", ""], ["nature", "nature"], ["ha", "ha"]], "visible": True},
+            {"nom": "prelevements", "lib": "Points de prélèvement déclarés (BNPE) : eau potable, irrigation, industrie", "type": "points", "cat": "usage",
+             "couleurs": {k: v for k, v in DG.COULEURS_USAGES.items() if k not in DG.HORS_TOTAL}, "filtre_exclu": list(DG.HORS_TOTAL),
+             "libelles_cat": {"AEP": "eau potable", "IRR": "irrigation", "IND": "industrie"}, "taille": "m3_moyen", "rayon": 3,
+             "info": [["nom", ""], ["usage_lib", "usage"], ["milieu", "ressource"], ["m3_moyen", "m³/an (moyenne 3 ans)"]], "visible": False},
+            {"nom": "steu", "lib": "Stations de traitement des eaux usées", "type": "points", "couleur": "#7F4F24", "rayon": 4,
+             "info": [["nom", ""], ["capacite_eh", "capacité (équivalents-habitants)"]], "visible": False}],
+            titre="Infrastructures hydrauliques", source=DG.source((d.get("infrastructures") or {}).get("meta")))
+        pe = ((d.get("infrastructures") or {}).get("plans_eau") or {})
+        ret = [v for k, v in pe.items() if "retenue" in k]
+        ctx["retenues"] = {"nombre": sum(v["nombre"] for v in ret), "ha": sum(v["ha"] for v in ret)}
+        cl = d.get("climat")
+        if cl:
+            if cl.get("cellules"):
+                bleus, oranges = ["#F6F6FE", "#C6D3F5", "#7F9CEB", "#3D5FD6", "#000091"], ["#FEF7DA", "#FCE08A", "#F5B84A", "#E4794A", "#B34000"]
+                ctx["carte_climat"] = _carte([
+                    {"nom": "climat", "lib": lib, "type": "polygones", "groupe": "climat", "num": {"prop": p_, "unite": "mm", "couleurs": cols},
+                     "info": [[p_, "mm"]], "visible": i == 0}
+                    for i, (p_, lib, cols) in enumerate([
+                        ("p_ete", f"Pluie d'été, juin-août (moyenne {cl['periode_cartes']})", bleus),
+                        ("etp_ete", f"Évapotranspiration de référence d'été (moyenne {cl['periode_cartes']})", oranges),
+                        ("deficit_ete", f"Déficit climatique d'été, ETP − pluie (moyenne {cl['periode_cartes']})", oranges)])],
+                    titre="Climat d'été du territoire", source=DG.source(cl["meta"]))
+            ans = sorted(cl["p_annuelle_mm"])
+            ecarts = [round(cl["p_annuelle_mm"][a] - cl["normale_p_mm"]) for a in ans]
+            ctx["g_pluie"] = graphique("bar", ans, [{"label": "Écart à la normale 1991-2020 (mm)", "data": ecarts,
+                                                     "backgroundColor": ["#0063CB" if x >= 0 else "#CE614A" for x in ecarts]}],
+                                       titre_y="mm", legende=False, ratio=2.6)
+    elif onglet == "usages":
+        u = DG.usages(d)
+        ctx["u"] = u
+        if u:
+            lib = lambda c: u["libelles"].get(c, c)
+            a = u["annee"]
+            ctx["g_repartition"] = graphique("doughnut", [lib(c) for c in u["codes"]], [{"data": [round(u["par_usage"][a].get(c, 0) / 1e6, 2) for c in u["codes"]],
+                                             "backgroundColor": [DG.COULEURS_USAGES.get(c, "#929292") for c in u["codes"]]}], ratio=1.7,
+                                             extra={"plugins": {"legend": {"display": True, "position": "right"}}})
+            ctx["g_evolution"] = graphique("bar", u["annees"], [{"label": lib(c), "data": [round(u["par_usage"][x].get(c, 0) / 1e6, 2) for x in u["annees"]],
+                                           "backgroundColor": DG.COULEURS_USAGES.get(c, "#929292")} for c in u["codes"]], empile=True, titre_y="Mm³", ratio=2.4)
+            mil = ["superficiel", "souterrain", "non renseigné"]
+            ctx["g_milieu"] = None if not u["par_milieu"] else graphique("bar", u["annees"], [{"label": m_.capitalize(), "data": [round(u["par_milieu"][x].get(m_, 0) / 1e6, 2) for x in u["annees"]],
+                                        "backgroundColor": c_} for m_, c_ in zip(mil, ["#0063CB", "#A558A0", "#CECECE"])], empile=True, titre_y="Mm³", ratio=2.4)
+            ctx["g_industrie"] = graphique("bar", [x for x, _ in u["industrie"]], [{"label": "Industrie et activités économiques", "data":
+                                           [round(v / 1e6, 3) for _, v in u["industrie"]], "backgroundColor": "#C3992A"}], titre_y="Mm³", legende=False, ratio=2.8)
+            ctx["carte_prel"] = _carte([{"nom": "prelevements", "lib": "Points de prélèvement déclarés, par usage", "type": "points", "cat": "usage",
+                                         "couleurs": {k: v for k, v in DG.COULEURS_USAGES.items() if k not in DG.HORS_TOTAL},
+                                         "libelles_cat": u["libelles"], "filtre_exclu": list(DG.HORS_TOTAL), "taille": "m3_moyen", "rayon": 3,
+                                         "info": [["nom", ""], ["commune", "commune"], ["usage_lib", "usage"], ["milieu", "ressource"],
+                                                  ["m3_moyen", "m³/an (moyenne 3 ans)"]], "visible": True}],
+                                       titre="Points de prélèvement déclarés (BNPE)", source=DG.source(u["meta"]))
+            pop = (d.get("population") or {}).get("habitants")
+            ctx["aep_l_hab_j"] = round(u["aep"] * 1000 / pop / 365) if pop and u["aep"] else None
+        if d.get("agriculture"):
+            otex = list(d["agriculture"]["otex_km2"])
+            ctx["carte_otex"] = _carte([{"nom": "communes_agri", "lib": "Orientation technico-économique dominante (OTEX 2020)", "type": "polygones",
+                                         "cat": "otex", "couleurs": {o: DG.COULEURS_OTEX[i % len(DG.COULEURS_OTEX)] for i, o in enumerate(otex)},
+                                         "info": [["nom", ""], ["otex", "OTEX"]], "visible": True},
+                                        {"nom": "communes_agri", "lib": "Part irriguée de la SAU (RA 2020)", "type": "polygones",
+                                         "num": {"prop": "part_irr_sau", "unite": "%", "couleurs": ["#F5FDF7", "#B8E6C4", "#68A532", "#18753C", "#0B4F24"]},
+                                         "info": [["nom", ""], ["part_irr_sau", "% de la SAU irriguée"]], "visible": False, "groupe": "agri"}],
+                                       titre="Orientations agricoles des communes", source=DG.source(d["agriculture"]["meta"]))
+        ctx["carte"] = contexte_carte()
+        ctx["types"] = D()["types"] if not accueil_mod.gabarit_fictif(D()) else []
+        rep_ = accueil_mod.reperes(D(), g.ref, service.calculer(D(), etat()))
+        ctx["bloc_agri"] = next((b for b in rep_ if b["id"] == "agriculture"), None)
+    elif onglet == "vulnerabilites":
+        q = DG.debits(d)
+        ctx["q"] = q
+        if q:
+            pn = accueil_mod._point_nodal(D())
+            doe = pn.get("doe_m3s") if q["reference"]["code"] == "O0800010" else None
+            ds = [{"label": "Débit moyen journalier (m³/s)", "data": [x[1] for x in q["serie"]], "borderColor": "#0063CB", "borderWidth": 1,
+                   "pointRadius": 0, "fill": False}]
+            if doe:
+                ds.append({"label": f"Débit objectif d'étiage (DOE) : {doe} m³/s", "data": [doe] * len(q["serie"]), "borderColor": "#CE0500",
+                           "borderDash": [6, 4], "borderWidth": 1.5, "pointRadius": 0, "fill": False})
+            ctx["g_debits"] = graphique("line", [x[0] for x in q["serie"]], ds, titre_y="m³/s", ratio=2.6,
+                                        extra={"scales": {"x": {"ticks": {"maxTicksLimit": 11}}, "y": {"type": "logarithmic", "title": {"display": True, "text": "m³/s (échelle logarithmique)"}}}})
+            ctx["doe"] = doe
+        on = d.get("onde")
+        if on and on.get("par_annee"):
+            ans = sorted(on["par_annee"])
+            cats = [c for c in DG.COULEURS_ONDE if any(c in on["par_annee"][a] for a in ans)]
+            tot = {a: sum(v for k, v in on["par_annee"][a].items() if k in cats) or 1 for a in ans}
+            ctx["g_onde"] = graphique("bar", ans, [{"label": c, "data": [round(100 * on["par_annee"][a].get(c, 0) / tot[a], 1) for a in ans],
+                                      "backgroundColor": DG.COULEURS_ONDE[c]} for c in cats], empile=True, titre_y="% des observations", ratio=2.6,
+                                      extra={"scales": {"y": {"stacked": True, "max": 100, "title": {"display": True, "text": "% des observations"}}, "x": {"stacked": True}}})
+        vg = d.get("vigieau")
+        if vg and vg.get("par_annee_pct"):
+            ans = [a for a in sorted(vg["par_annee_pct"]) if a >= "2012"]
+            niv = ["vigilance", "alerte", "alerte renforcée", "crise"]
+            ctx["g_vigieau"] = graphique("bar", ans, [{"label": n_.capitalize(), "data": [vg["par_annee_pct"][a].get(n_, 0) for a in ans],
+                                         "backgroundColor": DG.COULEURS_VIGIEAU[n_]} for n_ in niv], empile=True, titre_y="% de la surface du périmètre", ratio=2.6,
+                                         extra={"scales": {"y": {"stacked": True, "max": 100, "title": {"display": True, "text": "% de la surface du périmètre"}}, "x": {"stacked": True}}})
+    return ctx
+
+
+@app.route("/diagnostic/couche/<nom>.geojson")
+def diagnostic_couche(nom):
+    """Couches cartographiques du Diagnostic, pour le PTGE consulté seulement (accès contrôlé comme ses pages)."""
+    f = DG.chemin_couche(D().get("id", ""), nom)
+    if not f:
+        abort(404)
+    return send_file(f, mimetype="application/geo+json", max_age=3600)
+
+
+@app.route("/diagnostic/<onglet>")
+def diagnostic_onglet(onglet):
+    if onglet == "synthese":
+        return redirect(url_for("accueil"))
+    if onglet not in {o for o, _, _ in DG.ONGLETS}:
+        abort(404)
+    d = DG.charger(D().get("id"))
+    extrait = d is not None
+    d = d or {"erreurs": {}, "extraction": "", "perimetre": {}}
+    ctx = _diagnostic_ctx(onglet, d)
+    return render_template("diagnostic.html", page="diagnostic", espace="diagnostic", onglet=onglet, ONGLETS=DG.ONGLETS, d=d, DG=DG,
+                           extrait=extrait, **ctx)
 
 # =============================================================================================
 # ANIMATION (espace participatif, ex-AGORA)

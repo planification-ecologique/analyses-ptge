@@ -37,8 +37,9 @@
 {%- endmacro %}
 
 {# Goutte d'information : au survol ou au clic, la source du chiffre et la méthode de calcul (texte vulgarisé) #}
-{% macro source(texte, titre='Source et méthode') -%}
-{% if texte %}<span class="source-goutte"><button type="button" class="source-btn" aria-expanded="false"><span class="fr-icon-drop-line fr-icon--xs" aria-hidden="true"></span><span class="fr-sr-only">{{ titre }}</span></button><span class="source-bulle" role="tooltip"><strong>{{ titre }}</strong><br>{{ texte }}</span></span>{% endif %}
+{# Goutte d'information ; sa couleur dit la nature de la donnée (légende : _legende_gouttes.html) #}
+{% macro source(texte, titre='Source et méthode', nature='') -%}
+{% if texte %}<span class="source-goutte{% if nature %} goutte-{{ nature }}{% endif %}"><button type="button" class="source-btn" aria-expanded="false"><span class="fr-icon-drop-{{ 'fill' if nature else 'line' }} fr-icon--xs" aria-hidden="true"></span><span class="fr-sr-only">{{ titre }}</span></button><span class="source-bulle" role="tooltip"><strong>{{ titre }}</strong><br>{{ texte }}</span></span>{% endif %}
 {%- endmacro %}
 
 {# Encadré « Ce que demande le guide » : en bas de page, petit, fond gris, pleine largeur #}
@@ -69,9 +70,10 @@
 
 {# Indicateur qualifié (écran « Comprendre le territoire ») : nature, valeur ou « manquante », fiche en goutte d'information #}
 {% macro indicateur(x) -%}
-<div><dt>{{ x.lib }} <span class="source-goutte"><button type="button" class="source-btn" aria-expanded="false"><span class="fr-icon-drop-line fr-icon--xs" aria-hidden="true"></span><span class="fr-sr-only">Fiche de l'indicateur</span></button><span class="source-bulle" role="tooltip"><strong>{{ x.lib }}</strong><br>
-  <em>Nature :</em> {{ x.nature_lib }}{% if x.definition %}<br><em>Définition :</em> {{ x.definition }}{% endif %}{% if x.unite %}<br><em>Unité :</em> {{ x.unite }}{% endif %}{% if x.annee %}<br><em>Année :</em> {{ x.annee }}{% endif %}{% if x.echelle %}<br><em>Échelle :</em> {{ x.echelle }}{% endif %}{% if x.src %}<br><em>Source :</em> {{ x.src }}{% endif %}</span></span></dt>
-  <dd>{% if x.v is none %}<span class="nature nature-manquante">Manquante</span> {{ a_renseigner(x.form) }}{% else %}{% if x.dec is none %}{{ x.v }}{% else %}<strong>{{ x.v|n(x.dec) }}</strong> {{ x.unite }}{% endif %} <span class="nature nature-{{ x.nature }}">{{ x.nature_lib }}</span>{% endif %}</dd></div>
+{% set nat = 'manquante' if x.v is none else x.nature %}
+<div><dt>{{ x.lib }} <span class="source-goutte goutte-{{ nat }}"><button type="button" class="source-btn" aria-expanded="false"><span class="fr-icon-drop-fill fr-icon--xs" aria-hidden="true"></span><span class="fr-sr-only">Fiche de l'indicateur ({{ x.nature_lib if x.v is not none else 'donnée non disponible' }})</span></button><span class="source-bulle" role="tooltip"><strong>{{ x.lib }}</strong><br>
+  <em>Nature :</em> {{ x.nature_lib if x.v is not none else 'donnée non disponible' }}{% if x.definition %}<br><em>Définition :</em> {{ x.definition }}{% endif %}{% if x.unite %}<br><em>Unité :</em> {{ x.unite }}{% endif %}{% if x.annee %}<br><em>Année :</em> {{ x.annee }}{% endif %}{% if x.echelle %}<br><em>Échelle :</em> {{ x.echelle }}{% endif %}{% if x.src %}<br><em>Source :</em> {{ x.src }}{% endif %}</span></span></dt>
+  <dd>{% if x.v is none %}<span class="valeur-absente" title="Donnée non disponible : aucune valeur par défaut">–</span> {{ a_renseigner(x.form) }}{% else %}{% if x.dec is none %}{{ x.v }}{% else %}<strong>{{ x.v|n(x.dec) }}</strong> {{ x.unite }}{% endif %}{% endif %}</dd></div>
 {%- endmacro %}
 
 {# Actions du programme (catalogue, y compris hors agriculture) cochables dans un scénario #}

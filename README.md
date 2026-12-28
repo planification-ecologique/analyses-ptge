@@ -2,11 +2,12 @@
 
 Outil d'aide à la décision et la concertation des projets de territoire pour la gestion de l'eau (PTGE).
 
-Trois espaces dans l'application :
+Une page d'accueil publique présente l'outil et ses trois modules ; le PTGE se choisit dans la barre de navigation.
 
-- **Accueil** : fiche du PTGE choisi, avancement de la démarche (Gest'eau), carte du périmètre, synthèse du territoire.
-- **Analyse** : espace du bureau d'études, calqué sur le guide INRAE 2019. Sept parties : 0 Cadrage, 1 Année zéro, 2 Sans projet, 3 Caractérisation des scénarios, 4 Analyse économique et financière, 5 Autres effets, 6 Restitution. La page **Méthode** et **Données à expertiser** restent accessibles à part.
-- **Animation** (espace participatif, anciennement AGORA) : suivi de la démarche, préparation d'ateliers (8 types), construction de scénarios, séance, répartition de l'eau, propositions et engagements, compte rendu.
+- **Diagnostic** (loupe) : quatre onglets. *Synthèse* : portage, avancement du PTGE, carte, le territoire en un coup d'œil, prochaines étapes (table Grist `Chantiers`, saisies par l'animateur identifié). *La ressource*, *Les usages*, *Les vulnérabilités* : cartes à couches cochables, graphiques et chiffres extraits des bases nationales par `outils/diagnostic_extraire.py`, exportables en image (PNG) ou en PDF (impression de l'onglet). Détail : `docs/MODULES_diagnostic_outils.md`.
+- **Agora** (marteau), ex-« Construire et comparer les scénarios » : espace calqué sur le guide INRAE 2019. Sept parties : 0 Cadrage, 1 Année zéro, 2 Sans projet, 3 Caractérisation des scénarios, 4 Analyse économique et financière, 5 Autres effets, 6 Restitution. La page **Méthode** et **Données à expertiser** restent accessibles à part.
+- **Boîte à outils**, en accès libre : centre de ressources par rubrique (lancement, HMUC, socio-économie, concertation, prospective, programme d'actions avec le catalogue des types d'actions), bibliothèque, schéma interactif de la méthode INRAE, annuaire des organismes.
+- **Animation** (espace participatif, rattaché à l'Agora) : suivi de la démarche, préparation d'ateliers (8 types), construction de scénarios, séance, répartition de l'eau, propositions et engagements, compte rendu.
 
 > **Territoires calculables** : **Garonne Amont** (PTGE05009, chargé par défaut), **Isle** (PTGE05012) et **Loire en Rhône-Alpes** (PTGE04011). Le sélecteur liste aussi le recensement national des PTGE (`donnees/ptge/catalogue.json`, export Gest'eau du 07/12/2026) : les autres PTGE y figurent comme « données à compléter » et ne sont pas calculables tant qu'un jeu de données n'existe pas. Un gabarit fictif (`donnees/territoire_gabarit.json`) sert de schéma pour ouvrir un PTGE depuis Grist et pour les tests ; il n'est pas proposé dans le sélecteur. Ouvert depuis Grist, un PTGE sans jeu de données s'affiche avec ce gabarit, signalé comme fictif.
 
@@ -60,7 +61,9 @@ Guides Grist : `docs/grist_guide_sgpe.md`, `docs/grist_guide_animateur.md`, `doc
 | Dossier ou fichier | Rôle |
 |---|---|
 | `app.py` | Application Flask : routes Accueil, Analyse et Animation, API de recalcul, export |
-| `moteur/guide_inrae.py` | Parties 0 à 6 de l'espace Analyse |
+| `moteur/guide_inrae.py` | Parties 0 à 6 de l'Agora |
+| `moteur/diagnostic.py`, `outils/diagnostic_extraire.py` | Diagnostic : lecture et extraction des données nationales (`donnees/diagnostic/<territoire>/`) |
+| `moteur/boite_outils.py` | Boîte à outils : rubriques, documents de référence, annuaire des organismes |
 | `moteur/courbes.py` | Courbes rendement-volume : abaques (CropWat en attendant OPTIRRIG), ou à défaut courbe à 3 points (Y0, Ymax, V95) |
 | `moteur/exploitation.py` | Exploitation type : besoin par culture, réduction proportionnelle ou priorité, comptes (marge, EBE, revenu, VA) |
 | `moteur/repartition.py` | Règles de répartition, plancher, réallocation, indicateurs d'équité |

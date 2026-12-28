@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Boîte à outils{% endblock %}
+{% block contenu %}
+<div class="fr-container fr-mt-4w">
+  <h1 class="fr-h2 fr-mb-1w"><span class="fr-icon-tools-line" aria-hidden="true"></span> Boîte à outils</h1>
+  <p class="fr-text--lead fr-mb-3w">Méthodes, documents de référence et acteurs utiles à chaque étape d'un PTGE.</p>
+
+  <h2 class="fr-h4">Centre de ressources</h2>
+  <div class="rubriques-grille fr-mb-4w">
+    {% for r in BO.RUBRIQUES %}
+    <a class="rubrique-carte" href="{{ url_for('outils_rubrique', r=r.id) }}">
+      <span class="rubrique-icone {{ r.icone }}" aria-hidden="true"></span>
+      <span class="rubrique-titre">{{ r.titre }}</span>
+      <span class="rubrique-accroche">{{ r.accroche }}</span>
+    </a>{% endfor %}
+    <a class="rubrique-carte" href="{{ url_for('outils_annuaire') }}">
+      <span class="rubrique-icone fr-icon-team-line" aria-hidden="true"></span>
+      <span class="rubrique-titre">Annuaire des acteurs</span>
+      <span class="rubrique-accroche">Qui fait quoi : services de l'État, agences de l'eau, recherche, collectivités, usagers.</span>
+    </a>
+  </div>
+
+  <h2 class="fr-h4">Vulgarisation</h2>
+  <div class="fr-grid-row fr-grid-row--gutters fr-mb-4w">
+    <div class="fr-col-12 fr-col-md-6"><div class="fr-tile fr-enlarge-link"><div class="fr-tile__body"><div class="fr-tile__content">
+      <h3 class="fr-tile__title"><a href="{{ url_for('outils_rubrique', r='methode') }}">La méthode INRAE en schéma interactif</a></h3>
+      <p class="fr-tile__desc">Les sept phases de l'analyse économique et financière d'un PTGE : la question de chaque phase, ce que recommande le guide, où la traiter dans l'Agora.</p></div></div></div></div>
+    <div class="fr-col-12 fr-col-md-6"><div class="fr-tile fr-enlarge-link"><div class="fr-tile__body"><div class="fr-tile__content">
+      <h3 class="fr-tile__title"><a href="{{ url_for('methode') }}">L'analyse socio-économique d'un PTGE, pas à pas</a></h3>
+      <p class="fr-tile__desc">Les notions clés expliquées simplement : scénario sans projet, valeur actuelle nette, analyse financière, effets non monétarisés.</p></div></div></div></div>
+  </div>
+
+  <h2 class="fr-h4" id="bibliotheque">Bibliothèque</h2>
+  <p class="fr-text--sm">Documents de référence, avec un résumé. Les résumés « lu par le SGPE » sont des analyses de la base documentaire du SGPE
+    (décembre 2026) ; les passages entre guillemets sont des citations. Les autres reprennent la présentation de <a href="https://www.gesteau.fr/guides-methodologiques" target="_blank" rel="noopener">Gest'eau</a>.</p>
+  <ul class="docs-liste">{% for x in biblio %}{% include "_doc_ref.html" %}{% endfor %}</ul>
+</div>
+{% endblock %}

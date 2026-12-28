@@ -1,0 +1,7 @@
+{# Une référence documentaire : titre, auteur, année, résumé, statut, lien vérifié (ou « lien à compléter ») #}
+<li class="doc-ref">
+  <p class="fr-mb-1v"><strong>{% if x.url %}<a href="{{ x.url }}" target="_blank" rel="noopener">{{ x.titre }}</a>{% else %}{{ x.titre }}{% endif %}</strong>
+    <span class="fr-text--xs">· {{ x.auteur }}{% if x.annee %}, {{ x.annee }}{% endif %}</span></p>
+  {% if x.resume %}<p class="fr-text--sm fr-mb-1v">{{ x.resume }}</p>{% endif %}
+  <p class="fr-text--xs fr-mb-0 doc-statut">{{ x.statut }}{% if x.rubriques is defined %} · {{ x.rubriques|join(', ') }}{% endif %}</p>
+</li>

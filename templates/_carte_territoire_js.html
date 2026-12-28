@@ -1,0 +1,12 @@
+{% if carte %}
+<script>
+window.CARTE_TERRITOIRE = {
+  perimetre: "{{ url_for('perimetre_geojson', fichier=carte.conf.id ~ '.geojson') }}",
+  communes: "{{ url_for('perimetre_geojson', fichier=carte.conf.id ~ '_communes.geojson') }}",
+  rpg: {% if carte.rpg_fichier %}"{{ url_for('perimetre_geojson', fichier=carte.rpg_fichier) }}"{% else %}null{% endif %},
+  irrigation: {% if carte.irr_fichier %}"{{ url_for('perimetre_geojson', fichier=carte.irr_fichier) }}"{% else %}null{% endif %},
+  besoins: {% if carte.bes_fichier %}"{{ url_for('perimetre_geojson', fichier=carte.bes_fichier) }}"{% else %}null{% endif %}
+};
+</script>
+<script src="{{ url_for('static', filename='js/carte-territoire.js') }}"></script>
+{% endif %}

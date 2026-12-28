@@ -19,10 +19,10 @@
   <div class="fr-header__body"><div class="fr-container"><div class="fr-header__body-row entete-ligne">
     {# Logo, puis titre et sous-titre à sa droite (le lien n'élargit pas la zone cliquable : le logo n'est plus recouvert) #}
     <div class="fr-header__brand entete-marque">
-      <a class="entete-logo" href="{{ url_for('accueil') }}" title="Accueil TERRITEAU">
+      <a class="entete-logo" href="{{ url_for('presentation') }}" title="Accueil TERRITEAU">
         <img class="logo-territeau" src="{{ url_for('static', filename='img/territeau_symbole.png') }}" alt="TERRITEAU"></a>
       <div class="entete-titre">
-        <p class="fr-header__service-title fr-mb-0"><a href="{{ url_for('accueil') }}">TERRITEAU</a> <span class="fr-badge fr-badge--sm fr-badge--warning fr-ml-1v">Prototype</span></p>
+        <p class="fr-header__service-title fr-mb-0"><a href="{{ url_for('presentation') }}">TERRITEAU</a> <span class="fr-badge fr-badge--sm fr-badge--warning fr-ml-1v">Prototype</span></p>
         <p class="fr-header__service-tagline fr-mb-0">Outil d'aide à la décision et la concertation des PTGE</p>
       </div>
       <div class="fr-header__navbar"><button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-menu" aria-haspopup="menu" id="bouton-menu" title="Menu">Menu</button></div>
@@ -31,8 +31,9 @@
       <form method="get" action="{{ request.path }}" class="choix-ptge">
         <label class="fr-label" for="choix-ptge">PTGE</label>
         <select class="fr-select fr-select--sm" id="choix-ptge" name="ptge" onchange="this.form.submit()">
+          {% if espace in ('presentation', 'outils') %}<option value="" selected disabled>Choisir un PTGE…</option>{% endif %}
           <optgroup label="Calculables dans TERRITEAU">
-          {% for p in PTGES if p.calculable %}<option value="{{ p.id }}" {% if p.donnees == TERRITOIRE_ID %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+          {% for p in PTGES if p.calculable %}<option value="{{ p.id }}" {% if p.donnees == TERRITOIRE_ID and espace not in ('presentation', 'outils') %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
           </optgroup>
           {% for bassin, liste in PTGES|rejectattr('calculable')|groupby('bassin') %}
           <optgroup label="{{ bassin }} – données à compléter">
@@ -59,14 +60,20 @@
       <a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-account-circle-line fr-btn--icon-left" href="{{ url_for('connexion', suite=request.path) }}">Se connecter</a>
       {% endif %}
       <ul class="fr-btns-group entete-espaces">
-        <li><a class="fr-btn fr-icon-map-pin-2-line {% if espace == 'accueil' %}espace-actif{% endif %}" href="{{ url_for('accueil') }}">Comprendre le territoire</a></li>
-        <li><a class="fr-btn fr-icon-git-branch-line {% if espace == 'boussole' %}espace-actif{% endif %}" href="{{ url_for('phase', n=0) }}">Construire et comparer les scénarios</a></li>
+        <li><a class="fr-btn fr-icon-search-line {% if espace == 'diagnostic' %}espace-actif{% endif %}" href="{{ url_for('accueil') }}">Diagnostic</a></li>
+        <li><a class="fr-btn fr-icon-hammer-line {% if espace == 'boussole' %}espace-actif{% endif %}" href="{{ url_for('phase', n=0) }}">Agora</a></li>
+        <li><a class="fr-btn fr-icon-tools-line {% if espace == 'outils' %}espace-actif{% endif %}" href="{{ url_for('outils') }}">Boîte à outils</a></li>
       </ul>
     </div></div>
   </div></div></div>
   <div class="fr-header__menu fr-modal" id="modal-menu" aria-labelledby="bouton-menu"><div class="fr-container">
     <button class="fr-btn--close fr-btn" aria-controls="modal-menu" title="Fermer">Fermer</button>
     <nav class="fr-nav" id="navigation" role="navigation" aria-label="Menu principal"><ul class="fr-nav__list">
+      {% if espace == 'outils' %}
+        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils') }}" {% if page == 'outils' %}aria-current="page"{% endif %}>Centre de ressources</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils_annuaire') }}" {% if page == 'outils_annuaire' %}aria-current="page"{% endif %}>Annuaire des acteurs</a></li>
+        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils_rubrique', r='methode') }}" {% if page == 'outils_methode' %}aria-current="page"{% endif %}>La méthode INRAE en schéma</a></li>
+      {% endif %}
       {% if espace == 'boussole' %}
         {# ANALYSE en sept parties calquées sur le guide INRAE 2019 ; chacune ouvre sa synthèse puis les rubriques qui la traitent #}
         {% set ph_cour = phase_num if page == 'phase' else GUIDE.phase_de_page(page, onglet if onglet is defined else none) %}
@@ -92,7 +99,7 @@
 </main>
 
 <footer class="fr-footer" role="contentinfo"><div class="fr-container"><div class="fr-footer__body">
-  <div class="fr-footer__brand fr-enlarge-link"><a href="{{ url_for('accueil') }}" title="Accueil TERRITEAU">
+  <div class="fr-footer__brand fr-enlarge-link"><a href="{{ url_for('presentation') }}" title="Accueil TERRITEAU">
     <img class="logo-territeau logo-pied" src="{{ url_for('static', filename='img/territeau_symbole.png') }}" alt="TERRITEAU"></a></div>
   <div class="fr-footer__content"><p class="fr-footer__content-desc">TERRITEAU | INRAE (UMR G-EAU) - SGPE · <a href="{{ url_for('methode') }}">méthode de l'analyse</a></p></div>
 </div></div></footer>

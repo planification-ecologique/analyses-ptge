@@ -116,9 +116,9 @@ def test_page_accueil_rendue():
     import app as appli
     cl = appli.app.test_client()
     for pid in ("garonne_amont", "isle"):
-        h = cl.get("/?ptge=" + pid).get_data(as_text=True)
-        assert "Comprendre le territoire" in h and "Eau gagnée" not in h, pid
-        assert "nature-observee" in h and "nature-manquante" in h, pid
+        h = cl.get("/?ptge=" + pid, follow_redirects=True).get_data(as_text=True)   # / renvoie vers Diagnostic › Synthèse
+        assert "Le territoire du PTGE en un coup d'œil" in h and "Eau gagnée" not in h, pid
+        assert "goutte-observee" in h and "goutte-manquante" in h and "nature nature-" not in h, pid   # gouttes colorées, sans étiquette
         assert "Prélèvements déclarés, tous usages" in h and "ce n&#39;est pas un volume prélevable" in h, pid
         assert "Volume prélevable (irrigation)" not in h, pid
 

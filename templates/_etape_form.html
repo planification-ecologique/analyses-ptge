@@ -1,0 +1,21 @@
+{% set fid = 'et-' ~ (ed.id if ed else 'n') %}
+<form method="post" action="{{ url_for('maj_etapes') }}" class="form-etape fr-mt-2w fr-mb-1w">
+  {% if ed %}<input type="hidden" name="id" value="{{ ed.id }}">{% endif %}
+  <div class="fr-grid-row fr-grid-row--gutters">
+    <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group"><label class="fr-label" for="{{ fid }}-l">Étape à mener</label>
+      <input class="fr-input" id="{{ fid }}-l" name="libelle" maxlength="300" required value="{{ ed.Libelle if ed else '' }}"></div></div>
+    <div class="fr-col-6 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="{{ fid }}-e">Phase du PTGE</label>
+      <select class="fr-select" id="{{ fid }}-e" name="etape"><option value="">–</option>
+      {% for v, l in ETAPES_PTGE %}<option value="{{ v }}" {% if ed and ed.Etape == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div></div>
+    <div class="fr-col-6 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="{{ fid }}-s">Statut</label>
+      <select class="fr-select" id="{{ fid }}-s" name="statut">
+      {% for v in ['à faire', 'en cours', 'fait', 'abandonné'] %}<option {% if ed and ed.Statut == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div></div>
+    <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group"><label class="fr-label" for="{{ fid }}-r">Responsable <span class="fr-hint-text">Organisme, pas de nom de personne</span></label>
+      <input class="fr-input" id="{{ fid }}-r" name="responsable" maxlength="150" value="{{ ed.Responsable if ed else '' }}"></div></div>
+    <div class="fr-col-12 fr-col-md-3"><div class="fr-input-group"><label class="fr-label" for="{{ fid }}-d">Échéance</label>
+      <input class="fr-input" type="date" id="{{ fid }}-d" name="echeance" value="{{ ed.echeance_iso if ed else '' }}"></div></div>
+    <div class="fr-col-12"><div class="fr-input-group"><label class="fr-label" for="{{ fid }}-c">Commentaire, source</label>
+      <textarea class="fr-input" id="{{ fid }}-c" name="commentaire" rows="2" maxlength="600">{{ ed.Commentaire if ed else '' }}</textarea></div></div>
+  </div>
+  <button class="fr-btn fr-btn--sm fr-icon-save-line fr-btn--icon-left">Enregistrer</button>
+</form>

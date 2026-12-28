@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<div class="fr-container fr-mt-6w">
+  <div class="accueil-intro">
+    <h1 class="fr-h1 fr-mb-2w">TERRITEAU</h1>
+    <p class="fr-text--lead fr-mb-2w">Un outil pour accompagner les projets de territoire pour la gestion de l'eau (PTGE) : comprendre le territoire,
+      construire et comparer des scénarios, et retrouver les méthodes et les acteurs utiles à chaque étape.</p>
+    <p class="fr-mb-0">TERRITEAU rassemble les données publiques disponibles sur chaque PTGE (prélèvements déclarés, débits, climat, agriculture…),
+      en indiquant toujours leur source. Il reprend la méthode d'analyse économique et financière des PTGE publiée par INRAE en 2019.</p>
+  </div>
+
+  <div class="modules-grille">
+    <a class="module-carte" href="{{ url_for('accueil') }}">
+      <span class="module-icone fr-icon-search-line" aria-hidden="true"></span>
+      <h2>Diagnostic</h2>
+      <p>Le territoire du PTGE en un coup d'œil, puis sa ressource, ses usages et ses vulnérabilités : cartes, graphiques et chiffres
+        issus des bases nationales, exportables pour vos présentations.</p>
+      <span class="module-acces"><span class="fr-icon-lock-line fr-icon--xs" aria-hidden="true"></span> Accès avec le mot de passe du PTGE</span>
+    </a>
+    <a class="module-carte agora" href="{{ url_for('phase', n=0) }}">
+      <span class="module-icone fr-icon-hammer-line" aria-hidden="true"></span>
+      <h2>Agora</h2>
+      <p>Exploration et analyse des scénarios (tendanciel et co-construits), analyses socio-économiques intégrées, moteur de simulation
+        simple pour faire tourner les chiffres et enregistrer les scénarios.</p>
+      <span class="module-acces"><span class="fr-icon-lock-line fr-icon--xs" aria-hidden="true"></span> Accès avec le mot de passe du PTGE</span>
+    </a>
+    <a class="module-carte outils" href="{{ url_for('outils') }}">
+      <span class="module-icone fr-icon-tools-line" aria-hidden="true"></span>
+      <h2>Boîte à outils</h2>
+      <p>Centre de ressources par étape du PTGE, bibliothèque de documents de référence, schémas de vulgarisation
+        et annuaire des organismes à solliciter.</p>
+      <span class="module-acces"><span class="fr-icon-earth-line fr-icon--xs" aria-hidden="true"></span> Accès libre</span>
+    </a>
+  </div>
+
+  <div class="choix-ptge-invite fr-mb-6w">
+    <span class="fr-icon-arrow-up-line" aria-hidden="true"></span>
+    <p class="fr-mb-0"><strong>Choisissez votre PTGE dans la barre de navigation en haut de la page</strong> (liste « PTGE »). Le Diagnostic et
+      l'Agora s'ouvrent alors pour ce territoire, après saisie de son mot de passe d'accès commun. Pour enregistrer des modifications,
+      identifiez-vous ensuite avec votre adresse et votre mot de passe personnel.</p>
+  </div>
+</div>
+{% endblock %}

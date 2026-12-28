@@ -1,0 +1,4 @@
+{# Onglets du module Diagnostic #}
+<nav aria-label="Onglets du Diagnostic" class="no-print"><ul class="onglets-diagnostic">
+  {% for o, lib, ic in ONGLETS %}<li><a class="{{ ic }}" href="{{ url_for('diagnostic_onglet', onglet=o) }}" {% if onglet == o %}aria-current="page"{% endif %}>{{ lib }}</a></li>{% endfor %}
+</ul></nav>
