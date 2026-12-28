@@ -52,16 +52,16 @@ Objectif : recueillir le regard d'une animatrice du PTGE Loire sur Grist et TERR
 
 | Où | Ce qu'elle verra | Réaction probable |
 |---|---|---|
-| **Grist, Accueil** | Tableau de bord Loire **presque vide** : 0 volume, 0 exploitation type, 0 organisme dans l'annuaire, aucun scénario ni action. Seuls 12 livrables et 3 chantiers sont saisis. « À faire maintenant » liste « aucun scénario », « programme non saisi ». | « Tout est à remplir ? » Risque de découragement d'emblée. |
+| **Grist, Accueil** | *Mis à jour le 28/12/2026 après import du jeu Loire* : 4 sous-bassins, 12 types et leurs assolements, 18 hypothèses locales, 4 volumes prélevés (BNPE 2018), 4 scénarios « exploratoires », tout en « à vérifier ». Restent vides : annuaire des organismes, programme d'actions, résultats. | Elle verra beaucoup de lignes « à vérifier » : c'est voulu, c'est à elle de valider. |
 | **Grist, accès** | Aucun compte animateur n'existe pour la Loire (table Droits_PTGE vide pour ce PTGE). | Sans compte, elle ne peut rien enregistrer. |
 | **Appli, accès** | Mot de passe du PTGE Loire défini dans Grist : la consultation fonctionne. | – |
 | **Appli, Diagnostic** | Diagnostic riche (ressource, usages, vulnérabilités) issu de données publiques ; prélèvements BNPE présentés comme prélèvements, pas comme volumes prélevables. | Elle comparera immédiatement avec l'HMUC : écarts de périmètre, d'années ou d'UG. |
 | **Appli, Usages** | 12 exploitations types. Le type « grandes cultures en sec » est absent, faute d'exploitations dans les données. Les 4 regroupements d'UG ne recoupent pas les 11 UG de l'HMUC. | « Ce ne sont pas mes UG » ; « qui a validé ces types ? » |
 | **Appli, Agora** | 7 phases de la méthode INRAE, 4 scénarios prédéfinis (Référence, Sobriété, Transformation agricole, Stockage ciblé). | Intérêt pour la structure, mais une marche haute pour un premier usage. |
 | **Appli, hypothèses** | Volume de référence = prélèvements BNPE 2018. Aucune réduction appliquée tant que la CLE n'a pas fixé les volumes. Courbes de réponse à l'eau provisoires (CropWat). | Rassurant si elle le lit, inquiétant si elle ne voit que les chiffres. |
-| **Appli ↔ Grist** | L'appli a un jeu de données complet, Grist presque rien : **les deux outils ne racontent pas la même chose**. | « Lequel fait foi ? » (D1 : Grist est la référence.) |
+| **Appli ↔ Grist** | Depuis l'import, l'appli ouverte depuis Grist lit les données Grist (vérifié : mêmes résultats qu'avec le jeu local). Une valeur corrigée dans Grist change le calcul. | « Lequel fait foi ? » → Grist ; l'appli calcule à partir de lui. |
 
-**Le point le plus risqué** est l'écart entre une appli remplie et un Grist vide. Il faut le traiter avant le test (voir § 4), ou l'annoncer d'emblée.
+**Point réglé le 28/12/2026** : le Grist Loire est alimenté. Reste à préparer l'annuaire des organismes (sans noms de personnes).
 
 ---
 
@@ -108,7 +108,8 @@ Objectif : recueillir le regard d'une animatrice du PTGE Loire sur Grist et TERR
 |---|---|---|---|
 | ☐ | Redéployer `main` sur Coolify (territeau.planification.dev) | Eric | Sinon elle verra l'ancienne version, sans les liens « Dans Grist » ni les 12 types |
 | ☐ | Créer son compte dans Grist (Droits_PTGE, PTGE Loire, droit « modifier ») | SGPE | Il faut **son adresse**, à saisir dans Grist uniquement, jamais dans l'appli ni dans ce document |
-| ☐ | Décider : alimenter le Grist Loire avant le test (volumes, types, organismes, statut « à vérifier »), **ou** annoncer que Grist est volontairement vide et tester la saisie avec elle | SGPE | Recommandé : alimenter, pour que le test porte sur l'usage et non sur le vide |
+| ☑ | Alimenter le Grist Loire (fait le 28/12/2026 : jeu TERRITEAU, tout « à vérifier ») | SGPE | Annuaire des organismes encore vide |
+| ☐ | Signaler en séance les hypothèses du jeu Loire dont la source cite l'Occitanie (prix du maïs fourrage, part irriguée RICA, prélèvement RICA par ha) : reprises du gabarit Garonne, à remplacer | SGPE | Elle les repérera, mieux vaut l'annoncer |
 | ☐ | Lui transmettre le mot de passe du PTGE Loire par un canal séparé | SGPE | Ne pas l'écrire dans l'invitation |
 | ☐ | Préparer une phrase d'introduction sur le statut des chiffres : « prototype, données publiques à vérifier, rien n'est validé par la CLE » | SGPE | Désamorce la crainte d'un chiffre « officiel » |
 | ☐ | Avoir sous la main la fiche de synthèse HMUC d'une UG, pour la tâche T3 | SGPE | Montre qu'on respecte son étude |

@@ -60,8 +60,12 @@ verifie(not GC.droits(g, GC.utilisateur(g, "intrus@example.org"), P["PTGE05009"]
 
 # --- Test 4 : préremplissage de Garonne Amont ----------------------------------------------------
 gar = P["PTGE05009"]
-vp = next(i for i, r in g.t["Volumes"]["rows"].items() if r["PTGE"] == gar and r["Nature"] == "prélevable")
-g.modifier("Volumes", [{"id": vp, "Volume_m3": 55_500_000, "Annee": 2024}])
+# Garonne n'a pas de volume prélevable notifié : le jeu prend les prélèvements BNPE 2018, chargés en « prélevé » (jamais
+# en « prélevable ») et relus comme volume de référence, provenance à l'appui (28/12/2026)
+verifie(not any(r["PTGE"] == gar and r["Nature"] == "prélevable" for r in g.t["Volumes"]["rows"].values()),
+        "prélèvements BNPE jamais chargés comme volume prélevable")
+vp = next(i for i, r in g.t["Volumes"]["rows"].items() if r["PTGE"] == gar and r["Nature"] == "prélevé" and r["Usage"] == "irrigation")
+g.modifier("Volumes", [{"id": vp, "Volume_m3": 55_500_000}])
 t1 = next(i for i, r in g.t["Types_exploitation"]["rows"].items() if r["PTGE"] == gar and r["Code"] == "T1")
 g.modifier("Types_exploitation", [{"id": t1, "Nombre_exploitations": 71}])
 d = GC.preremplir(GC.charger(g, "PTGE05009"))
@@ -69,7 +73,8 @@ verifie(d["id"] == "garonne_amont" and not d["_grist"]["gabarit_fictif"], "jeu d
 verifie(d["territoire"]["volume_prelevable_actuel_mm3"] == 55.5, "volume prélevable lu dans Grist (m³ → Mm³)")
 verifie(sum(t["nombre"] for t in d["types"] if t.get("parent", t["id"]) == "T1") == 71, "nombre d'exploitations lu dans Grist (réparti entre les sous-types de sol)")
 verifie(len(d["types"]) == 12 and len(d["scenarios"]) >= 4, "typologie (12 types, 28/12/2026) et scénarios")
-verifie(d["_grist"]["provenance"]["volume_prelevable"]["origine"] == "Grist", "provenance signalée")
+verifie(d["_grist"]["provenance"]["volume_prelevable"]["origine"].startswith("Grist (prélèvements BNPE 2018 : pas un volume prélevable"),
+        "provenance signalée : prélèvements, pas volume prélevable")
 
 # --- Test 10 : données manquantes (Adour amont, données fictives partielles) -----------------------
 a = GC.preremplir(GC.charger(g, "PTGE05005"))

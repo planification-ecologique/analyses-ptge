@@ -172,7 +172,12 @@ def territoriaux(data: dict, ptge_id: int) -> Dict[str, list]:
                           "Unite": h.get("unite", ""), "Statut_donnee": STATUT.get(str(h.get("statut", "")).lower(), "estimation"),
                           "Statut_validation": "proposé", "Source_detail": h.get("source", ""), "Annee_reference": h.get("annee"), "Version": 1}
                          for h in data["hypotheses"] if STATUT.get(str(h.get("statut", "")).lower()) not in ("nationale",)]
-    if t.get("volume_prelevable_actuel_mm3"):
+    if t.get("volume_prelevable_actuel_mm3") and t.get("volume_prelevable_nature") == "prelevements_bnpe":
+        # Prélèvements BNPE : jamais présentés comme un volume prélevable
+        out["Volumes"] = [{"PTGE": P, "Usage": "irrigation", "Nature": "prélevé", "Periode": "annuel", "Annee": t.get("volume_prelevable_annee"),
+                           "Volume_m3": t["volume_prelevable_actuel_mm3"] * 1e6, "Statut_donnee": "observée", "Statut_validation": "à vérifier",
+                           "Source_detail": t.get("volume_prelevable_note", ""), "Version": 1}]
+    elif t.get("volume_prelevable_actuel_mm3"):
         out["Volumes"] = [{"PTGE": P, "Usage": "irrigation", "Nature": "prélevable", "Periode": "étiage",
                            "Volume_m3": t["volume_prelevable_actuel_mm3"] * 1e6, "Statut_donnee": "observée", "Statut_validation": "proposé",
                            "Source_detail": t.get("volume_prelevable_note", ""), "Version": 1}]

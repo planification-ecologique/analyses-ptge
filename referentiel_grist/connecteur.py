@@ -271,7 +271,23 @@ def preremplir(dossier: Dict[str, Any]) -> Dict[str, Any]:
         prov["volume_prelevable"] = {"origine": "Grist", "statut": dern.get("Statut_validation"), "donnee": dern.get("Statut_donnee"),
                                      "annee": dern.get("Annee"), "source": dern.get("Source_detail") or ""}
     else:
-        manques.append("Volume prélevable (irrigation, étiage) : absent de Grist – valeur du jeu de données utilisée")
+        # Territoire sans volume prélevable notifié (ex. Loire) : le jeu de données prend comme volume de référence les
+        # prélèvements BNPE d'une année donnée. On lit alors ces prélèvements dans Grist (Nature « prélevé », jamais
+        # « prélevable ») et la provenance le dit.
+        prel = {}
+        if t.get("volume_prelevable_nature") == "prelevements_bnpe" and t.get("volume_prelevable_annee"):
+            prel = en_vigueur([v for v in dossier["volumes"] if v.get("Usage") == "irrigation" and v.get("Nature") == "prélevé"
+                               and v.get("Periode") == "annuel" and v.get("Annee") == t["volume_prelevable_annee"]
+                               and v.get("Volume_m3") is not None],
+                              lambda r: r.get("Sous_bassin") or 0)
+        if prel:
+            dern = next(iter(prel.values()))
+            t["volume_prelevable_actuel_mm3"] = round(sum(v["Volume_m3"] for v in prel.values()) / 1e6, 4)
+            prov["volume_prelevable"] = {"origine": f"Grist (prélèvements BNPE {t['volume_prelevable_annee']} : pas un volume prélevable)",
+                                         "statut": dern.get("Statut_validation"), "donnee": dern.get("Statut_donnee"),
+                                         "annee": dern.get("Annee"), "source": dern.get("Source_detail") or ""}
+        else:
+            manques.append("Volume prélevable (irrigation, étiage) : absent de Grist – valeur du jeu de données utilisée")
 
     # Typologie : paramètres complets du moteur conservés dans Grist ; le nombre d'exploitations et l'efficience saisis
     # dans Grist priment
