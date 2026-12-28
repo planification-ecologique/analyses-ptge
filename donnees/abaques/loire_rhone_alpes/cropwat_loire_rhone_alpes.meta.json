@@ -1,0 +1,217 @@
+{
+ "fichier": "donnees/abaques/loire_rhone_alpes/cropwat_loire_rhone_alpes.csv",
+ "lignes": 10584,
+ "pra": [
+  "42168",
+  "42170",
+  "42189",
+  "42190",
+  "42191",
+  "42192",
+  "42193",
+  "42425",
+  "42445",
+  "43425",
+  "63425",
+  "69194",
+  "69444",
+  "69445"
+ ],
+ "annees_seches": {
+  "42168": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "42170": {
+   "seche5": [
+    2003,
+    2017,
+    2018,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "42189": {
+   "seche5": [
+    2003,
+    2018,
+    2019,
+    2020
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "42190": {
+   "seche5": [
+    2003,
+    2018,
+    2019,
+    2020
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "42191": {
+   "seche5": [
+    2003,
+    2018,
+    2019,
+    2020
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "42192": {
+   "seche5": [
+    2003,
+    2011,
+    2018,
+    2019
+   ],
+   "seche10": [
+    2003,
+    2019
+   ]
+  },
+  "42193": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "42425": {
+   "seche5": [
+    2003,
+    2015,
+    2018,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "42445": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "43425": {
+   "seche5": [
+    2003,
+    2015,
+    2017,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "63425": {
+   "seche5": [
+    2003,
+    2015,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2022
+   ]
+  },
+  "69194": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "69444": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  },
+  "69445": {
+   "seche5": [
+    2003,
+    2018,
+    2020,
+    2022
+   ],
+   "seche10": [
+    2003,
+    2018
+   ]
+  }
+ },
+ "ymax": {
+  "mais_grain": {
+   "valeur": 10.7,
+   "source": "Référentiel app_cout_irrigation_v3 (rendement irrigué du maïs, Agreste 2025)"
+  },
+  "mais_semence": {
+   "valeur": 3.6,
+   "source": "ESTIMATION à valider (contrats semenciers) ; réponse à l'eau du maïs grain"
+  },
+  "mais_fourrage": {
+   "valeur": 15.0,
+   "source": "ESTIMATION à valider (Arvalis, maïs fourrage irrigué) ; réponse à l'eau du maïs grain"
+  },
+  "soja": {
+   "valeur": 3.8,
+   "source": "Référentiel app_cout_irrigation_v3 (Terres Inovia 2021)"
+  },
+  "sorgho": {
+   "valeur": 8.0,
+   "source": "Référentiel app_cout_irrigation_v3 (rendement irrigué, estimation SGPE)"
+  },
+  "tournesol": {
+   "valeur": 3.2,
+   "source": "Référentiel app_cout_irrigation_v3 (Terres Inovia)"
+  }
+ },
+ "source_climat": "openmeteo"
+}
