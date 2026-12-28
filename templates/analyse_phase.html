@@ -84,6 +84,7 @@
       </div>
       {% endfor %}
     </div>
+    {% if TERRITOIRE.hmuc %}{% call m.depliant("Étude HMUC du territoire", "volumes prélevables théoriques, DOE par unité de gestion, canal du Forez, besoins agricoles – à vérifier", id="d-hmuc") %}{% include "_hmuc.html" %}{% endcall %}{% endif %}
     {% call m.depliant("Financeurs associés à la démarche", "à saisir par l'animateur : agence de l'eau, région, département, État, Europe…", id="d-financeurs") %}
       {% set fin = FINANCEURS(e) %}
       {% if fin %}<ul class="fr-text--sm">{% for f in fin %}<li><strong>{{ f.nom }}</strong>{% if f.role %} · <em>{{ f.role }}</em>{% endif %}{% if f.type %} · {{ f.type }}{% endif %}{% if f.dispositif %} · {{ f.dispositif }}{% endif %}

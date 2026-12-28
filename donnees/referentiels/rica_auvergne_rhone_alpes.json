@@ -1,10 +1,11 @@
 {
  "source": {
   "2022": "DRAAF Auvergne-Rhône-Alpes, SRISE (2024). Agreste L'Essentiel n° 17 : RICA, résultats 2022 en Auvergne-Rhône-Alpes, p. 2 (moyenne pondérée par exploitation, euros 2022). https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/17_essentiel_rica__2022-2.pdf",
-  "2021": "DRAAF Auvergne-Rhône-Alpes, SRISE (2023). Agreste L'Essentiel n° 16 : RICA, résultats 2021 en Auvergne-Rhône-Alpes, p. 2 (euros 2021). https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/16_essentiel_rica__2021.pdf"
+  "2021": "DRAAF Auvergne-Rhône-Alpes, SRISE (2023). Agreste L'Essentiel n° 16 : RICA, résultats 2021 en Auvergne-Rhône-Alpes, p. 2 (euros 2021). https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/16_essentiel_rica__2021.pdf",
+  "2024": "Agreste, RICA 2024, microdonnées (fichier RICA_2024.xlsx, feuille 24_data, 7 250 exploitations), calcul TERRITEAU du 28/12/2026 : moyennes pondérées par le coefficient d'extrapolation (EXTR2), région NREG 84. Méthode validée sur l'Occitanie 2024 publiée (production, approvisionnements, EBE identiques ; SAU à 0,5 % ; subventions −1,9 k€, impôts −1,3 k€)."
  },
  "unite": "k€ par exploitation (SAU en ha, UTA en unités)",
- "note": "Saisie manuelle du tableau publié (27/12/2026), contrôlée par les soldes : valeur ajoutée et EBE recalculés à 0,3 k€ près. UTA = ETP ; utans = ETP moins salariés. Le bulletin 2023 (n° 19) n'a pas pu être téléchargé (erreur 404) : à ajouter. Pas de typologie des irrigants publiée pour la région.",
+ "note": "Saisie manuelle du tableau publié (27/12/2026), contrôlée par les soldes : valeur ajoutée et EBE recalculés à 0,3 k€ près. UTA = ETP ; utans = ETP moins salariés. Le bulletin 2023 (n° 19) n'a pas pu être téléchargé (erreur 404) : à ajouter. Pas de typologie des irrigants publiée pour la région. 2024 : SAU et surfaces irriguées publiées par tranches dans les microdonnées (milieu de tranche retenu) ; charges externes = production − approvisionnements − valeur ajoutée hors fermage ; amortissements = EBE − RCAI − charges financières (approximation). Irrigantes = au moins une surface irriguée en culture de plein champ. Faibles effectifs : 36 exploitations de grandes cultures et 31 d'élevage ou polyculture-élevage observées.",
  "orientations": {
   "grandes_cultures": {
    "2022": {
@@ -38,6 +39,24 @@
     "ebe": 85.5,
     "amortissements": 27.6,
     "charges_financieres": 1.5
+   },
+   "2024": {
+    "sau": 101.5,
+    "uta": 1.6,
+    "utans": 1.35,
+    "production": 160.6,
+    "approvisionnement": 62.9,
+    "charges_externes": 58.3,
+    "subventions": 28.8,
+    "fermage": 12.6,
+    "impots": 1.0,
+    "personnel": 5.2,
+    "ebe": 49.9,
+    "amortissements": 29.4,
+    "charges_financieres": 2.7,
+    "sau_irriguee": 13.0,
+    "n_observees": 65,
+    "n_representees": 3257
    }
   },
   "bovins_viande": {
@@ -72,6 +91,24 @@
     "ebe": 51.3,
     "amortissements": 26.1,
     "charges_financieres": 1.6
+   },
+   "2024": {
+    "sau": 116.3,
+    "uta": 1.39,
+    "utans": 1.28,
+    "production": 106.5,
+    "approvisionnement": 43.4,
+    "charges_externes": 43.4,
+    "subventions": 50.9,
+    "fermage": 10.0,
+    "impots": 0.5,
+    "personnel": 1.7,
+    "ebe": 58.9,
+    "amortissements": 28.2,
+    "charges_financieres": 2.3,
+    "sau_irriguee": 0.6,
+    "n_observees": 140,
+    "n_representees": 7083
    }
   },
   "polyculture_polyelevage": {
@@ -106,6 +143,24 @@
     "ebe": 73.5,
     "amortissements": 35.4,
     "charges_financieres": 1.6
+   },
+   "2024": {
+    "sau": 113.0,
+    "uta": 1.89,
+    "utans": 1.34,
+    "production": 179.6,
+    "approvisionnement": 63.3,
+    "charges_externes": 76.4,
+    "subventions": 47.8,
+    "fermage": 11.9,
+    "impots": 1.2,
+    "personnel": 12.3,
+    "ebe": 62.4,
+    "amortissements": 41.3,
+    "charges_financieres": 3.4,
+    "sau_irriguee": 3.9,
+    "n_observees": 72,
+    "n_representees": 3630
    }
   },
   "bovins_lait": {
@@ -140,6 +195,84 @@
     "ebe": 84.4,
     "amortissements": 43.6,
     "charges_financieres": 2.7
+   },
+   "2024": {
+    "sau": 94.4,
+    "uta": 1.92,
+    "utans": 1.61,
+    "production": 242.7,
+    "approvisionnement": 91.1,
+    "charges_externes": 76.7,
+    "subventions": 48.1,
+    "fermage": 9.9,
+    "impots": 0.8,
+    "personnel": 5.7,
+    "ebe": 107.4,
+    "amortissements": 50.3,
+    "charges_financieres": 4.7,
+    "sau_irriguee": 1.1,
+    "n_observees": 160,
+    "n_representees": 6244
+   }
+  },
+  "herbivores_bovins": {
+   "2024": {
+    "sau": 108.6,
+    "uta": 1.69,
+    "utans": 1.46,
+    "production": 174.8,
+    "approvisionnement": 67.7,
+    "charges_externes": 60.0,
+    "subventions": 51.1,
+    "fermage": 10.3,
+    "impots": 0.6,
+    "personnel": 4.0,
+    "ebe": 83.6,
+    "amortissements": 39.6,
+    "charges_financieres": 3.5,
+    "sau_irriguee": 0.8,
+    "n_observees": 347,
+    "n_representees": 15144
+   }
+  },
+  "grandes_cultures_irrigantes": {
+   "2024": {
+    "sau": 110.7,
+    "uta": 1.77,
+    "utans": 1.54,
+    "production": 189.9,
+    "approvisionnement": 72.5,
+    "charges_externes": 72.5,
+    "subventions": 30.9,
+    "fermage": 14.4,
+    "impots": 0.7,
+    "personnel": 4.7,
+    "ebe": 56.9,
+    "amortissements": 33.6,
+    "charges_financieres": 3.3,
+    "sau_irriguee": 27.0,
+    "n_observees": 36,
+    "n_representees": 1551
+   }
+  },
+  "elevage_polyculture_irrigantes": {
+   "2024": {
+    "sau": 143.1,
+    "uta": 1.89,
+    "utans": 1.4,
+    "production": 283.3,
+    "approvisionnement": 97.7,
+    "charges_externes": 104.3,
+    "subventions": 54.2,
+    "fermage": 15.8,
+    "impots": 0.9,
+    "personnel": 10.7,
+    "ebe": 111.3,
+    "amortissements": 65.4,
+    "charges_financieres": 5.1,
+    "sau_irriguee": 25.2,
+    "n_observees": 31,
+    "n_representees": 935
    }
   }
  }

@@ -3,54 +3,54 @@
  "code_ptge": "PTGE04011",
  "nom": "Loire en Rhône-Alpes",
  "structure_porteuse": "Département de la Loire",
- "ougc": "Non disponible : existence d'un OUGC ou d'une AUP non vérifiée (étude HMUC non lue)",
+ "ougc": "Non disponible : OUGC non mentionné dans les livrables HMUC lus (irrigation collective portée par le Syndicat mixte d'irrigation du Forez et une vingtaine d'ASA) – à vérifier",
  "etape_ptge": 2,
  "agence_eau": "loire_bretagne",
  "referentiel_rica": "rica_auvergne_rhone_alpes.json",
  "region_rica": "Auvergne-Rhône-Alpes",
- "mention_aup": "volumes prélevables non disponibles",
+ "mention_aup": "volumes prélevables HMUC 2025 (gammes, non notifiés)",
  "sous_bassins": [
   {
    "id": "loire_amont",
-   "nom": "Loire de l'Ondaine au Gand (sud de la plaine du Forez)",
+   "nom": "Loire amont et sud de la plaine du Forez (UG 1-5)",
    "codes": [
     "K05",
     "K06"
    ],
-   "description": "Ondaine, barrage de Grangent, sud de la plaine du Forez et ses affluents (Furan, Coise, Mare…). Agglomération stéphanoise.",
+   "description": "UG HMUC 1 Semène, 2 Ondaine, 3 Furan, 4 Mare-Bonson, 5 Coise. Barrages AEP (Plats, Cotatay, Pas du Riot) ; Grangent ; agglomération stéphanoise.",
    "part_retours_etiage": 0.5
   },
   {
    "id": "plaine_forez",
-   "nom": "Loire du Gand à l'Aix (plaine du Forez)",
+   "nom": "Plaine du Forez (UG 6-7)",
    "codes": [
     "K07"
    ],
-   "description": "Plaine du Forez : la plus grande part des prélèvements d'irrigation déclarés (BNPE 2018).",
+   "description": "UG HMUC 6 Lignon (Anzon), 7 Loise-Toranche (Toranche, Goutarou). Canal du Forez : ≈ 6 300 ha irrigués (SMIF). UG prioritaire : Lignon.",
    "part_retours_etiage": 0.5
   },
   {
    "id": "aix",
-   "nom": "Aix et ses affluents",
+   "nom": "Aix et Isable (UG 8)",
    "codes": [
     "K08"
    ],
-   "description": "Bassin de l'Aix (monts de la Madeleine et du Forez).",
+   "description": "UG HMUC 8 Aix-Isable (monts de la Madeleine et du Forez). Amont de l'Aix prioritaire.",
    "part_retours_etiage": 0.4
   },
   {
    "id": "roannais",
-   "nom": "Loire de l'Aix au Trambouzan (Roannais)",
+   "nom": "Roannais (UG 9-10)",
    "codes": [
     "K09",
     "K10"
    ],
-   "description": "Plaine roannaise, Rhins, Sornin ; prise d'eau du canal de Roanne à Digoin (à vérifier).",
+   "description": "UG HMUC 9 Renaison-Oudan (barrages AEP du Renaison), 10 Rhins-Rhodon-Trambouzan (Gand).",
    "part_retours_etiage": 0.4
   }
  ],
  "sous_bassin_par_defaut": "plaine_forez",
- "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). Non issue de l'étude HMUC du PTGE : À REMPLACER.",
+ "source_retours": "ESTIMATION reprise du raisonnement de Garonne Amont et de l'Isle (montagne et socle : 0,4 ; plaines alluviales : 0,5). L'étude HMUC n'a pas retenu les rejets dans le calcul des VP (rejets « à titre indicatif ») : pas de valeur HMUC à substituer.",
  "reduction": {
   "ougc": [
    {
@@ -63,13 +63,13 @@
   "annee": 2018
  },
  "reduction_nature": "hypothese_provisoire",
- "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence faute de volume prélevable connu. Ce n'est pas un volume prélevable. Les volumes prélevables issus de l'étude HMUC (validée par la CLE le 12 juin 2025) n'ont pas pu être lus : aucune réduction appliquée. HYPOTHÈSE À REMPLACER.",
- "note_aep": "BNPE 2018. Le Département indique que 60 % de la population de la Loire dépend de 10 barrages pour l'eau potable (page PTGE, loire.fr).",
- "note_canaux": "BNPE 2018 (prises des canaux) : 74,2 Mm³ dans le Roannais (sous-secteur K09), en grande partie restitués ; nature de la prise à vérifier.",
+ "volume_prelevable_note": "Prélèvements d'irrigation déclarés en 2018 dans le périmètre (BNPE, OFB), utilisés par TERRITEAU comme volume de référence. Ce n'est pas un volume prélevable. L'étude HMUC (2025) donne des VP théoriques par UG et par saison, nuls ou négatifs en été sur les affluents déficitaires et égaux aux prélèvements 2020 sur les UG à barrages et l'axe Loire ; ce sont des gammes à arbitrer en concertation, non notifiées. Aucune réduction n'est appliquée tant que la CLE n'a pas fixé les volumes : HYPOTHÈSE À REMPLACER.",
+ "note_aep": "BNPE 2018. HMUC 2020 : 16,5 Mm³ prélevés hors barrages et 14,3 Mm³ dans les barrages AEP (Semène, Ondaine, Furan, Renaison, Gand). 60 % de la population de la Loire dépend de 10 barrages (page PTGE, loire.fr).",
+ "note_canaux": "BNPE 2018 (prises des canaux) : 74,2 Mm³ dans le Roannais (sous-secteur K09), en grande partie restitués ; nature de la prise à vérifier. Le canal du Forez (prise à Grangent, 31 à 41 Mm³ dérivés par an, 19,2 Mm³ prélevés par les usages en 2020) est compté dans l'irrigation (HMUC, fiche UG 11).",
  "milieux": {
   "doe_m3s": null,
   "jours_sous_doe_actuel": null,
-  "jours_sous_doe_note": "Non disponible : point nodal, DOE et fréquence de respect à lire dans l'étude HMUC (non lue) et le SDAGE Loire-Bretagne.",
+  "jours_sous_doe_note": "Pas de DOE unique : l'étude HMUC propose une gamme de DOE par UG (voir le tableau HMUC). Besoins des milieux non satisfaits 8 années sur 10 en été sur les affluents en déséquilibre ; débits biologiques de la Loire non établis ; débit réservé de Grangent 3,5 m³/s du 1er juin au 15 septembre (HMUC phases 2 et 3).",
   "masses_eau_etat_moyen_ou_mauvais": null,
   "zones_humides_ha": null
  },
@@ -80,7 +80,7 @@
    "K06",
    "K07"
   ],
-  "note": "Réseau collectif non représenté faute de périmètre vérifié (canal du Forez, à vérifier) : T2 absent. T1 = plaine du Forez (K06, K07) ; T3 = Aix, Roannais et marges ; part des communes d'élevage vers T4."
+  "note": "Réseau collectif non représenté : T2 absent. L'étude HMUC (fiche UG 11) décrit le canal du Forez (≈ 6 300 ha irrigués par une vingtaine d'ASA) : sa représentation en T2 est PROPOSÉE, à valider car elle change les résultats. T1 = plaine du Forez (K06, K07) ; T3 = Aix, Roannais et marges."
  },
  "noms_types": {
   "T1": [
@@ -136,9 +136,673 @@
    ""
   ]
  },
- "enjeux": [],
+ "enjeux": [
+  {
+   "id": "E1",
+   "libelle": "Restaurer l'équilibre quantitatif des affluents en déficit structurel (VP estivaux nuls ou négatifs ; UG prioritaires : Lignon, Semène, amont de l'Aix, Mare)",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx"
+  },
+  {
+   "id": "E2",
+   "libelle": "Réduire la pression de prélèvement estivale : substitution de prélèvements d'irrigation et d'AEP sur sources, sécurisation de l'abreuvement, dérivation des plans d'eau connectés",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.2"
+  },
+  {
+   "id": "E3",
+   "libelle": "Encadrer la mobilisation de l'axe Loire (Grangent, canal du Forez, projet « rive droite » des ASA de Feurs) : impacts sur la ligne d'eau à caractériser",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 1.6 ; Étude HMUC Loire en Rhône-Alpes, phase 2 (diagnostic)"
+  },
+  {
+   "id": "E4",
+   "libelle": "Adapter l'agriculture d'élevage et l'irrigation à la hausse des besoins en 2050 (+26 à +37 % selon la Chambre d'agriculture)",
+   "statut": "propose",
+   "instance": "",
+   "source": "Chambre d'agriculture de la Loire, 2023"
+  },
+  {
+   "id": "E5",
+   "libelle": "Améliorer les conditions hydrologiques : ralentissement des écoulements, zones humides, zones refuges thermiques en tête de bassin",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.3"
+  },
+  {
+   "id": "E6",
+   "libelle": "Améliorer la connaissance : bancarisation mensuelle des prélèvements, suivi des barrages, connexion des plans d'eau, nappe du Forez",
+   "statut": "propose",
+   "instance": "",
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx, § 2.1"
+  }
+ ],
  "programme_fichier": null,
  "part_mais_semence": {},
- "references_regionales": "RICA Auvergne-Rhône-Alpes 2021-2022 (DRAAF). Typologie des irrigants : structure d'Occitanie reprise faute de typologie régionale publiée (ESTIMATION). Matériel et ressource par type repris de l'Isle : À VÉRIFIER.",
- "note": "Configuration du PTGE Loire en Rhône-Alpes (ouverture du 27/12/2026), sans les livrables du PTGE (étude HMUC non lue). Sources : Sandre, BNPE, RPG 2024, RA 2020, RICA AURA, page PTGE du Département de la Loire. Enjeux non renseignés : à reprendre du diagnostic."
+ "references_regionales": "RICA Auvergne-Rhône-Alpes : publications DRAAF 2021-2022 et microdonnées 2024. Typologie des irrigants construite sur les microdonnées RICA 2024 de la région (36 exploitations de grandes cultures et 31 d'élevage irrigantes observées) : ESTIMATION à faibles effectifs.",
+ "note": "Configuration du PTGE Loire en Rhône-Alpes (ouverture du 27/12/2026, livrables HMUC intégrés le 28/12/2026, statut « à vérifier »). Sources : étude HMUC (phases 1 à 3, tableurs, fiches UG), études complémentaires (Chambre d'agriculture 2023, étangs 2024, CCI 2025), Sandre, BNPE, RPG 2024, RA 2020, RICA AURA. Enjeux repris de la phase 3 de l'HMUC : proposés, non validés par la CLE.",
+ "referentiel_typologie": "typologie_irrigantes_aura_rica2024.json",
+ "rica_types": {
+  "T1": "grandes_cultures_irrigantes",
+  "T2": "grandes_cultures_irrigantes",
+  "T3": "grandes_cultures_irrigantes",
+  "T4": "elevage_polyculture_irrigantes",
+  "T5": "grandes_cultures",
+  "T6": "herbivores_bovins"
+ },
+ "hmuc": {
+  "source": "Étude HMUC Loire en Rhône-Alpes, phase 3 (version du 9 mai 2025, corrigée mars 2026) et classeur Calcul_volumes_prelevables.xlsx",
+  "statut": "a_verifier",
+  "validation": "Volumes prélevables présentés à la CLE (validation du 12 juin 2025 à vérifier dans le compte rendu de CLE)",
+  "unites_gestion": [
+   {
+    "num": 1,
+    "nom": "Semène",
+    "sous_bassin": "loire_amont"
+   },
+   {
+    "num": 2,
+    "nom": "Ondaine",
+    "sous_bassin": "loire_amont"
+   },
+   {
+    "num": 3,
+    "nom": "Furan",
+    "sous_bassin": "loire_amont"
+   },
+   {
+    "num": 4,
+    "nom": "Mare-Bonson",
+    "sous_bassin": "loire_amont"
+   },
+   {
+    "num": 5,
+    "nom": "Coise",
+    "sous_bassin": "loire_amont"
+   },
+   {
+    "num": 6,
+    "nom": "Lignon",
+    "sous_bassin": "plaine_forez"
+   },
+   {
+    "num": 7,
+    "nom": "Loise-Toranche",
+    "sous_bassin": "plaine_forez"
+   },
+   {
+    "num": 8,
+    "nom": "Aix-Isable",
+    "sous_bassin": "aix"
+   },
+   {
+    "num": 9,
+    "nom": "Renaison-Oudan",
+    "sous_bassin": "roannais"
+   },
+   {
+    "num": 10,
+    "nom": "Rhins-Rhodon-Trambouzan",
+    "sous_bassin": "roannais"
+   },
+   {
+    "num": 11,
+    "nom": "Axe Loire et canal du Forez",
+    "sous_bassin": null
+   }
+  ],
+  "points": [
+   {
+    "ug": 1,
+    "nom": "Semène",
+    "sous_bassin": "loire_amont",
+    "station": "K056752001",
+    "doe_min_m3s": 0.221,
+    "doe_max_m3s": null,
+    "doe_note": "QMNA5 mesuré repris, débits non désinfluençables",
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 0.202,
+     "juil_sept": 0.248,
+     "oct_nov": 0.147
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.202,
+     "juil_sept": 0.248,
+     "oct_nov": 0.147
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.093,
+     "juil_sept": 0.163,
+     "oct_nov": 0.057
+    }
+   },
+   {
+    "ug": 2,
+    "nom": "Ondaine",
+    "sous_bassin": "loire_amont",
+    "station": "K058000101",
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": "chronique de mesure trop courte",
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 0.652,
+     "juil_sept": 0.703,
+     "oct_nov": 0.459
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.652,
+     "juil_sept": 0.703,
+     "oct_nov": 0.459
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.04,
+     "juil_sept": 0.072,
+     "oct_nov": 0.016
+    }
+   },
+   {
+    "ug": 3,
+    "nom": "Furan",
+    "sous_bassin": "loire_amont",
+    "station": "K061401001",
+    "doe_min_m3s": 0.93,
+    "doe_max_m3s": null,
+    "doe_note": "Furan aval ; QMNA5 mesuré repris",
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 0.566,
+     "juil_sept": 0.649,
+     "oct_nov": 0.19
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.566,
+     "juil_sept": 0.649,
+     "oct_nov": 0.19
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.069,
+     "juil_sept": 0.125,
+     "oct_nov": 0.044
+    }
+   },
+   {
+    "ug": 4,
+    "nom": "Mare",
+    "sous_bassin": "loire_amont",
+    "station": "K064311001",
+    "doe_min_m3s": 0.267,
+    "doe_max_m3s": 0.29,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 2.463,
+     "juil_sept": -0.758,
+     "oct_nov": 0.373
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.184,
+     "juil_sept": 0.338,
+     "oct_nov": 0.162
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.061,
+     "juil_sept": 0.11,
+     "oct_nov": 0.034
+    }
+   },
+   {
+    "ug": 4,
+    "nom": "Bonson",
+    "sous_bassin": "loire_amont",
+    "station": "K062451002",
+    "doe_min_m3s": 0.013,
+    "doe_max_m3s": 0.019,
+    "doe_note": "DOE max = situation influencée (rejet STEU)",
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 1.142,
+     "juil_sept": -0.209,
+     "oct_nov": 0.387
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.119,
+     "juil_sept": 0.246,
+     "oct_nov": 0.117
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.044,
+     "juil_sept": 0.08,
+     "oct_nov": 0.022
+    }
+   },
+   {
+    "ug": 5,
+    "nom": "Coise",
+    "sous_bassin": "loire_amont",
+    "station": "K067331001",
+    "doe_min_m3s": 0.096,
+    "doe_max_m3s": 0.124,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 1.584,
+     "juil_sept": -1.512,
+     "oct_nov": 0.93
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.298,
+     "juil_sept": 0.458,
+     "oct_nov": 0.169
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.249,
+     "juil_sept": 0.449,
+     "oct_nov": 0.16
+    }
+   },
+   {
+    "ug": 6,
+    "nom": "Lignon",
+    "sous_bassin": "plaine_forez",
+    "station": "K077322001",
+    "doe_min_m3s": 1.206,
+    "doe_max_m3s": 1.316,
+    "doe_note": "Lignon à Poncins",
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 5.832,
+     "juil_sept": -6.259,
+     "oct_nov": 0.4
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.708,
+     "juil_sept": 1.189,
+     "oct_nov": 0.371
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.139,
+     "juil_sept": 0.246,
+     "oct_nov": 0.088
+    }
+   },
+   {
+    "ug": 6,
+    "nom": "dont L'Anzon",
+    "sous_bassin": "plaine_forez",
+    "station": "K074401001",
+    "doe_min_m3s": 0.112,
+    "doe_max_m3s": 0.131,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": -0.248,
+     "juil_sept": -4.0,
+     "oct_nov": -0.607
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.051,
+     "juil_sept": 0.102,
+     "oct_nov": 0.05
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.047,
+     "juil_sept": 0.084,
+     "oct_nov": 0.025
+    }
+   },
+   {
+    "ug": 7,
+    "nom": "Loise Toranche",
+    "sous_bassin": "plaine_forez",
+    "station": null,
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": null,
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 0.153,
+     "juil_sept": 0.175,
+     "oct_nov": 0.041
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.153,
+     "juil_sept": 0.175,
+     "oct_nov": 0.041
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.16,
+     "juil_sept": 0.27,
+     "oct_nov": 0.143
+    }
+   },
+   {
+    "ug": 7,
+    "nom": "dont la Toranche",
+    "sous_bassin": "plaine_forez",
+    "station": "K070451001",
+    "doe_min_m3s": 0.003,
+    "doe_max_m3s": 0.011,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 0.11,
+     "juil_sept": -0.396,
+     "oct_nov": 0.414
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.051,
+     "juil_sept": 0.059,
+     "oct_nov": 0.001
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.032,
+     "juil_sept": 0.054,
+     "oct_nov": 0.028
+    }
+   },
+   {
+    "ug": 7,
+    "nom": "dont Le Goutarou",
+    "sous_bassin": "plaine_forez",
+    "station": "K072451001",
+    "doe_min_m3s": 0.007,
+    "doe_max_m3s": 0.007,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 0.033,
+     "juil_sept": -0.151,
+     "oct_nov": 0.14
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.022,
+     "juil_sept": 0.025,
+     "oct_nov": 0.011
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.012,
+     "juil_sept": 0.02,
+     "oct_nov": 0.011
+    }
+   },
+   {
+    "ug": 8,
+    "nom": "Aix",
+    "sous_bassin": "aix",
+    "station": "K081302001",
+    "doe_min_m3s": 0.214,
+    "doe_max_m3s": 0.309,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 1.161,
+     "juil_sept": -3.368,
+     "oct_nov": 1.402
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.34,
+     "juil_sept": 0.673,
+     "oct_nov": 0.256
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.128,
+     "juil_sept": 0.215,
+     "oct_nov": 0.104
+    }
+   },
+   {
+    "ug": 9,
+    "nom": "Renaison",
+    "sous_bassin": "roannais",
+    "station": "K092401001",
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": "chronique de mesure trop courte",
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 1.195,
+     "juil_sept": 1.071,
+     "oct_nov": 0.747
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 1.195,
+     "juil_sept": 1.071,
+     "oct_nov": 0.747
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.134,
+     "juil_sept": 0.252,
+     "oct_nov": 0.061
+    }
+   },
+   {
+    "ug": 9,
+    "nom": "Oudan",
+    "sous_bassin": "roannais",
+    "station": "K093701001",
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": "chronique de mesure trop courte",
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": null,
+     "juil_sept": 0.0,
+     "oct_nov": 0.0
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.0,
+     "juil_sept": 0.0,
+     "oct_nov": 0.0
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.028,
+     "juil_sept": 0.05,
+     "oct_nov": 0.018
+    }
+   },
+   {
+    "ug": 10,
+    "nom": "Rhins",
+    "sous_bassin": "roannais",
+    "station": "K098301001",
+    "doe_min_m3s": 0.308,
+    "doe_max_m3s": 0.309,
+    "doe_note": "Rhins à Saint-Cyr",
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 2.096,
+     "juil_sept": -3.13,
+     "oct_nov": 4.785
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.201,
+     "juil_sept": 0.274,
+     "oct_nov": 0.126
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.285,
+     "juil_sept": 0.51,
+     "oct_nov": 0.181
+    }
+   },
+   {
+    "ug": 10,
+    "nom": "dont le Gand",
+    "sous_bassin": "roannais",
+    "station": "K097401001",
+    "doe_min_m3s": 0.012,
+    "doe_max_m3s": 0.04,
+    "doe_note": null,
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": 0.078,
+     "juil_sept": -0.938,
+     "oct_nov": 0.622
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.082,
+     "juil_sept": 0.1,
+     "oct_nov": 0.066
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.063,
+     "juil_sept": 0.111,
+     "oct_nov": 0.043
+    }
+   },
+   {
+    "ug": 10,
+    "nom": "Trambouzan",
+    "sous_bassin": "roannais",
+    "station": null,
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": null,
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 0.0,
+     "juil_sept": 0.0,
+     "oct_nov": 0.0
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.0,
+     "juil_sept": 0.0,
+     "oct_nov": 0.0
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.024,
+     "juil_sept": 0.038,
+     "oct_nov": 0.023
+    }
+   },
+   {
+    "ug": 10,
+    "nom": "Rhodon",
+    "sous_bassin": "roannais",
+    "station": "K100451001",
+    "doe_min_m3s": 0.008,
+    "doe_max_m3s": 0.011,
+    "doe_note": "établi sur une courte chronique",
+    "vp_base": "debits_biologiques",
+    "vp_mm3": {
+     "mai_juin": null,
+     "juil_sept": 0.0,
+     "oct_nov": 0.176
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 0.0,
+     "juil_sept": 0.0,
+     "oct_nov": 0.0
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 0.111,
+     "juil_sept": 0.207,
+     "oct_nov": 0.053
+    }
+   },
+   {
+    "ug": 11,
+    "nom": "Axe Loire",
+    "sous_bassin": null,
+    "station": null,
+    "doe_min_m3s": null,
+    "doe_max_m3s": null,
+    "doe_note": null,
+    "vp_base": "prelevements_2020",
+    "vp_mm3": {
+     "mai_juin": 9.093,
+     "juil_sept": 10.209,
+     "oct_nov": 1.271
+    },
+    "prel_regl_2020_mm3": {
+     "mai_juin": 9.093,
+     "juil_sept": 10.209,
+     "oct_nov": 1.271
+    },
+    "prel_non_regl_2020_mm3": {
+     "mai_juin": 2.21,
+     "juil_sept": 4.131,
+     "oct_nov": 0.786
+    }
+   }
+  ],
+  "lecture_vp": "VP théoriques par saison (m³ → Mm³). Base « débits biologiques » : VPM (volume mobilisable) diminué des volumes non réglementés (abreuvement, pertes des plans d'eau connectés). Une valeur négative est un déficit : les besoins des milieux ne sont pas satisfaits même sans prélèvement réglementé. Base « prélèvements 2020 » : UG à barrages ou axe Loire, débits non désinfluençables, VP = volumes réglementés prélevés en 2020. Ce sont des gammes à arbitrer en concertation, pas des volumes notifiés.",
+  "conclusions": [
+   "Volumes théoriques mobilisables nuls en été (juillet-septembre) sur toutes les UG étudiées, hors UG à barrages AEP, si l'on maximise les besoins des milieux.",
+   "Besoins des milieux non satisfaits 8 années sur 10 en été sur les affluents en déséquilibre (diagnostic).",
+   "La baisse des prélèvements ne suffit pas : ralentissement des écoulements, zones refuges thermiques et restauration hydromorphologique sont nécessaires.",
+   "Les VP à répartir entre usages sont à fixer en concertation dans la gamme proposée, bassin par bassin.",
+   "Adaptation et sécurisation des usages (irrigation, étangs, abreuvement, AEP sur sources) à traiter dans le PTGE.",
+   "Suivi à engager : prélèvements mensuels, fonctionnement des barrages (Plats, Pas du Riot, Cotatay), hydrologie de quelques cours d'eau, nappe du Forez (BRGM)."
+  ],
+  "axe_loire": {
+   "source": "Étude HMUC Loire en Rhône-Alpes, phase 2 (diagnostic) et fiche UG 11",
+   "prelevements_2020_mm3": 32,
+   "detail_2020_mm3": {
+    "Eau potable": 8.34,
+    "Irrigation directe": 2.68,
+    "Abreuvement": 1.29,
+    "Industrie": 2.2,
+    "Canal du Forez (irrigation et étangs)": 17.7,
+    "Pertes des plans d'eau": 5.09
+   },
+   "debit_reserve_grangent": "3,5 m³/s du 1er juin au 15 septembre (4 m³/s si le canal du Forez ne prélève pas), SAGE 2014",
+   "note": "Débits biologiques non établis avec robustesse sur la Loire : pas de VP fondé sur les milieux. Prélèvements entre Grangent et Villerest ≈ 5 % des débits estivaux ; pression plus forte en amont de Grangent (prise du canal du Forez)."
+  },
+  "canal_du_forez": {
+   "source": "Étude HMUC, fiche UG 11 (données SMIF)",
+   "derivation_mm3": "31 à 41 (36 en 2020)",
+   "prelevements_usages_2020_mm3": 19.2,
+   "irrigation_2020_mm3": 17.86,
+   "surface_irriguee_ha": 6300,
+   "asa": "une vingtaine",
+   "stations_pompage": 16,
+   "rendement": "≈ 50 % sur l'année (53 % en 2020), ≈ 90 % en été",
+   "etangs_hiver_mm3": "≈ 5 (estimation 2013, à prendre avec précaution)"
+  },
+  "agriculture_ca42": {
+   "source": "Chambre d'agriculture de la Loire, Évaluation des besoins en eau de l'agriculture à l'horizon 2050 (déc. 2023), étude complémentaire HMUC",
+   "surface_irriguee_ha": 15200,
+   "irrigation_mediane_mm3": 17.76,
+   "irrigation_humide_mm3": 10.14,
+   "irrigation_seche_mm3": 22.78,
+   "abreuvement_hors_aep_mm3": 6.1,
+   "dose_moyenne_m3_ha": 1210,
+   "dose_bassin_lb_m3_ha": 1900,
+   "prairies_irriguees_ha": {
+    "2010": 2070,
+    "2020": 4315
+   },
+   "fourrages_irrigues_ha_2020": 5004,
+   "cereales_irriguees_ha_2020": 4602,
+   "horizon_2050": "+36,5 % d'irrigation à surfaces 2020 constantes (fil de l'eau, dont +180 ha de maraîchage) ; +25,8 % avec réorientation (−1 300 ha de prairies irriguées, +800 ha de maïs) ; abreuvement −12 %",
+   "sources_prelevements_2020_m3": {
+    "BNPE AELB": 29795576,
+    "Couche SIG AELB": 24867807,
+    "SMIF": 15559019
+   }
+  },
+  "etangs": {
+   "source": "Étude complémentaire étangs piscicoles (2024)",
+   "pertes_evaporation_mm3": "5 à 8 selon les années (≈ 6 en 2050 en année moyenne)"
+  },
+  "industrie": {
+   "source": "CCI, étude complémentaire eau-industrie (sept. 2025) ; HMUC phase 2",
+   "prelevements_2020_mm3": 4.19,
+   "note": "Valeur HMUC 2020 (feuille « source INDUSTRIE ») ; à recouper avec l'étude CCI."
+  },
+  "prelevements_2020_mm3": {
+   "source": "HMUC, Prelevements_rejets_usages_hors_plan_eau.xlsx (agrégation TERRITEAU)",
+   "irrigation": 24.87,
+   "eau_potable": 16.46,
+   "barrages_aep": 14.33,
+   "industrie": 4.19,
+   "abreuvement": 6.17
+  }
+ }
 }

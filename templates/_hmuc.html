@@ -1,0 +1,19 @@
+{# Données des livrables HMUC du territoire (territoire.hmuc) : affichage seul, le moteur ne les lit pas #}
+{% set h = TERRITOIRE.hmuc %}
+  {% if h %}
+  <section class="panneau fr-mt-2w" aria-labelledby="t-hmuc">
+    <h2 id="t-hmuc" class="fr-h5">Étude HMUC : volumes prélevables théoriques et DOE par unité de gestion <span class="fr-badge fr-badge--sm fr-badge--warning">à vérifier</span></h2>
+    <p class="fr-text--sm">{{ h.lecture_vp }}</p>
+    <div class="fr-table tableau-compact fr-mb-1w"><table><caption>VP théoriques (Mm³) et DOE à l'exutoire (m³/s) – {{ h.source }}</caption>
+      <thead><tr><th scope="col">UG</th><th scope="col">Point de calcul</th><th scope="col">DOE (m³/s)</th><th scope="col">Base du VP</th><th scope="col" class="num">VP mai-juin</th><th scope="col" class="num">VP juil.-sept.</th><th scope="col" class="num">VP oct.-nov.</th><th scope="col" class="num">Prélevé réglementé 2020, juil.-sept.</th></tr></thead>
+      <tbody>{% for p in h.points %}<tr><td>{{ p.ug }}</td><td>{{ p.nom }}</td>
+        <td>{% if p.doe_min_m3s is not none %}{{ p.doe_min_m3s|n(3) }}{% if p.doe_max_m3s and p.doe_max_m3s != p.doe_min_m3s %} – {{ p.doe_max_m3s|n(3) }}{% endif %}{% else %}non établi{% endif %}{% if p.doe_note %} <span class="fr-text--xs">({{ p.doe_note }})</span>{% endif %}</td>
+        <td class="fr-text--xs">{{ {'debits_biologiques': 'débits biologiques', 'prelevements_2020': 'prélèvements 2020'}.get(p.vp_base, 'non calculé') }}</td>
+        {% for k in ['mai_juin', 'juil_sept', 'oct_nov'] %}{% set x = p.vp_mm3[k] %}<td class="num">{% if x is none %}–{% elif x < 0 %}<strong>déficit {{ (-x)|n(2) }}</strong>{% else %}{{ x|n(2) }}{% endif %}</td>{% endfor %}
+        <td class="num">{{ p.prel_regl_2020_mm3.juil_sept|n(2) if p.prel_regl_2020_mm3.juil_sept is not none else '–' }}</td></tr>{% endfor %}</tbody></table></div>
+    <ul class="fr-text--sm">{% for x in h.conclusions %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% if h.canal_du_forez %}{% set cf = h.canal_du_forez %}<p class="fr-text--sm"><strong>Canal du Forez</strong> : {{ cf.derivation_mm3 }} Mm³ dérivés par an, {{ cf.prelevements_usages_2020_mm3|n(1) }} Mm³ prélevés par les usages en 2020 dont {{ cf.irrigation_2020_mm3|n(2) }} Mm³ d'irrigation ; ≈ {{ cf.surface_irriguee_ha|n }} ha irrigués, {{ cf.asa }} ASA, rendement {{ cf.rendement }} ({{ cf.source }}).</p>{% endif %}
+    {% if h.agriculture_ca42 %}{% set ca = h.agriculture_ca42 %}<p class="fr-text--sm"><strong>Besoins agricoles</strong> : {{ ca.surface_irriguee_ha|n }} ha irrigués (RA 2020), {{ ca.irrigation_mediane_mm3|n(1) }} Mm³ en année médiane ({{ ca.irrigation_humide_mm3|n(1) }} humide, {{ ca.irrigation_seche_mm3|n(1) }} sèche), {{ ca.dose_moyenne_m3_ha|n }} m³/ha ; 2050 : {{ ca.horizon_2050 }} ({{ ca.source }}).</p>{% endif %}
+    <p class="fr-text--xs fr-mb-0">Ces volumes sont des gammes de l'étude HMUC à arbitrer par la CLE : ce ne sont ni des volumes notifiés ni des prélèvements BNPE. Le moteur n'en applique aucun tant qu'ils ne sont pas validés.</p>
+  </section>
+  {% endif %}

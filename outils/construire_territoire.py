@@ -225,6 +225,9 @@ def construire(ident="garonne_amont"):
              "valeur": cfg.get("note_canaux", "BNPE 2018 (prises des canaux) : en grande partie restituées")}],
         "milieux": cfg.get("milieux") or {"doe_m3s": None, "jours_sous_doe_actuel": None},
     }
+    # Données des livrables HMUC (UG, DOE, VP théoriques, prélèvements 2020) : affichées, jamais lues par le moteur
+    if cfg.get("hmuc"):
+        d["territoire"]["hmuc"] = cfg["hmuc"]
 
     # années types : la courbe de l'abaque porte déjà le type d'année ; restrictions par calendrier
     d["annees_types"] = [
@@ -339,7 +342,7 @@ def construire(ident="garonne_amont"):
              "salaries": round(max(t["uta"] - 1.2, 0), 2), "modele_regional": t["modele_regional"],
              "statut": "proposition à valider"}
         if t["id"] in ("T4", "T6"):
-            orient = "polyculture_polyelevage" if t["id"] == "T4" else "bovins_viande"
+            orient = cfg.get("rica_types", {}).get(t["id"]) or ("polyculture_polyelevage" if t["id"] == "T4" else "bovins_viande")
             r = rica["orientations"][orient]
             ebe_cible = sum(v["ebe"] / v["sau"] for v in r.values()) / len(r) * 1000 * t["sau"]
             # fourrage autoconsommé : production de l'année médiane rachetée par l'atelier au prix de substitution

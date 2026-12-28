@@ -18,7 +18,8 @@
           <tr><th>Organismes uniques</th><td>{{ REF.ougc|join(' ; ') }}</td></tr>
           <tr><th>{{ REF.n_sous_bassins }} sous-bassins</th><td>{% for s in REF.sous_bassins %}<strong>{{ s.nom }}</strong> : {{ s.description }}<br>{% endfor %}</td></tr>
           <tr><th>Autres usages</th><td>{% for u in TERRITOIRE.autres_usages %}{{ u.usage }} ({{ u.volume_mm3|n(1) }} Mm³) : {{ u.valeur }}<br>{% endfor %}</td></tr>
-          <tr><th>Milieux</th><td>DOE {{ TERRITOIRE.milieux.doe_m3s|n(1) }} m³/s · {{ TERRITOIRE.milieux.jours_sous_doe_actuel }} jours sous le DOE en moyenne · {{ TERRITOIRE.milieux.masses_eau_etat_moyen_ou_mauvais }} masses d'eau en état moyen ou mauvais · {{ TERRITOIRE.milieux.zones_humides_ha|n }} ha de zones humides</td></tr>
+          {% set mi = TERRITOIRE.milieux %}
+          <tr><th>Milieux</th><td>{% if mi.doe_m3s is not none %}DOE {{ mi.doe_m3s|n(1) }} m³/s · {% endif %}{% if mi.jours_sous_doe_actuel is not none %}{{ mi.jours_sous_doe_actuel }} jours sous le DOE en moyenne · {% endif %}{% if mi.masses_eau_etat_moyen_ou_mauvais is not none %}{{ mi.masses_eau_etat_moyen_ou_mauvais }} masses d'eau en état moyen ou mauvais · {% endif %}{% if mi.zones_humides_ha is not none %}{{ mi.zones_humides_ha|n }} ha de zones humides · {% endif %}{{ mi.jours_sous_doe_note or '' }}{% if mi.doe_m3s is none and mi.jours_sous_doe_actuel is none and not mi.jours_sous_doe_note %}Non disponible{% endif %}</td></tr>
           <tr><th>Baisse prévue des volumes autorisés</th><td>{{ TERRITOIRE.reduction_reglementaire_pct }} %{% if TERRITOIRE.reduction_nature == 'hypothese_provisoire' %} (hypothèse provisoire, à remplacer){% elif TERRITOIRE.reduction_nature == 'estimee' %} (estimation : {{ TERRITOIRE.reduction_note }}){% else %} (à vérifier){% endif %}</td></tr>
           <tr><th>Horizon de référence</th><td>{{ e.reference.horizon }}</td></tr>
         </tbody></table></div>
@@ -39,6 +40,7 @@
       </div>
     </div>
   </div>
+  {% include "_hmuc.html" %}
 
   <h2 class="fr-h5 fr-mt-4w">Parcours</h2>
   <div class="fr-grid-row fr-grid-row--gutters">

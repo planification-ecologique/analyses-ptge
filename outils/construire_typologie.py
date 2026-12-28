@@ -79,16 +79,24 @@ def charger(ident="garonne_amont", annee_rpg=2024):
             ru[r["code"]][1] += w
     ru = {c: a / b for c, (a, b) in ru.items() if b > 0}
     bnpe = json.load(open(os.path.join(DON, "prelevements", f"{ident}_bnpe_2018.json"), encoding="utf-8"))
-    typo = json.load(open(os.path.join(REF, "typologie_irrigantes_occitanie_2020.json"), encoding="utf-8"))
+    typo = json.load(open(os.path.join(REF, config(ident).get("referentiel_typologie", "typologie_irrigantes_occitanie_2020.json")), encoding="utf-8"))
     rica = json.load(open(os.path.join(REF, fichier_rica(ident)), encoding="utf-8"))
     return com, pra, otex, rpg, ra, ru, bnpe, typo, rica
 
 
+def config(ident):
+    f = os.path.join(DON, "configurations", f"{ident}.json")
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+
+
 def fichier_rica(ident):
     """Référentiel RICA régional du territoire (clé « referentiel_rica » de la configuration ; Occitanie par défaut)."""
-    f = os.path.join(DON, "configurations", f"{ident}.json")
-    cfg = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
-    return cfg.get("referentiel_rica", "rica_occitanie.json")
+    return config(ident).get("referentiel_rica", "rica_occitanie.json")
+
+
+# Orientation RICA servant aux résultats économiques de chaque type (clé « rica_types » de la configuration)
+RICA_TYPES_DEFAUT = {"T1": "grandes_cultures", "T2": "grandes_cultures", "T3": "grandes_cultures", "T4": "polyculture_polyelevage",
+                     "T5": "grandes_cultures", "T6": "bovins_viande"}
 
 
 def classe_sol(ru_mm):
@@ -171,7 +179,10 @@ def moyenne_rica(rica, orientation):
 def construire(ident="garonne_amont"):
     com, pra, otex, rpg, ra, ru, bnpe, typo, rica = charger(ident)
     ty = typo["types"]
-    cible_t4 = ty["mais_fourrages"]["sau_irriguee_ha"] / sum(ty[k]["sau_irriguee_ha"] for k in ("mais", "mais_soja", "mais_autres_gc", "mais_fourrages"))
+    cible_t4 = typo.get("cible_t4") or (ty["mais_fourrages"]["sau_irriguee_ha"]
+                                        / sum(ty[k]["sau_irriguee_ha"] for k in ("mais", "mais_soja", "mais_autres_gc", "mais_fourrages")))
+    rt = dict(RICA_TYPES_DEFAUT, **config(ident).get("rica_types", {}))
+    ori = {k: moyenne_rica(rica, v) for k, v in rt.items()}
     rg = regles(ident)
     T, *_ = affecter(com, pra, otex, rpg, ra, ru, 1.0, rg)
     irr_tot = sum(T[k]["irr"] for k in T)
@@ -202,16 +213,17 @@ def construire(ident="garonne_amont"):
         sb_tot = sum(meta[tid]["sb"].values())
         mss = a["irr_MIS"] + a["irr_SOJ"] + a["irr_SOG"] or 1.0
         if tid == "T4":
-            irrigue = {"mais_grain": round(irr_f * 0.5, 1), "mais_fourrage": round(irr_f * 0.5, 1)}
+            pf = reg.get("part_mais_fourrage_irrigue", 0.5)
+            irrigue = {"mais_grain": round(irr_f * (1 - pf), 1), "mais_fourrage": round(irr_f * pf, 1)}
             sec = sau_f - irr_f
             pluvial = {"prairie": round(sec * 0.6, 1), "ble": round(sec * 0.3, 1), "tournesol": round(sec * 0.1, 1)}
-            r = pe
+            r = ori["T4"]
         else:
             irrigue = {"mais_grain": round(irr_f * a["irr_MIS"] / mss, 1), "soja": round(irr_f * a["irr_SOJ"] / mss, 1),
                        "sorgho": round(irr_f * a["irr_SOG"] / mss, 1)}
             sec = sau_f - irr_f
             pluvial = {"ble": round(sec * 0.6, 1), "tournesol": round(sec * 0.3, 1), "prairie": round(sec * 0.1, 1)}
-            r = gc
+            r = ori[tid]
         lab_irrigants += n * (sum(irrigue.values()) + pluvial.get("ble", 0) + pluvial.get("tournesol", 0))
         herbe_irrigants += n * pluvial.get("prairie", 0)
         v_att = vol_irr * a["irr"] / total_irr / n  # volume BNPE 2018 réparti au prorata de la surface irriguée
@@ -233,6 +245,7 @@ def construire(ident="garonne_amont"):
     herbe_tot = sum(reste_herbe.values())
     lab5 = max(lab_tot - lab_irrigants, 0.0)
     herbe6 = max(herbe_tot - herbe_irrigants, 0.0)
+    gc, bv = ori["T5"], ori["T6"]
     sau5 = gc["sau"]
     sau6 = bv["sau"]
     pra5 = reste_pra["T5"]
@@ -248,14 +261,14 @@ def construire(ident="garonne_amont"):
                                              "sorgho_sec": 0.0, "prairie": round(sau5 * 0.2, 1)},
                   "v_attribue": 0, "uta": gc["uta"], "aides": round(gc["subventions"] * 1000, -2),
                   "charges_structure": round((gc["charges_externes"] + gc["fermage"] + gc["impots"] + gc["personnel"]) * 1000, -2),
-                  "annuites": round((gc["amortissements"] + gc["charges_financieres"]) * 1000, -2), "modele_regional": "RICA GC"})
+                  "annuites": round((gc["amortissements"] + gc["charges_financieres"]) * 1000, -2), "modele_regional": "RICA " + rt["T5"].replace("_", " ")})
     types.append({"id": "T6", "n_calcule": round(herbe6 / sau6), "sau": round(sau6, 1), "irr_ha": 0.0,
                   "sol": "superficiel", "pra": pra6.most_common(1)[0][0], "sous_bassins": norm(reste_sb["T6"]),
                   "irrigue": {}, "pluvial": {"prairie": round(sau6, 1)},
                   "v_attribue": 0, "uta": bv["uta"], "aides": round(bv["subventions"] * 1000, -2),
                   "charges_structure": round((bv["charges_externes"] + bv["fermage"] + bv["impots"] + bv["personnel"]) * 1000, -2),
                   "annuites": round((bv["amortissements"] + bv["charges_financieres"]) * 1000, -2),
-                  "modele_regional": "RICA bovins viande"})
+                  "modele_regional": "RICA " + rt["T6"].replace("_", " ")})
     for t in types:
         t["pluvial"] = {k: v for k, v in t["pluvial"].items() if v > 0}
     controle = {"surface_irriguee_ha": round(total_irr), "part_t4_communes_elevage": round(part_t4, 3), "cible_t4": round(cible_t4, 3), "volume_bnpe_2018_m3": vol_irr,
