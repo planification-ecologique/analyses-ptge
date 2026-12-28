@@ -90,6 +90,13 @@
 
 <main id="contenu" role="main" tabindex="-1" class="fr-pb-6w">
   {% if erreur %}<div class="fr-container fr-mt-4w"><div class="fr-alert fr-alert--error"><p>{{ erreur }}</p></div></div>{% endif %}
+  {% set pg = PAGE_GRIST(page if page is defined else none, onglet if onglet is defined else none, phase_num if phase_num is defined else none) if PAGE_GRIST is defined else none %}
+  {% if pg %}<div class="fr-container"><div class="ou-saisir">
+    <span class="fr-icon-information-line fr-icon--sm" aria-hidden="true"></span>
+    <span>Dans Grist, ces informations se trouvent dans la page <strong>« {{ pg.titre }} »</strong> ({{ pg.quoi }}).
+      {% if not LIEN_GRIST %}<span class="ou-saisir-note">Ce que vous enregistrez ici reste dans l'application tant que le PTGE n'est pas ouvert depuis le référentiel Grist.</span>{% endif %}</span>
+    {% if pg.url %}<a class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-external-link-line fr-btn--icon-right" href="{{ pg.url }}" target="_blank" rel="noopener" title="Ouvrir la page « {{ pg.titre }} » dans Grist (nouvel onglet)">Ouvrir dans Grist</a>{% endif %}
+  </div></div>{% endif %}
   {% if ALERTE_GRIST %}<div class="fr-container fr-mt-2w"><div class="fr-alert fr-alert--warning fr-alert--sm"><p>{{ ALERTE_GRIST }}</p></div></div>{% endif %}
   {% if GRIST_PTGE and GRIST_PTGE.gabarit_fictif %}<div class="fr-container fr-mt-2w"><div class="fr-alert fr-alert--warning fr-alert--sm"><p>
     <strong>{{ GRIST_PTGE.nom }}</strong> n'a pas encore de jeu de données TERRITEAU : la typologie, les cultures et les filières viennent du

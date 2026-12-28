@@ -70,6 +70,51 @@ def referentiel_grist():
     return Grist() if Grist.disponible() else None
 
 
+# ---------------------------------------------------------------------------------------------
+# Où saisir dans Grist (28/12/2026) : chaque écran de l'application renvoie vers la page du référentiel où se saisissent ses
+# données. Identifiants de pages stables (renommer une page dans Grist ne change pas son numéro).
+# ---------------------------------------------------------------------------------------------
+PAGES_GRIST = {
+    "accueil": (71, "1. Accueil – Mes PTGE", "tableau de bord du PTGE et liste des choses à faire"),
+    "ptge": (49, "2. Mon PTGE – diagnostic et territoire", "fiche du PTGE, étapes, livrables"),
+    "territoire": (50, "Territoire", "sous-bassins, communes, masses d'eau, points nodaux"),
+    "volumes": (51, "Volumes d'eau", "volumes prélevés, consommés, restitués, prélevables, avec leur source"),
+    "bilans": (63, "Bilans hydrologiques", "bilans aux points nodaux"),
+    "economie": (52, "Économie agricole", "exploitations types, assolements, filières, infrastructures"),
+    "hypotheses": (53, "Hypothèses et leviers locaux", "hypothèses locales et valeurs des leviers"),
+    "annuaire": (73, "Annuaire des organismes", "organismes du territoire et financeurs"),
+    "scenarios": (54, "3. Scénarios et résultats", "scénarios enregistrés et comparaison de leurs résultats"),
+    "seances": (55, "Séances, décisions et engagements", "séances, propositions, engagements, décisions des instances"),
+    "programme": (64, "4. Programme d'actions et suivi", "actions, plans de financement, indicateurs de suivi"),
+    "references": (76, "5. Références nationales et ressources", "sources, leviers, hypothèses et références nationales"),
+}
+_PAGE_ECRAN = {"diagnostic:ressource": "bilans", "diagnostic:usages": "volumes", "diagnostic:territoire": "territoire",
+               "diagnostic": "ptge", "accueil": "accueil", "phase:0": "ptge", "phase:1": "economie", "phase:2": "hypotheses",
+               "phase:3": "scenarios", "phase:4": "scenarios", "phase:5": "scenarios", "phase:6": "seances",
+               "examen_scenario": "scenarios", "construire_scenario": "scenarios", "scenarios": "scenarios", "leviers": "hypotheses",
+               "seance": "seances", "registre": "seances", "preparer": "seances", "animation": "seances", "atelier_gestion": "seances",
+               "donnees": "volumes", "expertise": "volumes", "repartition": "hypotheses", "outils": "references",
+               "outils_rubrique": "references", "outils_annuaire": "annuaire"}
+
+
+def page_grist(cle: str):
+    """{titre, quoi, url} de la page Grist ``cle`` ; url None si le document n'est pas configuré (poste de développement)."""
+    if cle not in PAGES_GRIST:
+        return None
+    num, titre, quoi = PAGES_GRIST[cle]
+    doc = os.environ.get("GRIST_REF_DOC_ID")
+    serveur = (os.environ.get("GRIST_SERVEUR") or "https://grist.numerique.gouv.fr").rstrip("/")
+    return {"titre": titre, "quoi": quoi, "url": f"{serveur}/doc/{doc}/p/{num}" if doc else None}
+
+
+def page_grist_ecran(page, onglet=None, phase_num=None):
+    if page == "phase" and phase_num is not None:
+        cle = _PAGE_ECRAN.get(f"phase:{phase_num}")
+    else:
+        cle = _PAGE_ECRAN.get(f"{page}:{onglet}") or _PAGE_ECRAN.get(page or "")
+    return page_grist(cle) if cle else None
+
+
 def lien_grist():
     """PTGE ouvert depuis le référentiel national : {code, ptge_id, droits} (droits relus pour la personne identifiée)."""
     lien = session.get("grist")
@@ -780,7 +825,7 @@ def contexte_global():
             "REF": g.ref, "PTGES": ptges(), "GRIST": E.grist_actif(), "VALIDATION": R.VALIDATION, "statut_norm": R.statut,
             "CONNECTE": connecte(), "STATUTS": textes.STATUTS, "CONFIANCE": textes.CONFIANCE,
             "ETATS_HYP": textes.ETATS_HYPOTHESE, "EXPL": textes.EXPLICATIONS, "STATUT_CALCUL": accueil_mod.statut_calcul(D()), "NATURES_DONNEES": accueil_mod.NATURES,
-            "couleur": couleur, "ANNEES": service.ANNEES, "LIEN_GRIST": lien_grist(), "GRIST_PTGE": D().get("_grist"),
+            "couleur": couleur, "ANNEES": service.ANNEES, "LIEN_GRIST": lien_grist(), "PAGE_GRIST": page_grist_ecran, "GRIST_PTGE": D().get("_grist"),
             "UTILISATEUR": session.get("utilisateur"), "ALERTE_GRIST": g.get("alerte_grist"), "GUIDE": GI,
             "REFERENTIEL": Grist.disponible(), "FORMULAIRES": {x["cle"]: x["url"] for x in formulaires()},
             "PEUT_MODIFIER": connecte(), "CHAMPS_TYPE": lambda t: R.champs_type(t, D()["cultures"]),
@@ -1751,8 +1796,15 @@ def examiner_scenario(sid):
                                           calc["res"][sid]["horizon"], auteur(), lien["droits"],
                                           ident_simulation=service._cle(D().get("hypotheses"), e.get("valeurs"), e.get("reference"), sc),
                                           version_moteur=VERSION, version_donnees=service._cle(D().get("types")))
-                msgs.append(f"{res['n']} résultats enregistrés dans Grist (table Resultats)."
-                            + (f" Indicateurs absents du catalogue : {', '.join(res['ignores'])}." if res["ignores"] else ""))
+                if res.get("deja"):
+                    msgs.append("Ces résultats sont déjà enregistrés dans Grist (même calcul) : rien n'a été ajouté.")
+                else:
+                    msgs.append(f"{res['n']} résultats enregistrés dans Grist, version {res.get('version', 1)} de ce scénario ; "
+                                "les calculs précédents sont conservés.")
+                if res["ignores"]:
+                    msgs.append(f"Indicateurs absents du catalogue national, non enregistrés : {', '.join(res['ignores'])}.")
+                sc["resultats_grist"] = {"date": time.strftime("%d/%m/%Y %H:%M"), "version": res.get("version", 1)}
+                E.enregistrer(e, f"Résultats du scénario {sid} enregistrés dans Grist", auteur())
             except (GC.Refus, ErreurGrist, LookupError) as x:
                 msgs.append(f"Résultats non enregistrés dans Grist : {x}")
     return redirect(url_for("examen_scenario", sid=sid, message=" ".join(msgs) or None))

@@ -553,3 +553,10 @@ a.rubrique-carte:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb
 .vulga-carte { background: #F5F5FE; padding: 1rem 1.25rem; }
 .vulga-titre { font-weight: 700; margin-bottom: .4rem; }
 .ligne-graphes { margin-bottom: 1rem; }
+
+/* Où saisir dans Grist (28/12/2026) */
+.ou-saisir{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.75rem;padding:.5rem .75rem;border-radius:.25rem;
+  background:var(--background-alt-blue-france);font-size:.8125rem;line-height:1.35}
+.ou-saisir>span:nth-child(2){flex:1 1 20rem}
+.ou-saisir-note{display:block;color:var(--text-mention-grey)}
+.ou-saisir .fr-btn{margin-left:auto}

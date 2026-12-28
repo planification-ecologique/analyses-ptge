@@ -706,6 +706,26 @@ _AJOUTS_2312 = {
 for _t in T:
     _t.cols += _AJOUTS_2312.get(_t.id, [])
 
+# colonnes calculées ajoutées le 28/12/2026 (tableaux de bord, versions des résultats)
+_AJOUTS_2812 = {
+    'Resultats': [
+        Col('En_vigueur', 'Bool', 'Vrai pour le dernier calcul enregistré du scénario à cet horizon ; les calculs précédents sont conservés (28/12/2026).', label='En vigueur', formula='if not $Date_calcul:\n  return False\nd = [r.Date_calcul for r in Resultats.lookupRecords(Scenario=$Scenario, Horizon=$Horizon) if r.Date_calcul]\nreturn $Date_calcul == max(d)'),
+        Col('Libelle_indicateur', 'Text', "Libellé de l'indicateur (calculé, pour les tableaux de bord).", label="Libellé de l'indicateur", formula='$Indicateur.Libelle or $Indicateur.Code'),
+        Col('Nom_scenario', 'Text', 'Code et nom du scénario (calculé, pour les tableaux de bord).', label='Scénario (nom)', formula='(($Scenario.Code or "") + " – " + ($Scenario.Nom or "")).strip(" –")'),
+    ],
+    'Programme_actions': [
+        Col('Nom_PTGE', 'Text', 'Nom du PTGE (calculé, pour le tableau de bord du programme).', label='PTGE (nom)', formula='$PTGE.Nom'),
+    ],
+    'Tableau_bord_PTGE': [
+        Col('Nb_scenarios', 'Int', 'Scénarios enregistrés (hors abandonnés).', label='Scénarios enregistrés', formula='len([s for s in Scenarios.lookupRecords(PTGE=$PTGE.id) if s.Statut_validation != "abandonné"])'),
+        Col('Nb_scenarios_resultats', 'Int', 'Scénarios dont les résultats calculés par TERRITEAU sont enregistrés dans Grist.', label='Scénarios avec résultats', formula='len([s for s in Scenarios.lookupRecords(PTGE=$PTGE.id) if s.Statut_validation != "abandonné" and Resultats.lookupRecords(Scenario=s.id)])'),
+        Col('Dernier_calcul', 'Text', 'Date et scénario du dernier calcul enregistré depuis TERRITEAU.', label='Dernier calcul enregistré', formula='r = [x for x in Resultats.lookupRecords(PTGE=$PTGE.id) if x.Date_calcul] + [x for s in Scenarios.lookupRecords(PTGE=$PTGE.id) for x in Resultats.lookupRecords(Scenario=s.id) if x.Date_calcul]\nif not r:\n  return ""\nx = max(r, key=lambda x: x.Date_calcul)\nreturn x.Date_calcul.strftime("%d/%m/%Y") + " – " + (x.Scenario.Code or "") + " " + (x.Scenario.Nom or "")'),
+        Col('Nb_actions_en_retard', 'Int', "Actions encore prévues ou à instruire alors que leur année de début est passée : point d'attention, pas un jugement.", label="Actions prévues dont l'année de début est passée", formula='len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in ("obsolète", "rejeté") and a.Avancement in ("prévu", "piste à instruire") and a.Annee_debut and a.Annee_debut < TODAY().year])'),
+    ],
+}
+for _t in T:
+    _t.cols += _AJOUTS_2812.get(_t.id, [])
+
 # Financeurs_PTGE : la colonne Remplace (versionnement générique) n'a jamais été créée dans le Grist réel. Le schéma suit le
 # Grist (la table doit être fusionnée dans Acteurs_locaux, arbitrage D3 du 27/12/2026).
 for _t in T:

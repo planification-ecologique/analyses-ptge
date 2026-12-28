@@ -9733,5 +9733,93 @@
   "widgetOptions": "",
   "parentPos": 999,
   "tableId": "Utilisateurs"
+ },
+ {
+  "colId": "En_vigueur",
+  "type": "Bool",
+  "isFormula": 1,
+  "formula": "if not $Date_calcul:\n  return False\nd = [r.Date_calcul for r in Resultats.lookupRecords(Scenario=$Scenario, Horizon=$Horizon) if r.Date_calcul]\nreturn $Date_calcul == max(d)",
+  "label": "En vigueur",
+  "description": "Vrai pour le dernier calcul enregistré du scénario à cet horizon ; les calculs précédents sont conservés (28/12/2026).",
+  "widgetOptions": "",
+  "parentPos": 1000,
+  "tableId": "Resultats"
+ },
+ {
+  "colId": "Libelle_indicateur",
+  "type": "Text",
+  "isFormula": 1,
+  "formula": "$Indicateur.Libelle or $Indicateur.Code",
+  "label": "Libellé de l'indicateur",
+  "description": "Libellé de l'indicateur (calculé, pour les tableaux de bord).",
+  "widgetOptions": "",
+  "parentPos": 1001,
+  "tableId": "Resultats"
+ },
+ {
+  "colId": "Nom_scenario",
+  "type": "Text",
+  "isFormula": 1,
+  "formula": "(($Scenario.Code or \"\") + \" – \" + ($Scenario.Nom or \"\")).strip(\" –\")",
+  "label": "Scénario (nom)",
+  "description": "Code et nom du scénario (calculé, pour les tableaux de bord).",
+  "widgetOptions": "",
+  "parentPos": 1002,
+  "tableId": "Resultats"
+ },
+ {
+  "colId": "Nom_PTGE",
+  "type": "Text",
+  "isFormula": 1,
+  "formula": "$PTGE.Nom",
+  "label": "PTGE (nom)",
+  "description": "Nom du PTGE (calculé, pour le tableau de bord du programme).",
+  "widgetOptions": "",
+  "parentPos": 1003,
+  "tableId": "Programme_actions"
+ },
+ {
+  "colId": "Nb_scenarios",
+  "type": "Int",
+  "isFormula": 1,
+  "formula": "len([s for s in Scenarios.lookupRecords(PTGE=$PTGE.id) if s.Statut_validation != \"abandonné\"])",
+  "label": "Scénarios enregistrés",
+  "description": "Scénarios enregistrés (hors abandonnés).",
+  "widgetOptions": "",
+  "parentPos": 1004,
+  "tableId": "Tableau_bord_PTGE"
+ },
+ {
+  "colId": "Nb_scenarios_resultats",
+  "type": "Int",
+  "isFormula": 1,
+  "formula": "len([s for s in Scenarios.lookupRecords(PTGE=$PTGE.id) if s.Statut_validation != \"abandonné\" and Resultats.lookupRecords(Scenario=s.id)])",
+  "label": "Scénarios avec résultats",
+  "description": "Scénarios dont les résultats calculés par TERRITEAU sont enregistrés dans Grist.",
+  "widgetOptions": "",
+  "parentPos": 1005,
+  "tableId": "Tableau_bord_PTGE"
+ },
+ {
+  "colId": "Dernier_calcul",
+  "type": "Text",
+  "isFormula": 1,
+  "formula": "r = [x for x in Resultats.lookupRecords(PTGE=$PTGE.id) if x.Date_calcul] + [x for s in Scenarios.lookupRecords(PTGE=$PTGE.id) for x in Resultats.lookupRecords(Scenario=s.id) if x.Date_calcul]\nif not r:\n  return \"\"\nx = max(r, key=lambda x: x.Date_calcul)\nreturn x.Date_calcul.strftime(\"%d/%m/%Y\") + \" – \" + (x.Scenario.Code or \"\") + \" \" + (x.Scenario.Nom or \"\")",
+  "label": "Dernier calcul enregistré",
+  "description": "Date et scénario du dernier calcul enregistré depuis TERRITEAU.",
+  "widgetOptions": "",
+  "parentPos": 1006,
+  "tableId": "Tableau_bord_PTGE"
+ },
+ {
+  "colId": "Nb_actions_en_retard",
+  "type": "Int",
+  "isFormula": 1,
+  "formula": "len([a for a in Programme_actions.lookupRecords(PTGE=$PTGE.id) if a.Statut_validation not in (\"obsolète\", \"rejeté\") and a.Avancement in (\"prévu\", \"piste à instruire\") and a.Annee_debut and a.Annee_debut < TODAY().year])",
+  "label": "Actions prévues dont l'année de début est passée",
+  "description": "Actions encore prévues ou à instruire alors que leur année de début est passée : point d'attention, pas un jugement.",
+  "widgetOptions": "",
+  "parentPos": 1007,
+  "tableId": "Tableau_bord_PTGE"
  }
 ]

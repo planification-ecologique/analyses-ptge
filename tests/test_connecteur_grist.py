@@ -143,10 +143,17 @@ verifie(sum(1 for r in g.t["Scenario_leviers"]["rows"].values() if r["Scenario"]
 d3 = GC.preremplir(GC.charger(g, "PTGE05009"))
 s9 = next((s for s in d3["scenarios"] if s["id"] == "S9"), None)
 verifie(s9 and s9["nom"] == sc["nom"] and list(s9["leviers"]) == ["pilotage"], "scénario relu depuis Grist à l'ouverture")
-rr = GC.ecrire_resultats(g, gar, "S9", [("van_collectivite", -3.2, "M€", "bassin"), ("inconnu", 1, "", "")], "2050", "A", dr)
-rr2 = GC.ecrire_resultats(g, gar, "S9", [("van_collectivite", -3.0, "M€", "bassin")], "2050", "A", dr)
+rr = GC.ecrire_resultats(g, gar, "S9", [("van_collectivite", -3.2, "M€", "bassin"), ("inconnu", 1, "", "")], "2050", "A", dr,
+                         ident_simulation="sim1")
+rr_bis = GC.ecrire_resultats(g, gar, "S9", [("van_collectivite", -3.2, "M€", "bassin")], "2050", "A", dr, ident_simulation="sim1")
+verifie(rr_bis["deja"] and rr_bis["n"] == 0, "même simulation renvoyée deux fois : aucun doublon")
+import time as _t
+_t.sleep(0.01)
+rr2 = GC.ecrire_resultats(g, gar, "S9", [("van_collectivite", -3.0, "M€", "bassin")], "2050", "A", dr, ident_simulation="sim2")
 res9 = [r for r in g.t["Resultats"]["rows"].values() if r["Scenario"] == rs["id"]]
-verifie(rr["n"] == 1 and rr["ignores"] == ["inconnu"] and len(res9) == 1 and res9[0]["Valeur"] == -3.0, "résultats écrits puis remplacés")
+verifie(rr["n"] == 1 and rr["ignores"] == ["inconnu"] and len(res9) == 2 and {r["Valeur"] for r in res9} == {-3.2, -3.0}
+        and rr2["version"] == 2, "nouveau calcul ajouté comme nouvelle version, l'ancien est conservé")
+verifie(all(r.get("PTGE") == gar for r in res9), "chaque résultat porte son PTGE (règles d'accès)")
 for interdit in ({"id": "S0", "leviers": {}}, {"id": "S4", "origine": "programme", "leviers": {}}):
     try:
         GC.ecrire_scenario(g, gar, interdit, "A", dr)

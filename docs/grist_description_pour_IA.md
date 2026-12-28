@@ -49,6 +49,8 @@
 
 ## 4. Pages (navigation, dans l'ordre affiché)
 
+> **Mise à jour du 28/12/2026** : les noms ci-dessous sont antérieurs. Navigation actuelle (identifiants de pages inchangés) : 1. Accueil – Mes PTGE (71) ; 2. Mon PTGE – diagnostic et territoire (49) avec Territoire (50), Volumes d'eau (51), Bilans hydrologiques (63), Économie agricole (52), Hypothèses et leviers locaux (53), Annuaire des organismes (73) et les pages « + Ajouter… » / « + Déposer un livrable » ; 3. Scénarios et résultats (54) avec Séances, décisions et engagements (55) ; 4. Programme d'actions et suivi (64) ; 5. Références nationales et ressources (76) ; Pilotage national (réservé SGPE) (74). L'application renvoie vers ces pages par leur numéro (`app.py`, `PAGES_GRIST`).
+
 Légende des widgets : *table* = grille, *fiche* = carte (card), *fiches* = liste de cartes, *perso* = widget personnalisé Widget Creator (HTML/JS stocké dans le document, accès lecture de table), *formulaire* = formulaire Grist. « ← lié à » = widget filtré par la sélection d'un autre widget de la page. Indentation 1 = sous-page.
 
 1. **Accueil**

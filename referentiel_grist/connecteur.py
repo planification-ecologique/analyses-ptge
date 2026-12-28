@@ -560,8 +560,11 @@ def ecrire_resultats(g, ptge_id: int, code_scenario: str, valeurs: List[Tuple[st
                      auteur: str, d: Dict[str, bool], ident_simulation: str = "", version_moteur: str = "",
                      version_donnees: str = "") -> Dict[str, Any]:
     """Écrit les résultats d'un scénario (table Resultats) : valeurs = [(code indicateur, valeur, unité, zone)].
-    Les résultats précédents du même scénario, du même horizon et de la même zone sont remplacés (ce sont des calculs, pas
-    des données saisies : ils ne se versionnent pas, la date et l'empreinte des données suffisent à les rattacher)."""
+    Chaque enregistrement est une nouvelle version : les calculs précédents ne sont plus effacés (28/12/2026, consigne « une
+    nouvelle simulation crée une nouvelle version, sans écraser silencieusement les résultats précédents »). La colonne
+    calculée ``En_vigueur`` de Grist marque le dernier calcul de chaque scénario et horizon. Si le dernier calcul enregistré
+    porte déjà le même identifiant de simulation et les mêmes valeurs, rien n'est ajouté (pas de doublon).
+    Chaque ligne porte le PTGE : la colonne est obligatoire et les règles d'accès s'appuient dessus."""
     if not d.get("modifier"):
         raise Refus("Vous n'avez pas le droit de modifier les données de ce PTGE.")
     sc = g.lire("Scenarios", {"PTGE": [ptge_id], "Code": [code_scenario]})
@@ -570,8 +573,8 @@ def ecrire_resultats(g, ptge_id: int, code_scenario: str, valeurs: List[Tuple[st
     rid = sc[0]["id"]
     ind = {r.get("Code"): r["id"] for r in g.lire("Indicateurs")}
     anciens = [r for r in g.lire("Resultats", {"Scenario": [rid]}) if (r.get("Horizon") or "") == horizon]
-    if anciens:
-        g.actions([["BulkRemoveRecord", "Resultats", [r["id"] for r in anciens]]])
+    dates = sorted({r.get("Date_calcul") for r in anciens if r.get("Date_calcul")})
+    precedent = [r for r in anciens if dates and r.get("Date_calcul") == dates[-1]]
     lignes, ignores = [], []
     for code, v, unite, zone in valeurs:
         if code not in ind:
@@ -579,16 +582,20 @@ def ecrire_resultats(g, ptge_id: int, code_scenario: str, valeurs: List[Tuple[st
             continue
         if v is None:
             continue
-        lignes.append({"Scenario": rid, "Indicateur": ind[code], "Zone": zone or "bassin", "Horizon": horizon, "Annee_type": "moyenne",
-                       "Valeur": float(v), "Unite": unite, "Date_calcul": maintenant(), "Identifiant_simulation": ident_simulation,
-                       "Version_moteur": version_moteur, "Version_donnees": version_donnees})
+        lignes.append({"PTGE": ptge_id, "Scenario": rid, "Indicateur": ind[code], "Zone": zone or "bassin", "Horizon": horizon,
+                       "Annee_type": "moyenne", "Valeur": float(v), "Unite": unite, "Date_calcul": maintenant(),
+                       "Identifiant_simulation": ident_simulation, "Version_moteur": version_moteur, "Version_donnees": version_donnees})
+    cle = lambda r: (r.get("Indicateur"), r.get("Zone") or "", round(float(r.get("Valeur") or 0), 6))
+    if precedent and ident_simulation and all(r.get("Identifiant_simulation") == ident_simulation for r in precedent) \
+            and sorted(map(cle, precedent)) == sorted(map(cle, lignes)):
+        return {"statut": "ok", "n": 0, "ignores": ignores, "deja": True, "version": len(dates)}
     if lignes:
         g.ajouter("Resultats", lignes)
     g.modifier("Scenarios", [{"id": rid, "Identifiant_simulation": ident_simulation, "Version_moteur": version_moteur}])
     _journaliser(g, ptge_id, "Resultats", code_scenario, None, f"{len(lignes)} résultats ({horizon})", auteur, "", None, None,
                  "Enregistrement des résultats d'un scénario")
     _synchro(g, ptge_id, "Resultats", code_scenario, "ok")
-    return {"statut": "ok", "n": len(lignes), "ignores": ignores}
+    return {"statut": "ok", "n": len(lignes), "ignores": ignores, "deja": False, "version": len(dates) + (1 if lignes else 0)}
 
 
 def tracer_ouverture(g, ptge_id: int, auteur: str, n_manques: int) -> None:
