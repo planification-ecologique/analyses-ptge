@@ -1066,6 +1066,97 @@
 
 {# =================================================================== 5. AUTRES EFFETS #}
 {% elif ph.id == 'autres_effets' %}
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
+  {# ---------------------------------------------------------------- AMC des actions (29/12/2026) #}
+  <section class="fr-mb-4w" aria-labelledby="t-indicateurs">
+    <h2 id="t-indicateurs" class="fr-h4 fr-mb-1v">Indicateurs de l'analyse multicritère</h2>
+    <p class="fr-text--sm">Quatre catégories, seize indicateurs proposés (libellés rédigés par TERRITEAU d'après le guide INRAE, à relire), auxquels le PTGE ajoute les siens.
+      Un indicateur désactivé sort de l'analyse sans être supprimé.</p>
+    {% set l = AMC.inds.lieu %}{% set table = 'Indicateurs_AMC' %}{% include "_lieu_saisie.html" %}
+    <div class="amc-categories">
+      {% for cat, liste in AMC.inds.par_categorie %}
+      <div class="amc-cat"><h3 class="fr-h6 fr-mb-1v">{{ cat|capitalize }}</h3>
+        <ul class="fr-text--sm">{% for i in liste %}<li class="{{ '' if i.actif else 'inactif' }}"><strong>{{ i.code }}</strong> {{ i.nom }} {{ m.source(i.description ~ (' Unité : ' ~ i.unite ~ '.' if i.unite else '') ~ ' Origine : ' ~ i.origine ~ '.', i.nom, 'estimee') }}
+          {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_indicateur_amc') }}" class="form-ligne"><input type="hidden" name="code" value="{{ i.code }}">
+            <input type="hidden" name="action" value="{{ 'desactiver' if i.actif else 'activer' }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline lien-discret">{{ 'désactiver' if i.actif else 'réactiver' }}</button></form>{% endif %}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Ajouter un indicateur", "nom, catégorie, description, unité", id="d-ajout-ind") %}
+    <form method="post" action="{{ url_for('maj_indicateur_amc') }}"><input type="hidden" name="action" value="ajouter">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-nom">Nom</label><input class="fr-input" id="ai-nom" name="nom" required></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="ai-cat">Catégorie</label><select class="fr-select" id="ai-cat" name="categorie">{% for c in AMC.categories %}<option>{{ c }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-u">Unité</label><input class="fr-input" id="ai-u" name="unite" placeholder="m³, €, qualitatif…"></div></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-d">Description</label><textarea class="fr-input" rows="2" id="ai-d" name="description"></textarea></div></div>
+      </div><button class="fr-btn fr-btn--sm fr-mt-1w">Ajouter</button></form>
+    {% endcall %}{% endif %}
+  </section>
+
+  <section class="fr-mb-4w" aria-labelledby="t-notes" id="s-notes">
+    <h2 id="t-notes" class="fr-h4 fr-mb-1v">Effet de chaque action sur chaque indicateur</h2>
+    <p class="fr-text--sm">Note de −2 (très défavorable) à +2 (très favorable), à fixer avec les acteurs ; une case vide reste <em>non évaluée</em> et n'entre dans aucune moyenne.
+      Aucune note n'est proposée par TERRITEAU. {{ AMC.n_notes }} notes sur {{ AMC.n_cases }} cases.</p>
+    {% set l = 'grist' if AMC.inds.lieu == 'grist' else 'local' %}{% set table = 'Effets_AMC' %}{% include "_lieu_saisie.html" %}
+    {% for lid, lib in AMC.leviers %}{% set nl = AMC.notes.get(lid, {}) %}
+    {% call m.depliant(lib, (nl|length) ~ " / " ~ (AMC.actifs|length) ~ " indicateurs notés", id="notes-" ~ lid) %}
+    <form method="post" action="{{ url_for('maj_notes_amc', lid=lid) }}">
+      <div class="notes-grille">{% for i in AMC.actifs %}{% set v = (nl.get(i.code) or {}).get('note') %}
+        <div class="fr-select-group fr-mb-0"><label class="fr-label fr-text--sm" for="n-{{ lid }}-{{ i.code }}">{{ i.code }} {{ i.nom }}</label>
+          <select class="fr-select fr-select--sm note-{{ v|int if v is not none else 'vide' }}" id="n-{{ lid }}-{{ i.code }}" name="n_{{ i.code }}" {{ dis }}><option value="">non évaluée</option>
+            {% for x, xl in AMC.echelle %}<option value="{{ x }}" {% if v is not none and v|int == x %}selected{% endif %}>{{ '%+d'|format(x) if x else '0' }} {{ xl }}</option>{% endfor %}</select></div>{% endfor %}</div>
+      <div class="fr-input-group fr-mt-1w fr-mb-1w"><label class="fr-label" for="j-{{ lid }}">Justification (sources, atelier, avis d'expert)</label><input class="fr-input" id="j-{{ lid }}" name="justification" {{ dis }}></div>
+      {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm">Enregistrer les notes</button>{% endif %}
+    </form>
+    {% endcall %}
+    {% else %}<p class="fr-text--sm">Aucun scénario avec des actions.</p>{% endfor %}
+  </section>
+
+  {% if AMC.scen %}
+  <section class="fr-mb-4w" aria-labelledby="t-matrice-amc">
+    <h2 id="t-matrice-amc" class="fr-h4 fr-mb-1v">Matrice des scénarios</h2>
+    <p class="fr-text--sm">Moyenne des notes des actions de chaque scénario, par indicateur.</p>
+    <div class="fr-table fr-table--sm fr-table--no-caption amc-matrice"><table><caption>Matrice multicritère des scénarios</caption>
+      <thead><tr><th>Indicateur</th>{% for s in AMC.scen %}<th class="num">{{ s.id }} {{ s.nom }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for cat in AMC.categories %}{% set li = AMC.actifs|selectattr('categorie', 'equalto', cat)|list %}{% if li %}
+        <tr class="ligne-cat"><th colspan="{{ AMC.scen|length + 1 }}">{{ cat|capitalize }}</th></tr>
+        {% for i in li %}<tr><td>{{ i.code }} {{ i.nom }}</td>{% for s in AMC.scen %}{% set v = AMC.profils[s.id][i.code] %}
+          <td class="num {{ 'amc-pos' if v is not none and v > 0 else 'amc-neg' if v is not none and v < 0 else '' }}">{{ v|n(1, True) if v is not none else '–' }}</td>{% endfor %}</tr>{% endfor %}
+      {% endif %}{% endfor %}</tbody></table></div>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-6"><h3 class="fr-h6">Profil par catégorie</h3>
+        {% if AMC.n_notes %}<div class="graphe-detail"><canvas data-graph='{{ AMC.radar }}' role="img" aria-label="Profil multicritère des scénarios par catégorie"></canvas></div>
+        {% else %}<p class="fr-text--sm"><span class="a-renseigner">Pas encore de note</span> : le radar s'affiche dès que des actions sont notées.</p>{% endif %}</div>
+      <div class="fr-col-12 fr-col-md-6"><h3 class="fr-h6">Effets positifs, négatifs et arbitrages</h3>
+        {% for x in AMC.effets %}<div class="fr-mb-2w"><p class="fr-text--sm fr-text--bold fr-mb-0">{{ x.id }} {{ x.nom }} <span class="fr-text--xs">({{ x.evalues }} indicateurs évalués)</span></p>
+          {% if x.positifs %}<p class="fr-text--xs fr-mb-0 amc-pos-txt">+ {% for n, v in x.positifs %}{{ n }} ({{ v|n(1, True) }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% if x.negatifs %}<p class="fr-text--xs fr-mb-0 amc-neg-txt">− {% for n, v in x.negatifs %}{{ n }} ({{ v|n(1, True) }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% if x.arbitrages %}<p class="fr-text--xs fr-mb-0">Arbitrages : {{ x.arbitrages|join(' ; ') }}</p>{% endif %}
+          {% if not x.evalues %}<p class="fr-text--xs fr-mb-0">Non évalué.</p>{% endif %}</div>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section class="fr-mb-4w" aria-labelledby="t-ponderation">
+    <h2 id="t-ponderation" class="fr-h4 fr-mb-1v">Pondération par les acteurs <span class="fr-text--sm fr-text--regular">(facultatif)</span></h2>
+    <p class="fr-text--sm">Chaque groupe (collège, COPIL…) donne un poids de 0 à 5 à chaque indicateur. Le classement n'utilise que les indicateurs évalués ;
+      la part des poids couverte est indiquée.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">{% for g, cl in AMC.classements %}
+      <div class="fr-col-12 fr-col-md-4"><div class="panneau"><p class="fr-text--bold fr-mb-1v">{{ g }}</p>
+        <ol class="fr-text--sm fr-mb-0">{% for sid, nom, sc, part in cl %}<li>{{ sid }} {{ nom }} : {{ sc|n(2, True) if sc is not none else 'non évalué' }} <span class="fr-text--xs">({{ (part*100)|n(0) }} % des poids)</span></li>{% endfor %}</ol></div></div>{% endfor %}</div>
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Saisir la pondération d'un groupe", "poids de 0 à 5 ; une nouvelle saisie remplace la précédente, conservée comme obsolète", id="d-ponderation") %}
+    <form method="post" action="{{ url_for('maj_ponderation_amc') }}">
+      <div class="fr-input-group"><label class="fr-label" for="pg-g">Groupe</label><input class="fr-input" id="pg-g" name="groupe" list="groupes-amc" required placeholder="Collège agricole, COPIL…">
+        <datalist id="groupes-amc">{% for g in AMC.ponderations %}<option value="{{ g }}">{% endfor %}</datalist></div>
+      <div class="notes-grille">{% for i in AMC.actifs %}<div class="fr-input-group fr-mb-0"><label class="fr-label fr-text--sm" for="w-{{ i.code }}">{{ i.code }} {{ i.nom }}</label>
+        <input class="fr-input" id="w-{{ i.code }}" name="w_{{ i.code }}" type="number" min="0" max="5" step="1" value="1"></div>{% endfor %}</div>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Enregistrer la pondération</button></form>
+    {% endcall %}{% endif %}
+  </section>
+  {% endif %}
+
+  <h2 class="fr-h4 fr-mt-4w fr-mb-1v">Critères calculés par TERRITEAU</h2>
+  <p class="fr-text--sm">Effets chiffrés par le modèle (eau, économie, emploi, équité), qui complètent les notes données par les acteurs.</p>
   {% set amc = groupes|selectattr('tableau_amc')|first %}
   <section aria-labelledby="t-criteres">
     <h2 id="t-criteres" class="fr-h4 fr-mb-1v">Les effets de chaque scénario, critère par critère</h2>

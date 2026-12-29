@@ -640,3 +640,16 @@ input.annee { width: 5.5rem; }
 .onglets-eco a { display: block; padding: .6rem 1.1rem; text-decoration: none; background-image: none; color: var(--text-action-high-blue-france, #000091); font-weight: 500; }
 .onglets-eco a[aria-current="page"] { border-bottom: 3px solid var(--border-action-high-blue-france, #000091); font-weight: 700; color: var(--text-title-grey, #161616); }
 .onglets-eco a:hover { background: var(--background-alt-grey, #f6f6f6); }
+
+/* Agora, étape 6 : analyse multicritère (29/12/2026) */
+.amc-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.amc-cat { border: 1px solid var(--border-default-grey, #ddd); border-radius: .25rem; padding: .75rem 1rem; background: #fff; }
+.amc-cat ul { padding-left: 1rem; margin: 0; } .amc-cat li.inactif { color: var(--text-mention-grey, #666); text-decoration: line-through; }
+.lien-discret { min-height: auto; padding: 0 .25rem; font-size: .75rem; }
+.notes-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .5rem 1rem; }
+.amc-matrice td.amc-pos { background: #e8f5ea; color: #18753c; font-weight: 700; }
+.amc-matrice td.amc-neg { background: #ffe9e6; color: #ce0500; font-weight: 700; }
+.amc-matrice tr.ligne-cat th { background: var(--background-alt-grey, #f6f6f6); font-size: .8rem; text-transform: uppercase; }
+.amc-pos-txt { color: #18753c; } .amc-neg-txt { color: #ce0500; }
+@media (max-width: 62em) { .amc-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 36em) { .amc-categories { grid-template-columns: 1fr; } }

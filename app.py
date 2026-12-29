@@ -2882,6 +2882,167 @@ def contexte_futurs(e: dict, calc: dict) -> dict:
                    "categories": list(CA.CATEGORIES_ACTEUR) + ["autre"], "annee_zero": a0}}
 
 
+# ------------------------------------------------------------------------------------------- Agora, étape 6 : analyse multicritère (29/12/2026)
+_LEVIERS_GRIST: dict = {}
+
+
+def _ids_leviers_grist() -> dict:
+    """{id Grist: code} de la table nationale Leviers (cache) ; vide sans Grist."""
+    if not Grist.disponible():
+        return {}
+    if not _LEVIERS_GRIST:
+        try:
+            _LEVIERS_GRIST.update({r["id"]: r.get("Code") for r in Grist().lire("Leviers")})
+        except (ErreurGrist, LookupError, OSError, KeyError):
+            return {}
+    return _LEVIERS_GRIST
+
+
+def _retour_amc(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=5, message=message or None, _anchor=ancre))
+
+
+@app.post("/analyse/amc/indicateur")
+def maj_indicateur_amc():
+    """Ajouter un indicateur propre au PTGE, activer ou désactiver un indicateur (jamais supprimé)."""
+    from moteur import amc_actions as AM
+    act, code = request.form.get("action", "ajouter"), request.form.get("code", "")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    x = next((i for i in inds["tous"] if i["code"] == code), None)
+    if act == "ajouter":
+        i = AM.indicateur_depuis_formulaire(request.form)
+        if not i["nom"]:
+            return _retour_amc("t-indicateurs", "Indiquez le nom de l'indicateur.")
+        i["code"] = AM.prochain_code(inds["tous"], i["categorie"])
+        ok = grist_ptge("Indicateurs_AMC", ajout={"Code": i["code"], "Nom": i["nom"], "Categorie": i["categorie"], "Description": i["description"],
+                                                  "Unite": i["unite"], "Actif": True}) if inds["lieu"] == "grist" else None
+        if ok is None:
+            e.setdefault("amc", {}).setdefault("indicateurs", []).append(dict(i, actif=True, statut="à vérifier"))
+    elif x and act in ("activer", "desactiver"):
+        actif = act == "activer"
+        if inds["lieu"] == "grist":
+            ok = (grist_ptge("Indicateurs_AMC", modifier=(int(x["rid"][1:]), {"Actif": actif})) if x["rid"].startswith("g")
+                  else grist_ptge("Indicateurs_AMC", ajout={"Code": x["code"], "Nom": x["nom"], "Categorie": x["categorie"], "Actif": actif}))
+        else:
+            ok = None
+            amc = e.setdefault("amc", {})
+            if x["origine"] == "défaut":
+                ina = [c for c in amc.get("inactifs") or [] if c != code]
+                amc["inactifs"] = ina + ([] if actif else [code])
+            elif x["rid"].startswith("l"):
+                amc["indicateurs"][int(x["rid"][1:])]["actif"] = actif
+    else:
+        return _retour_amc("t-indicateurs")
+    if ok is False:
+        return _retour_amc("t-indicateurs", REFUS_GRIST)
+    if ok is None:
+        E.enregistrer(e, f"Analyse multicritère : indicateur {code or 'nouveau'} ({act})", auteur())
+    return _retour_amc("t-indicateurs")
+
+
+@app.post("/analyse/amc/notes/<lid>")
+def maj_notes_amc(lid):
+    """Notes d'une action (levier) sur les indicateurs actifs, de −2 à +2 ; case vide = non évaluée."""
+    from moteur import amc_actions as AM
+    if lid not in {l["id"] for l in D()["leviers"]}:
+        return _retour_amc("t-notes", "Action inconnue.")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    nv = AM.notes_depuis_formulaire(request.form, lid, [i["code"] for i in inds["actifs"]])
+    just = request.form.get("justification", "").strip()[:1000]
+    rows = lignes_grist_ptge("Effets_AMC")
+    ok = None
+    if rows is not None:
+        ids = {v: k for k, v in _ids_leviers_grist().items()}
+        if lid in ids:
+            act = AM.notes(rows, e, _ids_leviers_grist()).get(lid, {})
+            ok = True
+            for c, v in nv.items():
+                anc = act.get(c)
+                if anc and anc.get("note") == v:
+                    continue
+                if anc:   # nouvelle version : l'ancienne note passe « obsolète », jamais effacée
+                    r = grist_ptge("Effets_AMC", modifier=(anc["rid"], {"Statut_validation": "obsolète"}))
+                    ok = ok and r is not False
+                if v is not None:
+                    r = grist_ptge("Effets_AMC", ajout={"Indicateur_code": c, "Levier": ids[lid], "Note": v, "Justification": just})
+                    ok = ok and r is not False
+    if ok is False:
+        return _retour_amc("t-notes", REFUS_GRIST)
+    if ok is None:
+        notes = e.setdefault("amc", {}).setdefault("notes", {})
+        for c, v in nv.items():
+            if v is None:
+                notes.pop(f"{lid}|{c}", None)
+            else:
+                notes[f"{lid}|{c}"] = {"note": v, "justification": just}
+        E.enregistrer(e, f"Analyse multicritère : notes de l'action {lid}", auteur())
+    return _retour_amc(f"notes-{lid}")
+
+
+@app.post("/analyse/amc/ponderation")
+def maj_ponderation_amc():
+    """Pondération facultative par un groupe d'acteurs (collège, COPIL…) : poids de 0 à 5 par indicateur."""
+    from moteur import amc_actions as AM
+    groupe = request.form.get("groupe", "").strip()[:80]
+    if not groupe:
+        return _retour_amc("t-ponderation", "Indiquez le groupe qui pondère (collège, COPIL…).")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    poids = {}
+    for i in inds["actifs"]:
+        try:
+            w = float((request.form.get(f"w_{i['code']}") or "1").replace(",", "."))
+        except ValueError:
+            continue
+        poids[i["code"]] = max(0.0, min(5.0, w))
+    rows = lignes_grist_ptge("Ponderations_AMC")
+    ok = None
+    if rows is not None:
+        ok = True
+        for r in rows:   # l'ancienne pondération du groupe passe « obsolète »
+            if (r.get("Groupe") or "").strip() == groupe and r.get("Statut_validation") not in AM.HORS_VIGUEUR:
+                ok = ok and grist_ptge("Ponderations_AMC", modifier=(r["id"], {"Statut_validation": "obsolète"})) is not False
+        for c, w in poids.items():
+            ok = ok and grist_ptge("Ponderations_AMC", ajout={"Indicateur_code": c, "Groupe": groupe, "Poids": w}) is not False
+    if ok is False:
+        return _retour_amc("t-ponderation", REFUS_GRIST)
+    if ok is None:
+        e.setdefault("amc", {}).setdefault("ponderations", {})[groupe] = poids
+        E.enregistrer(e, f"Analyse multicritère : pondération du groupe {groupe}", auteur())
+    return _retour_amc("t-ponderation")
+
+
+def contexte_amc(e: dict, calc: dict) -> dict:
+    from moteur import amc_actions as AM
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    rows = lignes_grist_ptge("Effets_AMC")
+    nts = AM.notes(rows, e, _ids_leviers_grist())
+    scen = [s for s in service.scenarios_ordonnes(e) if s["id"] != "S0" and s.get("leviers")]
+    utilises = []
+    for s in scen:
+        for l in s["leviers"]:
+            if l not in utilises:
+                utilises.append(l)
+    lib = {l["id"]: l["libelle"] for l in D()["leviers"]}
+    act = inds["actifs"]
+    prof = AM.profils(scen, nts, act)
+    cats = {s["id"]: AM.par_categorie(prof[s["id"]], act) for s in scen}
+    radar = graphique("radar", AM.CATEGORIES, [{"label": s["nom"], "data": [round(cats[s["id"]][c], 2) if cats[s["id"]][c] is not None else None for c in AM.CATEGORIES],
+                                                "borderColor": couleur(s["id"], k), "backgroundColor": "rgba(0,0,0,0)", "pointBackgroundColor": couleur(s["id"], k)}
+                                               for k, s in enumerate(scen)], ratio=1.4,
+                      extra={"scales": {"r": {"min": -2, "max": 2, "ticks": {"stepSize": 1}}}}) if scen else None
+    pond = AM.ponderations(lignes_grist_ptge("Ponderations_AMC"), e)
+    nom_sc = {s["id"]: s["nom"] for s in scen}
+    classements = [("Poids égaux", [(sid, nom_sc[sid], sc, part) for sid, sc, part in AM.classement(prof, {}, act)])]
+    classements += [(g, [(sid, nom_sc[sid], sc, part) for sid, sc, part in AM.classement(prof, w, act)]) for g, w in pond.items()]
+    return {"AMC": {"inds": inds, "actifs": act, "notes": nts, "leviers": [(l, lib.get(l, l)) for l in utilises], "scen": scen, "profils": prof,
+                    "radar": radar, "effets": AM.effets_et_arbitrages(scen, prof, act), "ponderations": pond, "classements": classements,
+                    "categories": AM.CATEGORIES, "echelle": AM.NOTES,
+                    "n_notes": sum(len(v) for v in nts.values()), "n_cases": len(utilises) * len(act)}}
+
+
 def contexte_etat_initial(e: dict, calc: dict, ctx: dict) -> dict:
     from moteur import etat_initial as EI
     d = DG.charger(D().get("id", "")) or {}
@@ -3131,6 +3292,7 @@ def phase(n):
     if n == 5:
         from moteur import qualitatif as QL
         ctx["criteres"] = GI.barres_criteres(calc, ids, noms)
+        ctx.update(contexte_amc(e, calc))
         ctx["ids_amc"] = ["S0"] + ids
         ctx["noms"] = noms
         ctx["colleges"] = D()["colleges"]
