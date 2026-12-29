@@ -172,10 +172,10 @@ T.append(Table("Utilisateurs", "A. Recensement et suivi", "Personnes habilitées
     Col("Email", "Text", "E-mail de connexion (identique au compte Grist et à TERRITEAU).", required=True),
     Col("Nom", "Text", "Nom."), Col("Organisme", "Text", "Organisme."),
     Col("Role_global", "Choice", "SGPE (administration nationale), Technique (compte de service de l'application), national (lecture : tous les PTGE, sans écriture), administration, autre.",
-        choices=["SGPE", "Technique", "national (lecture)", "administration", "autre"]),
+        choices=["SGPE", "Technique", "national (lecture)", "recherche (lecture)", "administration", "autre"]),
     Col("Actif", "Bool", "Compte actif."),
     Col("PTGE_lecture", "RefList", "PTGE consultables : tous les PTGE pour un compte « national (lecture) » actif, sinon calculé depuis Droits_PTGE.", ref="PTGE",
-        formula='if $Role_global == "national (lecture)" and $Actif:\n  return [p.id for p in PTGE.all]\n'
+        formula='if $Role_global in ("national (lecture)", "recherche (lecture)") and $Actif:\n  return [p.id for p in PTGE.all]\n'
                 'return [d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut="actif") if d.Peut_lire]'),
     Col("PTGE_ecriture", "RefList", "PTGE modifiables (calculé depuis Droits_PTGE).", ref="PTGE",
         formula="[d.PTGE.id for d in Droits_PTGE.lookupRecords(Utilisateur=$id, Statut=\"actif\") if d.Peut_modifier]"),
@@ -814,6 +814,23 @@ for _t in T:
         for _c in _t.cols:
             if _c.id == "Date_maj":
                 _c.type = "DateTime:UTC"
+
+# Ergonomie du Grist (29/12/2026, audit docs/AUDIT_GRIST_UX_2026-12-29.md) : colonnes formules en lecture seule, aucune
+# formule existante modifiée.
+_AJOUTS_2912_UX = {
+    "Tableau_bord_PTGE": [
+        Col("Reste_a_financer", "Numeric", "Coût du programme en vigueur non couvert par des financements acquis : coût × (1 − part acquise). Vide si le coût ou la part acquise manque.", label="Reste à financer (€)", formula='if not $Cout_programme or $Part_acquise is None:\n  return None\nreturn $Cout_programme * (1 - $Part_acquise)'),
+        Col("Analyses_disponibles", "Text", "Types de livrables en vigueur déposés pour le PTGE et présence de résultats TERRITEAU enregistrés (repérage national, pas une évaluation de qualité).", label="Analyses disponibles", formula='types = sorted(set(l.Type for l in Livrables.lookupRecords(PTGE=$PTGE.id) if l.Type and l.Statut_validation not in ("obsolète", "rejeté")))\nif $Nb_scenarios_resultats:\n  types.append("résultats TERRITEAU (%d scénarios)" % $Nb_scenarios_resultats)\nreturn " · ".join(types)'),
+        Col("Nb_objectifs", "Int", "Objectifs du PTGE en vigueur (table Objectifs_PTGE).", label="Objectifs", formula='len([o for o in Objectifs_PTGE.lookupRecords(PTGE=$PTGE.id) if o.Statut_validation not in ("obsolète", "rejeté")])'),
+        Col("Nb_trajectoires", "Int", "Trajectoires prospectives en vigueur (table Trajectoires).", label="Trajectoires", formula='len([t for t in Trajectoires.lookupRecords(PTGE=$PTGE.id) if t.Statut_validation not in ("obsolète", "rejeté")])'),
+        Col("Nb_reponses_prospective", "Int", "Réponses au questionnaire prospectif en vigueur (table Reponses_prospective).", label="Réponses au questionnaire", formula='len([r for r in Reponses_prospective.lookupRecords(PTGE=$PTGE.id) if r.Statut_validation not in ("obsolète", "rejeté")])'),
+    ],
+    "Hypotheses": [
+        Col("Valeur_nationale", "Numeric", "Valeur par défaut de l'hypothèse de référence nationale liée (Hypotheses_ref), pour comparaison ; lecture seule.", label="Valeur nationale de référence", formula='$Hypothese_ref.Valeur_defaut if $Hypothese_ref else None'),
+    ],
+}
+for _t in T:
+    _t.cols += _AJOUTS_2912_UX.get(_t.id, [])
 
 TABLES: Dict[str, Table] = {t.id: t for t in T}
 TABLES_PTGE = [t.id for t in T if any(c.id == "PTGE" for c in t.cols) and t.id != "PTGE"]

@@ -233,3 +233,27 @@ G6 et G7 après ses retours.
   document.
 - Les règles d'accès ont été lues pour les tables de référence et deux tables territoriales ; le test « Voir en tant que »
   de chaque profil reste à faire.
+
+## 8. Mise en œuvre réalisée le 29/12/2026 (lots G1 à G7, validés par la propriétaire)
+
+Aucune table, colonne, donnée, formule existante ni règle d'accès n'a été supprimée. Seuls des widgets « liste des PTGE »
+(affichage) ont été retirés, remplacés par le sélecteur « Mon PTGE ».
+
+| Lot | Réalisé |
+|---|---|
+| G1 Comptes | 2 comptes ajoutés dans `Utilisateurs` (animatrice Loire, rôle « autre », droits animateur lire / modifier / **valider** sur le PTGE Loire en Rhône-Alpes, id 35 ; chargée eau DGPE, « national (lecture) »). Nouveau rôle **« recherche (lecture) »** pour l'INRAE, même lecture que national (formule `PTGE_lecture` étendue) ; comptes INRAE à ajouter quand les adresses seront connues. Anciens comptes de test fictifs (ids 2, 3, 4, 6) passés `Actif = faux` et leurs droits « révoqué » (date de fin 29/12/2026) ; comptes de test SGPE 7 et 8 conservés. Adresses saisies seulement dans Grist. |
+| G2 Navigation | 34 pages renommées avec icônes et réordonnées : espace territorial (🏠 🗺️ 💧 🌾 🎯 🧩 📈 ⚖️ 🤝 ✅ 📚), espace national (📊 🔎 🇫🇷 🔬 💶 🧪 🛡️), archives 🗄️ ; page 77 « New page » → « ➕ Questionnaire prospectif (formulaire) ». |
+| G3 Sélecteur | Pages 49, 50, 51, 52, 53, 54, 55 : la grille `PTGE` (139 lignes) remplacée par une grille `Tableau_bord_PTGE` (seulement les PTGE lisibles) qui filtre la page par la colonne PTGE. |
+| G4 Pages nouvelles | 78 « 🎯 Prospective et objectifs » (Enjeux, Objectifs_PTGE, Reponses_prospective en fiches, Trajectoires + fiche) ; 79 « ⚖️ Analyse multicritère » (Indicateurs_AMC, Effets_AMC filtré hors « obsolète », Ponderations_AMC) ; `Seance_scenarios` affichée sur la page Concertation (scénarios présentés à la séance sélectionnée). |
+| G5 Grilles | Programme d'actions réduit à 12 colonnes + fiche complète de l'action ; scénarios réduits à 9 colonnes + fiche de traçabilité ; hypothèses : colonnes techniques masquées, valeur nationale en regard ; résultats filtrés « en vigueur » (filtre épinglé) ; suivi des indicateurs avec l'action liée. |
+| G6 Formules | `Tableau_bord_PTGE` : `Reste_a_financer`, `Analyses_disponibles`, `Nb_objectifs`, `Nb_trajectoires`, `Nb_reponses_prospective` ; `Hypotheses.Valeur_nationale`. Widget d'accueil 248 : icônes, carte Prospective, reste à financer, liens vers les nouvelles pages. |
+| G7 National | 80 « 💶 Programmes et financements », 81 « 🔬 Diagnostics, analyses et décisions », 82 « 🧪 Contrôle qualité des données » (synthèses par PTGE triées, détail du PTGE sélectionné, export par le menu ⋮ du tableau). |
+
+**Reste à faire à la main** (non faisable par l'API) : formulaire « Ajouter une action » sur `Programme_actions` ; publier le
+formulaire prospectif et coller son lien dans TERRITEAU (étape 4) ; ajouter les comptes INRAE ; partager le document
+(Éditeur pour l'animatrice, Lecteur pour la DGPE et l'INRAE) ; contrôler chaque profil avec « Voir en tant que ».
+
+**Contrôles faits** : formules recalculées (ex. reste à financer Garonne Amont 16,47 M€, part acquise renseignée à 0) ;
+`PTGE_lecture` des nouveaux comptes (1 PTGE pour l'animatrice, 139 pour la DGPE) ; tables `Utilisateurs` / `Droits_PTGE` /
+mots de passe non lisibles hors SGPE (règles relues) ; `Seances.Animateur` et `Journal.Auteur` ne contiennent que des
+organismes ou des scripts.
