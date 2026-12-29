@@ -9,7 +9,7 @@
   <h1 class="fr-h3 fr-mb-1w">{{ s.id }} · {{ s.nom }} {{ m.scenario_badge(s) }}</h1>
   <p class="fr-mb-1w">{{ s.description }}</p>
   <p class="fr-text--sm">
-    Origine : {% if s.origine == 'programme' %}programme d'actions adopté (livrable, Grist){% elif s.origine == 'agora' or s.cree_atelier %}construit en séance{% if s.parent %}, à partir de {{ s.parent }}{% endif %}{% else %}construit par TERRITEAU{% endif %}
+    Origine : {% if s.origine == 'programme' %}programme d'actions adopté (livrable, Grist){% elif s.origine == 'agora' or s.cree_atelier %}construit en séance{% if s.parent %}, à partir de {{ s.parent }}{% endif %}{% elif s.cree_ptge %}créé par le PTGE{% if s.trajectoire_libelle %}, trajectoire {{ s.trajectoire_libelle }}{% endif %}{% else %}construit par TERRITEAU{% endif %}
     {% if s.nature %} · nature : changement {{ {'minimal': 'minimal', 'intermediaire': 'intermédiaire', 'maximal': 'maximal'}.get(s.nature, s.nature) }}{% endif %}
     {% if s.statut_grist %} · statut dans Grist : « {{ s.statut_grist }} »{% endif %}</p>
 

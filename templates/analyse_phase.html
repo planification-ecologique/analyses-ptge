@@ -691,40 +691,173 @@
 
 {# =================================================================== 3. CARACTÉRISATION DES SCÉNARIOS #}
 {% elif ph.id == 'avec_projet' %}
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
   <div class="fr-notice fr-notice--info fr-mb-3w"><div class="fr-container"><div class="fr-notice__body"><p class="fr-notice__title fr-text--sm">
     Les scénarios ne prédisent pas l'avenir : ils servent à tester collectivement des hypothèses et ne fixent pas les droits à l'eau.</p></div></div></div>
 
-  <section class="fr-mb-4w" aria-labelledby="t-catalogue">
-    <h2 id="t-catalogue" class="fr-h4 fr-mb-1v">Catalogue des leviers et des actions</h2>
-    {% include "_catalogue_leviers.html" %}
+  {# ---------------------------------------------------------------- questionnaire prospectif #}
+  <section class="fr-mb-4w" aria-labelledby="t-prospective" id="s-prospective">
+    <h2 id="t-prospective" class="fr-h4 fr-mb-1v">Questionnaire prospectif</h2>
+    <p class="fr-text--sm">Six questions envoyées aux acteurs avant l'atelier de prospective. Les réponses arrivent dans Grist (table Reponses_prospective),
+      avec le statut « à vérifier » ; seuls l'organisme et sa catégorie sont demandés, jamais un nom de personne.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-6">
+        <ol class="fr-text--sm questions-prosp">{% for c, q in FU.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+      </div>
+      <div class="fr-col-12 fr-col-md-6">
+        <div class="panneau">
+          <p class="fr-text--bold fr-mb-1v">Lien à envoyer aux acteurs</p>
+          {% if FU.lien %}<p class="fr-text--sm"><a href="{{ FU.lien }}" target="_blank" rel="noopener">{{ FU.lien }}</a></p>
+          <button type="button" class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-clipboard-line fr-btn--icon-left" data-copier="{{ FU.lien }}">Copier le lien</button>
+          {% else %}<p class="fr-text--sm"><span class="a-renseigner">Lien non renseigné</span> : dans Grist, page « Questionnaire prospectif », publiez le formulaire
+            (bouton « Publier », propriétaire du document), copiez son lien de partage et collez-le ici.</p>{% endif %}
+          {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_lien_formulaire') }}" class="fr-mt-1w">
+            <div class="fr-input-group fr-mb-1w"><label class="fr-label" for="lien-form">Lien de partage du formulaire Grist</label>
+              <input class="fr-input" id="lien-form" name="lien" type="url" placeholder="https://grist.numerique.gouv.fr/forms/…" value="{{ FU.lien }}"></div>
+            <button class="fr-btn fr-btn--sm fr-btn--tertiary">Enregistrer le lien</button></form>{% endif %}
+        </div>
+      </div>
+    </div>
+    <h3 class="fr-h6 fr-mt-2w fr-mb-1v">Réponses reçues : {{ FU.rep.n }}</h3>
+    {% set l = FU.rep.lieu %}{% set table = 'Reponses_prospective' %}{% include "_lieu_saisie.html" %}
+    {% if FU.rep.n %}
+    <p class="fr-text--xs">{% for c, k in FU.rep.categories %}{{ c }} : {{ k }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% for q in FU.rep.par_question %}
+    {% call m.depliant(q.question, q.reponses|length ~ " réponse" ~ ('s' if q.reponses|length > 1 else '')) %}
+    {% if q.reponses %}<ul class="fr-text--sm">{% for r in q.reponses %}<li>{{ r.texte }} <span class="fr-text--xs">({{ r.organisme }}{% if r.categorie %}, {{ r.categorie }}{% endif %})</span></li>{% endfor %}</ul>
+    {% else %}<p class="fr-text--sm">Pas encore de réponse.</p>{% endif %}
+    {% endcall %}
+    {% endfor %}
+    {% else %}<p class="fr-text--sm">Aucune réponse pour l'instant.</p>{% endif %}
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Saisir une réponse reçue autrement", "atelier, courrier, entretien : organisme, sans nom de personne", id="d-saisie-rep") %}
+    <form method="post" action="{{ url_for('maj_reponse_prospective') }}">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="rp-org">Organisme</label><input class="fr-input" id="rp-org" name="Organisme"></div></div>
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="rp-cat">Catégorie</label>
+          <select class="fr-select" id="rp-cat" name="Categorie">{% for c in FU.categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div></div>
+        {% for c, q in FU.questions %}<div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="rp-{{ c }}">{{ q }}</label>
+          <textarea class="fr-input" rows="2" id="rp-{{ c }}" name="{{ c }}"></textarea></div></div>{% endfor %}
+      </div>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Enregistrer la réponse</button>
+    </form>
+    {% endcall %}{% endif %}
   </section>
 
-  <section class="fr-mt-3w" aria-labelledby="t-scen">
-    <h2 id="t-scen" class="fr-h4 fr-mb-1v">Les scénarios</h2>
-    <p class="fr-text--sm">Les coûts et la rentabilité sont traités dans la <a href="{{ url_for('phase', n=4) }}">partie 4, analyse économique et financière</a>.</p>
-    <div class="scen-grille">
-      {% for s in scen %}
-      <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">
-        <p class="fr-text--xs fr-mb-0">{{ s.id }} · {% if s.origine == 'programme' %}programme adopté{% elif s.origine == 'agora' %}construit en séance{% else %}scénario type{% endif %} {{ m.validation(s.statut) }}</p>
-        <h3 class="fr-h6 fr-mb-1v">{{ s.nom }}</h3>
-        <p class="fr-text--xs">{{ s.description|truncate(220) }}</p>
-        {% if s.leviers %}<ul class="fr-text--xs fr-mb-1w">{% for lib, p in s.leviers %}<li><strong>{{ lib }}</strong>{% if p %} : {{ p }}{% endif %}</li>{% endfor %}</ul>
-        {% elif s.n_actions %}<p class="fr-text--xs">{{ s.n_actions }} actions du programme.</p>{% endif %}
-        {% if s.ajustement_vp %}<p class="fr-text--xs">Volume prélevable : {{ s.ajustement_vp }} %</p>{% endif %}
-        {% if s.effets %}<dl class="scen-eau fr-text--xs fr-mb-0">{% for lib, v, definition, perimetre in s.effets if v %}
-          <div><dt>{{ lib }} {{ m.source(definition ~ " Périmètre : " ~ perimetre ~ ". Année médiane, face au scénario sans projet.", lib) }}</dt><dd><strong>{{ v|n(2, True) }} Mm³/an</strong></dd></div>{% endfor %}</dl>
-        <p class="fr-text--xs fr-mb-0">Effets distincts, non additionnés ; ceux qui sont nuls ne sont pas affichés.</p>{% endif %}
-        {% if PEUT_MODIFIER and s.origine != 'programme' %}<a class="fr-link fr-text--xs" href="{{ url_for('scenarios', edit=s.id) }}">Modifier le paramétrage</a>{% endif %}
+  {# ---------------------------------------------------------------- bandeau catalogue #}
+  <a class="bandeau-catalogue fr-mb-4w" href="{{ url_for('outils_rubrique', r='programme', _anchor='catalogue') }}">
+    <span class="fr-icon-list-check fr-icon--lg" aria-hidden="true"></span>
+    <span><strong>Catalogue des actions</strong><br><span class="fr-text--sm">Boîte à outils : types d'actions, coûts, effets sur l'eau et financeurs habituels (référentiel national)</span></span>
+    <span class="fr-icon-arrow-right-line" aria-hidden="true"></span></a>
+
+  {# ---------------------------------------------------------------- trajectoires #}
+  <section class="fr-mb-4w" aria-labelledby="t-trajectoires" id="s-trajectoires">
+    <h2 id="t-trajectoires" class="fr-h4 fr-mb-1v">Trajectoires</h2>
+    <p class="fr-text--sm">Visions contrastées du territoire, construites à partir du questionnaire et de l'atelier : chacune peut porter un ou plusieurs scénarios.</p>
+    {% set l = FU.traj.lieu %}{% set table = 'Trajectoires' %}{% include "_lieu_saisie.html" %}
+    {% if FU.traj.lignes %}
+    <div class="traj-grille">
+      {% for t in FU.traj.lignes %}
+      <article class="traj-carte">
+        <p class="fr-text--xs fr-mb-0">{{ t.code }}{% if t.parent %} · copie de {{ t.parent }}{% endif %} · {{ t.statut }}</p>
+        <h3 class="fr-h6 fr-mb-1v">{{ t.nom }}</h3>
+        {% if t.description %}<p class="fr-text--sm">{{ t.description }}</p>{% endif %}
+        <dl class="fr-text--xs traj-dl">{% for k, c, lib in FU.champs[2:] if t[k] %}<dt>{{ lib }}</dt><dd>{{ t[k] }}</dd>{% endfor %}</dl>
+        {% if PEUT_MODIFIER %}<div class="boutons-ligne">
+          <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+            <form method="post" action="{{ url_for('maj_trajectoire') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ t.rid }}">
+              {% set pfx = 'tr' ~ loop.index %}{% set v = t %}{% include "_form_trajectoire.html" %}<button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+          <form method="post" action="{{ url_for('maj_trajectoire') }}" class="form-ligne"><input type="hidden" name="action" value="dupliquer"><input type="hidden" name="rid" value="{{ t.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-add-line fr-btn--icon-left">Dupliquer</button></form>
+          <form method="post" action="{{ url_for('maj_trajectoire') }}" class="form-ligne"><input type="hidden" name="action" value="retirer"><input type="hidden" name="rid" value="{{ t.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La trajectoire est conservée, marquée « obsolète »">Désactiver</button></form>
+        </div>{% endif %}
       </article>
       {% endfor %}
     </div>
+    {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucune trajectoire</span> : ajoutez la première après l'atelier de prospective.</p>{% endif %}
     {% if PEUT_MODIFIER %}
-    <form method="post" action="{{ url_for('maj_scenario') }}" class="panneau-gris fr-mt-3w fr-grid-row fr-grid-row--bottom" style="gap:.75rem">
-      <div class="fr-input-group fr-col fr-mb-0"><label class="fr-label" for="nouveau">Créer un scénario</label><input class="fr-input" id="nouveau" name="nom" placeholder="Nom du scénario" required></div>
-      <button class="fr-btn fr-icon-add-line fr-btn--icon-left">Créer</button>
-    </form>{% endif %}
-    <p class="fr-text--xs fr-mt-1w">Un scénario construit avec les acteurs en séance s'enregistre ici : cochez « construit en séance » dans son paramétrage.</p>
+    {% call m.depliant("Ajouter une trajectoire", "nom, description, hypothèses, objectifs, facteurs, conséquences sur l'eau", id="d-ajout-traj") %}
+    <form method="post" action="{{ url_for('maj_trajectoire') }}"><input type="hidden" name="action" value="ajouter">
+      {% set pfx = 'trn' %}{% set v = {} %}{% include "_form_trajectoire.html" %}<button class="fr-btn fr-btn--sm">Ajouter</button></form>
+    {% endcall %}{% endif %}
   </section>
+
+  {# ---------------------------------------------------------------- scénarios #}
+  <section class="fr-mb-4w" aria-labelledby="t-scen">
+    <h2 id="t-scen" class="fr-h4 fr-mb-1v">Scénarios</h2>
+    <p class="fr-text--sm">Les coûts et la rentabilité sont traités à l'<a href="{{ url_for('phase', n=4) }}">étape 5, analyse économique et financière</a>.</p>
+    {% set par_id = {} %}{% for s in scen %}{% set _ = par_id.update({s.id: s}) %}{% endfor %}
+    {% for titre, sous, liste in FU.familles if liste %}
+    <h3 class="fr-h6 fr-mt-2w fr-mb-0">{{ titre }}</h3><p class="fr-text--xs fr-mb-1w">{{ sous }}</p>
+    <div class="scen-grille">
+      {% for s0 in liste %}{% set s = par_id.get(s0.id) %}{% if s %}
+      <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">
+        <p class="fr-text--xs fr-mb-0">{{ s.id }}{% if s0.trajectoire_libelle %} · trajectoire {{ s0.trajectoire_libelle }}{% endif %} {{ m.validation(s.statut) }}</p>
+        <h4 class="fr-h6 fr-mb-1v">{{ s.nom }}</h4>
+        <p class="fr-text--xs">{{ s.description|truncate(220) }}</p>
+        {% if s.leviers %}<ul class="fr-text--xs fr-mb-1w">{% for lib, p in s.leviers %}<li><strong>{{ lib }}</strong>{% if p %} : {{ p }}{% endif %}</li>{% endfor %}</ul>
+        {% elif s.n_actions %}<p class="fr-text--xs">{{ s.n_actions }} actions du programme.</p>{% endif %}
+        {% if s0.hypotheses_particulieres %}<p class="fr-text--xs"><strong>Hypothèses particulières :</strong> {{ s0.hypotheses_particulieres }}</p>{% endif %}
+        {% if s.ajustement_vp %}<p class="fr-text--xs">Volume prélevable : {{ s.ajustement_vp }} %</p>{% endif %}
+        {% if s.effets %}<dl class="scen-eau fr-text--xs fr-mb-0">{% for lib, v, definition, perimetre in s.effets if v %}
+          <div><dt>{{ lib }} {{ m.source(definition ~ " Périmètre : " ~ perimetre ~ ". Année médiane, face au scénario sans projet.", lib, 'simulee') }}</dt><dd><strong>{{ v|n(2, True) }} Mm³/an</strong></dd></div>{% endfor %}</dl>
+        <p class="fr-text--xs fr-mb-0">Effets distincts, non additionnés ; ceux qui sont nuls ne sont pas affichés.</p>{% endif %}
+        {% if PEUT_MODIFIER and s.origine != 'programme' %}<a class="fr-link fr-text--xs" href="{{ url_for('scenarios', edit=s.id) }}">Modifier le paramétrage</a>{% endif %}
+      </article>{% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Créer un scénario", "nom, description, trajectoire, actions, hypothèses particulières", id="t-creer") %}
+    <form method="post" action="{{ url_for('creer_scenario_futurs') }}">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-nom">Nom du scénario</label><input class="fr-input" id="cs-nom" name="nom" required></div></div>
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="cs-traj">Trajectoire</label>
+          <select class="fr-select" id="cs-traj" name="trajectoire"><option value="">Aucune</option>{% for t in FU.traj.lignes %}<option value="{{ t.rid }}">{{ t.code }} · {{ t.nom }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-desc">Description</label><textarea class="fr-input" rows="2" id="cs-desc" name="description"></textarea></div></div>
+        <div class="fr-col-12"><fieldset class="fr-fieldset fr-mb-0"><legend class="fr-fieldset__legend fr-text--regular">Actions (paramètres par défaut, à régler à l'étape suivante)</legend>
+          <div class="actions-cocher">{% for l in leviers %}<div class="fr-checkbox-group fr-checkbox-group--sm"><input type="checkbox" id="cs-{{ l.id }}" name="on_{{ l.id }}" value="1"><label class="fr-label" for="cs-{{ l.id }}">{{ l.libelle }}</label></div>{% endfor %}</div></fieldset></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-hyp">Hypothèses particulières <span class="fr-hint-text">ce qui distingue ce scénario des hypothèses communes (prix, volume, adoption…)</span></label>
+          <textarea class="fr-input" rows="2" id="cs-hyp" name="hypotheses_particulieres"></textarea></div></div>
+      </div>
+      <button class="fr-btn fr-mt-1w fr-icon-add-line fr-btn--icon-left">Créer et régler les paramètres</button>
+    </form>
+    {% endcall %}{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- composition du programme #}
+  <section class="fr-mb-4w" aria-labelledby="t-composition" id="t-composition">
+    <h2 class="fr-h4 fr-mb-1v" id="t-compo-titre">Composition du programme</h2>
+    <p class="fr-text--sm">Pour chaque scénario : conditions de réalisation, calendrier, répartition de l'investissement et dépendances entre actions.
+      L'investissement et l'aide publique sont calculés par TERRITEAU ; conditions, calendrier et dépendances sont <strong>descriptifs</strong> et ne changent pas le calcul
+      (le rythme de mise en œuvre se règle avec le paramètre « déploiement » de chaque action).</p>
+    {% for c in FU.composition %}
+    {% call m.depliant(c.sc.id ~ " · " ~ c.sc.nom, c.lignes|length ~ " actions", id="comp-" ~ c.sc.id) %}
+    <form method="post" action="{{ url_for('maj_composition', sid=c.sc.id) }}">
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Composition du programme {{ c.sc.nom }}</caption>
+      <thead><tr><th>Action</th><th>Conditions de réalisation</th><th>Début</th><th>Fin</th>
+        <th class="num">Investissement {{ m.source("Coût d'investissement calculé par TERRITEAU à partir des paramètres de l'action (fiches de coûts, à vérifier).", 'Source', 'simulee') }}</th>
+        <th class="num">Aide publique</th><th class="num">Reste à charge</th><th>Porteur</th><th>Dépend de</th></tr></thead>
+      <tbody>{% for l in c.lignes %}<tr>
+        <td><strong>{{ l.nom }}</strong>{% if l.deploiement %}<br><span class="fr-text--xs">déploiement {{ l.deploiement|n(0) }} ans</span>{% endif %}</td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-cond">Conditions</label><textarea class="fr-input fr-input--sm" rows="2" id="{{ c.sc.id }}-{{ l.id }}-cond" name="{{ l.id }}__conditions" {{ dis }}>{{ l.conditions }}</textarea></td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-deb">Début</label><input class="fr-input annee" id="{{ c.sc.id }}-{{ l.id }}-deb" name="{{ l.id }}__debut" inputmode="numeric" value="{{ l.debut or '' }}" {{ dis }}></td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-fin">Fin</label><input class="fr-input annee" id="{{ c.sc.id }}-{{ l.id }}-fin" name="{{ l.id }}__fin" inputmode="numeric" value="{{ l.fin or '' }}" {{ dis }}></td>
+        <td class="num">{{ (l.capex / 1e6)|n(2) ~ ' M€' if l.capex is not none else '–' }}</td>
+        <td class="num">{{ (l.aide / 1e6)|n(2) ~ ' M€' if l.aide is not none else '–' }}{% if l.taux_aide is not none %}<br><span class="fr-text--xs">{{ (l.taux_aide * 100)|n(0) }} %</span>{% endif %}</td>
+        <td class="num">{{ (l.reste / 1e6)|n(2) ~ ' M€' if l.reste is not none else '–' }}</td>
+        <td class="fr-text--sm">{{ l.porteur }}</td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-dep">Dépendances</label><input class="fr-input" id="{{ c.sc.id }}-{{ l.id }}-dep" name="{{ l.id }}__dependances" value="{{ l.dependances }}" {{ dis }}></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm fr-btn--secondary">Enregistrer la composition</button>{% endif %}
+    </form>
+    {% endcall %}
+    {% else %}<p class="fr-text--sm">Aucun scénario avec des actions à composer.</p>{% endfor %}
+  </section>
+
+  {% call m.depliant("Adapter les leviers au territoire", "leviers modélisés, valeurs locales et actions du programme du PTGE", id="d-leviers-locaux") %}
+  {% include "_catalogue_leviers.html" %}
+  {% endcall %}
 
 {# =================================================================== 4. ÉCONOMIQUE ET FINANCIÈRE #}
 {% elif ph.id == 'economique' %}

@@ -1701,11 +1701,11 @@ def _familles_scenarios(e) -> list:
     return [("Référence (statu quo)", "ce qui se passe sans PTGE : climat, volume prélevable réduit, adaptation spontanée",
              [s for s in sc if s["id"] == "S0"]),
             ("Construits automatiquement", "trois scénarios contrastés proposés par TERRITEAU",
-             [s for s in sc if s["id"] != "S0" and s.get("origine") == "boussole" and not s.get("cree_atelier")]),
+             [s for s in sc if s["id"] != "S0" and s.get("origine") == "boussole" and not s.get("cree_atelier") and not s.get("cree_ptge")]),
             ("Plan d'actions du PTGE", "programme adopté, lu dans les livrables puis dans Grist",
              [s for s in sc if s.get("origine") == "programme"]),
-            ("Créés en atelier", "construits dans Animation, enregistrés dans Grist, examinés dans Analyse",
-             [s for s in sc if s.get("origine") == "agora" or s.get("cree_atelier")])]
+            ("Créés par le PTGE", "construits en atelier ou dans l'Agora, enregistrés dans Grist",
+             [s for s in sc if s.get("origine") == "agora" or s.get("cree_atelier") or s.get("cree_ptge")])]
 
 
 @app.route("/animation/scenario", methods=["GET", "POST"])
@@ -2486,7 +2486,7 @@ def maj_scenario():
         E.enregistrer(e, f"Scénario {sid} supprimé")
         return redirect(url_for("scenarios"))
     if not sc:
-        sc = {"id": sid, "origine": "boussole", "statut": "propose", "leviers": {}}
+        sc = {"id": sid, "origine": "boussole", "statut": "propose", "leviers": {}, "cree_ptge": True}
         e["scenarios"].append(sc)
     sc["nom"] = request.form.get("nom") or sid
     sc["description"] = request.form.get("description", "")
@@ -2735,6 +2735,153 @@ def maj_explication_ecart():
     return redirect(url_for("phase", n=1, _anchor="t-ecart"))
 
 
+# ------------------------------------------------------------------------------------------- Agora, étape 4 : futurs possibles (29/12/2026)
+def _futurs_local(e: dict, cle: str) -> list:
+    return e.setdefault("futurs", {}).setdefault(cle, [])
+
+
+def _retour_futurs(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=3, message=message or None, _anchor=ancre))
+
+
+def _hypothese_texte(cle: str, defaut: str = "") -> str:
+    hg = [r for r in (lignes_grist_ptge("Hypotheses") or []) if r.get("Cle") == cle and r.get("Statut_validation") not in ("obsolète", "rejeté")]
+    return (max(hg, key=lambda r: r["id"]).get("Valeur_texte") or defaut) if hg else defaut
+
+
+@app.post("/analyse/futurs/trajectoire")
+def maj_trajectoire():
+    """Trajectoires : ajouter, modifier, dupliquer (la copie garde le lien vers l'original), désactiver (« obsolète »)."""
+    from moteur import futurs as FU
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    traj = FU.trajectoires(lignes_grist_ptge("Trajectoires"), etat())
+    src = next((t for t in traj["lignes"] if t["rid"] == rid), None)
+    if act == "dupliquer":
+        if not src:
+            return _retour_futurs("t-trajectoires", "Trajectoire introuvable.")
+        t = {k: src.get(k, "") for k, _, _ in FU.CHAMPS_TRAJ}
+        t["nom"] = f"{src['nom']} (copie)"
+    elif act == "retirer":
+        t = {}
+    else:
+        t = FU.trajectoire_depuis_formulaire(request.form)
+        if not t["nom"]:
+            return _retour_futurs("t-trajectoires", "Indiquez le nom de la trajectoire.")
+    if act in ("ajouter", "dupliquer") and traj["lieu"] == "grist":
+        champs = dict(FU.trajectoire_vers_grist(t), Code=FU.prochain_code(traj["lignes"]))
+        if act == "dupliquer" and rid.startswith("g"):
+            champs["Trajectoire_parent"] = int(rid[1:])
+        ok = grist_ptge("Trajectoires", ajout=champs)
+    elif rid.startswith("g") and rid[1:].isdigit():
+        ok = grist_ptge("Trajectoires", modifier=(int(rid[1:]), {"Statut_validation": "obsolète"} if act == "retirer" else FU.trajectoire_vers_grist(t)))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_futurs("t-trajectoires", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _futurs_local(e, "trajectoires")
+        i = int(rid[1:]) if rid.startswith("l") and rid[1:].isdigit() and int(rid[1:]) < len(loc) else None
+        if act == "retirer" and i is not None:
+            loc[i]["statut"] = "obsolète"
+        elif act == "modifier" and i is not None:
+            loc[i].update(t)
+        elif act in ("ajouter", "dupliquer"):
+            loc.append(dict(t, code=FU.prochain_code(traj["lignes"] if traj["lieu"] == "local" else []), statut="à vérifier",
+                            parent=src["nom"] if act == "dupliquer" and src else ""))
+        E.enregistrer(e, f"Futurs possibles : trajectoire {t.get('nom') or rid} ({act})", auteur())
+    return _retour_futurs("t-trajectoires")
+
+
+@app.post("/analyse/futurs/reponse")
+def maj_reponse_prospective():
+    """Réponse au questionnaire prospectif saisie par l'animateur (organisme, sans nom de personne), « à vérifier »."""
+    from moteur import futurs as FU
+    r = FU.reponse_depuis_formulaire(request.form)
+    if not any(r[c] for c, _ in FU.QUESTIONS):
+        return _retour_futurs("t-prospective", "Répondez au moins à une question.")
+    if r["Categorie"] not in FU_CATEGORIES():
+        r["Categorie"] = "autre"
+    ok = grist_ptge("Reponses_prospective", ajout=r)
+    if ok is False:
+        return _retour_futurs("t-prospective", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        _futurs_local(e, "reponses").append(dict(r, Statut_validation="à vérifier", Date=time.strftime("%d/%m/%Y")))
+        E.enregistrer(e, f"Futurs possibles : réponse prospective ({r['Organisme'] or 'organisme non précisé'})", auteur())
+    return _retour_futurs("t-prospective")
+
+
+def FU_CATEGORIES():
+    from moteur import cadrage as CA
+    return list(CA.CATEGORIES_ACTEUR) + ["autre"]
+
+
+@app.post("/analyse/futurs/lien-formulaire")
+def maj_lien_formulaire():
+    """Lien de partage du formulaire Grist publié (copié par l'animateur depuis Grist). Seuls les liens https sont acceptés."""
+    lien = request.form.get("lien", "").strip()[:500]
+    if lien and not lien.startswith("https://"):
+        return _retour_futurs("t-prospective", "Le lien doit commencer par https://")
+    ok = grist_ptge("Hypotheses", ajout={"Cle": "lien_formulaire_prospective", "Valeur_texte": lien, "Statut_donnee": "locale",
+                                         "Source_detail": "Saisie TERRITEAU (Agora, futurs possibles)", "Version": 1}) if lien else None
+    if ok is False:
+        return _retour_futurs("t-prospective", REFUS_GRIST)
+    e = etat()
+    e.setdefault("futurs", {})["lien_formulaire"] = lien
+    E.enregistrer(e, "Futurs possibles : lien du questionnaire prospectif", auteur())
+    return _retour_futurs("t-prospective")
+
+
+@app.post("/analyse/futurs/composition/<sid>")
+def maj_composition(sid):
+    """Composition du programme d'un scénario : conditions, calendrier, dépendances (descriptifs, sans effet sur le calcul)."""
+    from moteur import futurs as FU
+    e = etat()
+    sc = next((s for s in e["scenarios"] if s["id"] == sid), None)
+    if sc is None or sid == "S0" or sc.get("origine") == "programme":
+        return _retour_futurs("t-composition", "Ce scénario ne se compose pas ici.")
+    sc["composition"] = FU.composition_depuis_formulaire(request.form, list((sc.get("leviers") or {}).keys()))
+    msg = _scenario_vers_grist(sc) if lien_grist() else ""
+    E.enregistrer(e, f"Futurs possibles : composition du programme {sid}", auteur())
+    return _retour_futurs(f"comp-{sid}", msg if msg.startswith("Non") else "")
+
+
+@app.post("/analyse/futurs/scenario")
+def creer_scenario_futurs():
+    """Créer un scénario : nom, description, trajectoire, actions (paramètres par défaut, à régler ensuite), hypothèses particulières."""
+    from moteur import futurs as FU
+    nom = request.form.get("nom", "").strip()[:150]
+    if not nom:
+        return _retour_futurs("t-creer", "Indiquez le nom du scénario.")
+    e = etat()
+    sid = f"S{E.prochain_id([{'id': int(s['id'][1:])} for s in e['scenarios'] if s['id'][1:].isdigit()])}"
+    lev = {l["id"]: {k: v for k, v in l["parametres"].items()} for l in D()["leviers"] if request.form.get(f"on_{l['id']}")}
+    traj = request.form.get("trajectoire", "")
+    sc = {"id": sid, "nom": nom, "description": request.form.get("description", "").strip()[:2000], "origine": "boussole", "cree_ptge": True,
+          "statut": "propose", "leviers": lev, "ajustement_vp_pct": 0.0, "trajectoire": traj,
+          "trajectoire_libelle": FU.libelle_trajectoire(traj, FU.trajectoires(lignes_grist_ptge("Trajectoires"), e)),
+          "hypotheses_particulieres": request.form.get("hypotheses_particulieres", "").strip()[:2000]}
+    e["scenarios"].append(sc)
+    if lien_grist():
+        _scenario_vers_grist(sc)
+    E.enregistrer(e, f"Scénario {sid} créé (futurs possibles)", auteur())
+    return redirect(url_for("scenarios", edit=sid))
+
+
+def contexte_futurs(e: dict, calc: dict) -> dict:
+    from moteur import futurs as FU, cadrage as CA
+    traj = FU.trajectoires(lignes_grist_ptge("Trajectoires"), e)
+    a0 = calc.get("ctx", {}).get("annee_zero") or 2025
+    scen = service.scenarios_ordonnes(e)
+    comp = [{"sc": s, "lignes": FU.composition(s, calc["res"].get(s["id"]), D()["leviers"], a0)}
+            for s in scen if s["id"] != "S0" and s.get("origine") != "programme" and s.get("leviers")]
+    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or "")
+    return {"FU": {"traj": traj, "rep": FU.reponses(lignes_grist_ptge("Reponses_prospective"), e), "questions": FU.QUESTIONS,
+                   "champs": FU.CHAMPS_TRAJ, "lien": lien, "composition": comp, "familles": FU.familles(scen),
+                   "categories": list(CA.CATEGORIES_ACTEUR) + ["autre"], "annee_zero": a0}}
+
+
 def contexte_etat_initial(e: dict, calc: dict, ctx: dict) -> dict:
     from moteur import etat_initial as EI
     d = DG.charger(D().get("id", "")) or {}
@@ -2970,6 +3117,7 @@ def phase(n):
         ctx["litterature"] = GI.litterature_leviers()
         ctx["locaux"] = e.get("leviers_locaux") or {}
         ctx["scen"] = GI.synthese_scenarios(D(), e, calc)
+        ctx.update(contexte_futurs(e, calc))
         from moteur import catalogue as CAT
         types, ratt = catalogue_national()
         ctx["catalogue"] = CAT.construire(D()["leviers"], catalogue_actions(), ctx["litterature"], D()["cultures"], calc["res"]["S0"],

@@ -159,3 +159,12 @@ document.addEventListener("DOMContentLoaded", function () {
   nav.appendChild(ul);
   nav.hidden = false;
 });
+
+// Copier un lien (Agora, questionnaire prospectif, 29/12/2026)
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-copier]");
+  if (!b || !navigator.clipboard) return;
+  navigator.clipboard.writeText(b.getAttribute("data-copier")).then(function () {
+    var t = b.textContent; b.textContent = "Lien copié"; setTimeout(function () { b.textContent = t; }, 2000);
+  });
+});

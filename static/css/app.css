@@ -621,3 +621,15 @@ details.modif-ligne[open] { display: block; }
 .graphes-2x2 figure { margin: 0; background: #fff; border: 1px solid var(--border-default-grey, #ddd); padding: .75rem 1rem; border-radius: .25rem; }
 @media (max-width: 48em) { .graphes-2x2 { grid-template-columns: 1fr; } }
 .reglementation { background: var(--background-alt-grey, #f6f6f6); padding: .75rem 1rem; border-radius: .25rem; }
+
+/* Agora, étape 4 : futurs possibles (29/12/2026) */
+.bandeau-catalogue { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--background-action-low-blue-france, #e3e3fd);
+  border-radius: .25rem; text-decoration: none; background-image: none; color: var(--text-action-high-blue-france, #000091); }
+.bandeau-catalogue:hover { background: var(--background-action-low-blue-france-hover, #c1c1fb); }
+.bandeau-catalogue > span:nth-child(2) { flex: 1; }
+.traj-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.traj-carte { border: 1px solid var(--border-default-grey, #ddd); border-radius: .25rem; padding: 1rem; background: #fff; }
+.traj-dl dt { font-weight: 700; margin-top: .35rem; } .traj-dl dd { margin: 0; }
+.actions-cocher { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .25rem 1rem; }
+input.annee { width: 5.5rem; }
+.questions-prosp li { padding: .15rem 0; }

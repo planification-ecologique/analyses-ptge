@@ -549,6 +549,11 @@ def ecrire_scenario(g, ptge_id: int, sc: Dict[str, Any], auteur: str, d: Dict[st
               "Version_reference": version_reference, "Definition_complete": json.dumps(definition, ensure_ascii=False, default=str)}
     if parent:
         champs["Scenario_parent"] = parent
+    # Agora, futurs possibles (29/12/2026) : trajectoire (ligne Grist « g<id> ») et hypothèses particulières
+    if (sc.get("trajectoire") or "").startswith("g") and sc["trajectoire"][1:].isdigit():
+        champs["Trajectoire"] = int(sc["trajectoire"][1:])
+    if sc.get("hypotheses_particulieres"):
+        champs["Hypotheses_particulieres"] = sc["hypotheses_particulieres"]
     if act is None:
         rid = g.ajouter("Scenarios", [{"PTGE": ptge_id, "Code": sc["id"], "Date_creation": maintenant(), **champs}])[0]
         action = "Création d'un scénario"
@@ -567,9 +572,14 @@ def ecrire_scenario(g, ptge_id: int, sc: Dict[str, Any], auteur: str, d: Dict[st
             continue
         p = p or {}
         autres = {k: v for k, v in p.items() if k not in ("adoption", "aide", "deploiement", "debut")}
-        lignes.append({"Scenario": rid, "Levier": codes[lid], "Adoption": p.get("adoption"), "Aide": p.get("aide"),
-                       "Deploiement": p.get("deploiement"), "Date_debut": p.get("debut"),
-                       "Parametres_complementaires": json.dumps(autres, ensure_ascii=False) if autres else ""})
+        ligne = {"Scenario": rid, "Levier": codes[lid], "Adoption": p.get("adoption"), "Aide": p.get("aide"),
+                 "Deploiement": p.get("deploiement"), "Date_debut": p.get("debut"),
+                 "Parametres_complementaires": json.dumps(autres, ensure_ascii=False) if autres else ""}
+        c = (sc.get("composition") or {}).get(lid) or {}   # composition du programme (descriptive)
+        for k, col in (("conditions", "Conditions"), ("debut", "Annee_debut"), ("fin", "Annee_fin"), ("dependances", "Dependances")):
+            if c.get(k) not in (None, ""):
+                ligne[col] = c[k]
+        lignes.append(ligne)
     if lignes:
         g.ajouter("Scenario_leviers", lignes)
     _journaliser(g, ptge_id, "Scenarios", sc["id"], act.get("Statut_validation") if act else None, sc.get("nom"), auteur, "",
