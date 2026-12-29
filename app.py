@@ -89,7 +89,7 @@ PAGES_GRIST = {
     "references": (76, "5. Références nationales et ressources", "sources, leviers, hypothèses et références nationales"),
 }
 _PAGE_ECRAN = {"diagnostic:ressource": "bilans", "diagnostic:usages": "volumes", "diagnostic:territoire": "territoire",
-               "diagnostic": "ptge", "accueil": "accueil", "phase:0": "ptge", "phase:1": "economie", "phase:2": "hypotheses",
+               "diagnostic": "ptge", "accueil": "accueil", "phase:0": "annuaire", "phase:1": "economie", "phase:2": "hypotheses",
                "phase:3": "scenarios", "phase:4": "scenarios", "phase:5": "scenarios", "phase:6": "seances", "phase:7": "hypotheses",
                "examen_scenario": "scenarios", "construire_scenario": "scenarios", "scenarios": "scenarios", "leviers": "hypotheses",
                "seance": "seances", "registre": "seances", "preparer": "seances", "animation": "seances", "atelier_gestion": "seances",
@@ -2629,6 +2629,82 @@ def contexte_cadrage(e: dict) -> dict:
                     "date": time.strftime("%d/%m/%Y")}}
 
 
+# ------------------------------------------------------------------------------------------- Agora, étape 2 : état initial (29/12/2026)
+def _ligne_type_grist(tid: str):
+    lg = [r for r in (lignes_grist_ptge("Types_exploitation") or []) if r.get("Code") == tid]
+    return max(lg, key=lambda r: (r.get("Version") or 0, r["id"])) if lg else None
+
+
+@app.post("/analyse/types/<tid>/statut")
+def maj_type_statut(tid):
+    """« Supprimer » un type : statut « non utilisée », la ligne est conservée et le type sort du calcul (arbitrage du
+    29/12/2026). « Réutiliser » le remet « à vérifier ». Grist si le type y est, sinon l'état local."""
+    hors = request.form.get("action") == "non_utilise"
+    r = _ligne_type_grist(tid)
+    ok = grist_ptge("Types_exploitation", modifier=(r["id"], {"Statut_validation": "non utilisée" if hors else "à vérifier"})) if r else None
+    if ok is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-liste-types"))
+    e = etat()
+    nu = [x for x in (e.get("types_non_utilises") or []) if x != tid]
+    if hors and ok is None:
+        nu.append(tid)
+    e["types_non_utilises"] = nu
+    E.enregistrer(e, f"Exploitation type {tid} : {'non utilisée (retirée du calcul)' if hors else 'réutilisée'}", auteur())
+    return redirect(url_for("phase", n=1, message=f"Type {tid} {'retiré du calcul (statut « non utilisée », ligne conservée)' if hors else 'remis dans le calcul'} : les résultats sont recalculés.",
+                            _anchor="t-liste-types"))
+
+
+@app.post("/analyse/types/<tid>/libelle")
+def maj_type_libelle(tid):
+    """Intitulé et description d'un type (sans effet sur le calcul)."""
+    nom, recit = request.form.get("nom", "").strip()[:160], request.form.get("recit", "").strip()[:2000]
+    r = _ligne_type_grist(tid)
+    if r and nom and grist_ptge("Types_exploitation", modifier=(r["id"], {"Nom": nom})) is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-liste-types"))
+    e = etat()
+    lib = dict(e.get("types_libelles") or {})
+    lib[tid] = {k: v for k, v in (("nom", nom), ("recit", recit)) if v}
+    e["types_libelles"] = lib
+    E.enregistrer(e, f"Exploitation type {tid} : intitulé ou description modifié", auteur())
+    return redirect(url_for("phase", n=1, _anchor="t-liste-types"))
+
+
+@app.post("/analyse/etat-initial/ecart")
+def maj_explication_ecart():
+    """Explication de l'écart entre prélèvements simulés et déclarés : hypothèse textuelle du PTGE (Grist) ou état local."""
+    txt = request.form.get("explication", "").strip()[:2000]
+    ok = grist_ptge("Hypotheses", ajout={"Cle": "explication_ecart_prelevements", "Valeur_texte": txt, "Statut_donnee": "locale",
+                                         "Source_detail": "Saisie TERRITEAU (Agora, état initial)", "Version": 1}) if txt else None
+    if ok is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-ecart"))
+    e = etat()
+    e["explication_ecart"] = txt
+    E.enregistrer(e, "État initial : explication de l'écart simulé / déclaré", auteur())
+    return redirect(url_for("phase", n=1, _anchor="t-ecart"))
+
+
+def contexte_etat_initial(e: dict, calc: dict, ctx: dict) -> dict:
+    from moteur import etat_initial as EI
+    d = DG.charger(D().get("id", "")) or {}
+    u = DG.usages(d)
+    prel = EI.prelevements_par_usage(u, D(), DG.COULEURS_USAGES)
+    act = calc["actuel"]["annees"]["mediane"]
+    g_prel = graphique("doughnut", [p["libelle"] for p in prel["parts"]], [{"data": [round(p["m3"] / 1e6, 2) for p in prel["parts"]],
+                       "backgroundColor": [p["couleur"] for p in prel["parts"]], "borderColor": "#fff", "borderWidth": 2}], ratio=1,
+                       legende=False, extra={"cutout": "62%"}) if prel["parts"] else None
+    expl = e.get("explication_ecart") or ""
+    hg = [r for r in (lignes_grist_ptge("Hypotheses") or []) if r.get("Cle") == "explication_ecart_prelevements"
+          and r.get("Statut_validation") not in ("obsolète", "rejeté")]
+    if hg:
+        expl = max(hg, key=lambda r: r["id"]).get("Valeur_texte") or expl
+    return {"EI": {"prel": prel, "g_prel": g_prel, "agri": EI.chiffres_agricoles(act, prel, (ctx.get("elevage") or {}).get("2025")),
+                   "types": EI.liste_types(D()["types"], act["types"], D()["cultures"], D().get("_types_non_utilises") or []),
+                   "filieres": EI.filieres(GI.filieres_ptge(D(), e), act, D(), lignes_grist_ptge("Filieres")),
+                   "ecart": EI.ecart(ctx.get("reconc")), "explication": expl, "methode_typo": EI.METHODE_TYPOLOGIE,
+                   "methode_fil": EI.METHODE_FILIERES, "dependances": EI.DEPENDANCES, "grist_eco": page_grist("economie"),
+                   "referentiel_typo": D().get("referentiel_typologie") or (D().get("territoire") or {}).get("referentiel_typologie")}}
+
+
 @app.post("/analyse/financeurs")
 def maj_financeurs():
     """Financeurs associés à la démarche (cadrage), saisis par l'animateur : dans Grist si le PTGE y est relié, sinon dans l'état."""
@@ -2668,11 +2744,38 @@ def maj_filieres():
     lib = request.form.get("libelle", "").strip()[:120]
     x = {"libelle": lib, "cultures": request.form.get("cultures", "").strip()[:160], "operateurs": request.form.get("operateurs", "").strip()[:200],
          "lien_eau": request.form.get("lien_eau", ""), "source": request.form.get("source", "").strip()[:200]}
+
+    def _nb(k):
+        v = request.form.get(k, "").replace(" ", "").replace("\u202f", "").replace(",", ".")
+        try:
+            return float(v) if v else None
+        except ValueError:
+            return None
+    chiffres = {"Surface_totale_ha": _nb("surface"), "Surface_irriguee_ha": _nb("surface_irr"), "Nb_exploitations": _nb("n_expl"),
+                "Volume_m3": _nb("volume"), "Valeur_economique": _nb("valeur")}
+    if chiffres["Nb_exploitations"] is not None:
+        chiffres["Nb_exploitations"] = int(chiffres["Nb_exploitations"])
+    mod = request.form.get("modifier", "")
+    if mod:   # 29/12/2026 : modification d'une filière décrite (Grist ou état local), chiffres compris
+        champs = dict({"Libelle": lib, "Productions": x["cultures"], "Operateurs": x["operateurs"], "Lien_eau": x["lien_eau"],
+                       "Source_detail": x["source"]}, **chiffres)
+        if mod.startswith("g") and mod[1:].isdigit():
+            if grist_ptge("Filieres", modifier=(int(mod[1:]), champs)) is False:
+                return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="filieres"))
+        elif mod.isdigit():
+            e = etat()
+            fil = list(e.get("filieres_saisies") or [])
+            if int(mod) < len(fil):
+                fil[int(mod)].update(x, chiffres={k: v for k, v in chiffres.items() if v is not None})
+                e["filieres_saisies"] = fil
+                E.enregistrer(e, f"Filière modifiée : {lib}", auteur())
+        return redirect(url_for("phase", n=1, _anchor="filieres"))
     if rid.startswith("g") and rid[1:].isdigit():
         ecrire_grist_ptge("Filieres", retirer=int(rid[1:]))
     elif lib and ecrire_grist_ptge("Filieres", ajout={"Code": "d_" + secrets.token_hex(3), "Libelle": lib, "Niveau": "décrite",
                                                         "Productions": x["cultures"], "Operateurs": x["operateurs"], "Lien_eau": x["lien_eau"],
-                                                        "Source_detail": x["source"], "Statut_donnee": "locale"}):
+                                                        "Source_detail": x["source"], "Statut_donnee": "locale",
+                                                        **{k: v for k, v in chiffres.items() if v is not None}}):
         pass
     else:
         e = etat()
@@ -2685,7 +2788,7 @@ def maj_filieres():
             e["filieres_saisies"] = fil
             E.enregistrer(e, f"Filière retirée : {y.get('libelle')}", auteur())
         elif lib:
-            fil.append(x)
+            fil.append(dict(x, chiffres={k: v for k, v in chiffres.items() if v is not None}))
             e["filieres_saisies"] = fil
             E.enregistrer(e, f"Filière ajoutée : {lib}", auteur())
     return redirect(url_for("phase", n=1, _anchor="filieres"))
@@ -2798,6 +2901,7 @@ def phase(n):
                     titre_y="Mm³/an", ratio=1.6)))
         from moteur import elevage as EL
         ctx["elevage"] = {h: EL.eau_elevage(D(), calc["ctx"]["hyp"], h) for h in ("2025", e["reference"]["horizon"])}
+        ctx.update(contexte_etat_initial(e, calc, ctx))
         ctx["g_bnpe"] = graphique("bar", ch["annees"], [{"label": "Déclaré (BNPE)", "data": [round(v, 1) for v in ch["valeurs"]],
                                   "backgroundColor": "#000091"}], titre_y="Mm³ prélevés pour l'irrigation", legende=False, ratio=2.6) if ch else None
     if n == 2:

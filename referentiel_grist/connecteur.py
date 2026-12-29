@@ -292,6 +292,13 @@ def preremplir(dossier: Dict[str, Any]) -> Dict[str, Any]:
     # Typologie : paramètres complets du moteur conservés dans Grist ; le nombre d'exploitations et l'efficience saisis
     # dans Grist priment
     types = en_vigueur(dossier["types"], lambda r: r.get("Code"))
+    # 29/12/2026 : un type dont la dernière version est « non utilisée » sort du calcul (la ligne reste dans Grist)
+    derniere: Dict[Any, Dict[str, Any]] = {}
+    for r in dossier["types"]:
+        k = r.get("Code")
+        if k not in derniere or (r.get("Version") or 0, r["id"]) > (derniere[k].get("Version") or 0, derniere[k]["id"]):
+            derniere[k] = r
+    d["_types_non_utilises_grist"] = sorted(k for k, r in derniere.items() if k and r.get("Statut_validation") == "non utilisée")
     if types and not gabarit_fictif:
         par_code = {x["id"]: x for x in d["types"]}
         for code, r in types.items():
