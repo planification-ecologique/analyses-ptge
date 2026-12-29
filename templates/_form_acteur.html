@@ -1,0 +1,10 @@
+{# Champs d'un acteur (cadrage) : variables pfx (préfixe des identifiants) et v (valeurs) #}
+<div class="fr-grid-row fr-grid-row--gutters">
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-org">Nom de la structure</label><input class="fr-input" id="{{ pfx }}-org" name="organisme" required value="{{ v.organisme or '' }}" placeholder="Chambre d'agriculture de la Loire"></div></div>
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-cat">Catégorie</label>
+    <select class="fr-select" id="{{ pfx }}-cat" name="categorie"><option value="">à préciser</option>{% for c in CAD.categories %}<option{% if v.categorie == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></div></div>
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-us">Usage de l'eau</label><input class="fr-input" id="{{ pfx }}-us" name="usage" value="{{ v.usage or '' }}" placeholder="irrigation, eau potable, industrie, milieux…"></div></div>
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-ter">Territoire d'intervention</label><input class="fr-input" id="{{ pfx }}-ter" name="territoire" value="{{ v.territoire or '' }}"></div></div>
+  <div class="fr-col-12 fr-col-md-8"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-role">Rôle dans le PTGE</label><input class="fr-input" id="{{ pfx }}-role" name="role" value="{{ v.role or '' }}" placeholder="membre du comité de pilotage, maître d'ouvrage…"></div></div>
+  <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group fr-mb-1w"><label class="fr-label" for="{{ pfx }}-src">Source</label><input class="fr-input" id="{{ pfx }}-src" name="source" value="{{ v.source or '' }}" placeholder="arrêté de composition du COPIL"></div></div>
+</div>

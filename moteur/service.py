@@ -23,6 +23,12 @@ def fr(v, d=2, signe=False) -> str:
 ANNEES = [("esp", "Moyenne des années"), ("mediane", "Année médiane"), ("seche5", "Année sèche 1/5"), ("seche10", "Année sèche 1/10")]
 
 
+def _sig_types(data) -> list:
+    """Types réellement calculés (code, nombre, intitulé exclu) : un type retiré du calcul ou un nombre venu de Grist change la
+    clé du cache (29/12/2026)."""
+    return [(t.get("id"), t.get("nombre")) for t in data.get("types") or []]
+
+
 def _cle(*objs) -> str:
     return hashlib.sha1(json.dumps(objs, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -44,7 +50,7 @@ def ctx_de(data, etat):
 
 def calculer(data, etat) -> Dict[str, Any]:
     """Situation actuelle, référence, scénarios, évaluations et analyse multicritère."""
-    cle = _cle("tout", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), etat.get("valeurs"), etat.get("reference"), etat.get("scenarios"),
+    cle = _cle("tout", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), _sig_types(data), etat.get("valeurs"), etat.get("reference"), etat.get("scenarios"),
                etat.get("colleges"), etat.get("poids_copil"), F.empreinte())
 
     def f():
@@ -283,7 +289,7 @@ def detail_type(calc, sid, tid, annee="mediane"):
 # ---------------------------------------------------------------------------------------------
 def comparer_regles(data, etat, sid="S0", annee_id="seche5", volume_mm3: Optional[float] = None,
                     regles: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
-    cle = _cle("rep", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), etat.get("valeurs"), etat.get("reference"), etat.get("scenarios"), sid, annee_id, volume_mm3, regles)
+    cle = _cle("rep", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), _sig_types(data), etat.get("valeurs"), etat.get("reference"), etat.get("scenarios"), sid, annee_id, volume_mm3, regles)
 
     def f():
         ctx = ctx_de(data, etat)
@@ -449,7 +455,7 @@ def risques(data, etat, sid: str, monte_carlo: bool = False, n: int = 100) -> Di
     sc = next((s for s in etat["scenarios"] if s["id"] == sid), None)
     if sc is None or sid == "S0":
         return {}
-    base = (data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), data.get("_types_modifs"), etat.get("valeurs"), etat.get("reference"), sc)
+    base = (data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), _sig_types(data), data.get("_types_modifs"), _sig_types(data), etat.get("valeurs"), etat.get("reference"), sc)
     out = {"encadrement": _memo(_cle("encadrement", *base), lambda: K.encadrement(data, etat, sc))}
     if monte_carlo:
         out["monte_carlo"] = _memo(_cle("monte_carlo", n, *base), lambda: K.monte_carlo(data, etat, sc, n))
@@ -488,5 +494,5 @@ def tendanciel_variante(data, etat, reglages: Dict[str, str]) -> Dict[str, Any]:
         actuel = S.simuler(ctx, {"id": "actuel", "leviers": {}}, horizon="2025")
         s0 = S.simuler(ctx, next((x for x in etat["scenarios"] if x["id"] == "S0"), {"id": "S0", "leviers": {}}))
         return {"actuel": actuel, "S0": s0, "reference": ref}
-    return _memo(_cle("tendanciel", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), etat.get("valeurs"), ref,
+    return _memo(_cle("tendanciel", data.get("id"), data.get("_surcharges"), data.get("_types_modifs"), _sig_types(data), etat.get("valeurs"), ref,
                      etat.get("scenarios"), F.empreinte()), f)

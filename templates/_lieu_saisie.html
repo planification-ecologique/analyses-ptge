@@ -1,0 +1,5 @@
+{# Où la saisie est enregistrée (Agora, 29/12/2026) : variables l (grist, grist_vide, local) et table #}
+<p class="fr-text--xs fr-mb-1w lieu-saisie"><span class="fr-icon-database-2-line fr-icon--xs" aria-hidden="true"></span>
+  {% if l == 'grist' %}Enregistré dans le référentiel Grist du PTGE (table {{ table }}), chaque ligne « à vérifier » jusqu'à validation.
+  {%- elif l == 'grist_vide' %}Registre issu des études du territoire ; à la première saisie, il est recopié dans Grist (table {{ table }}).
+  {%- else %}Enregistré dans l'application : ce PTGE n'est pas relié au référentiel Grist.{% endif %}</p>

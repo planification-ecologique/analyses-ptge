@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% import "_resultats_detail.html" as RD with context %}
-{% block titre %}{{ ph.num }}. {{ ph.titre }}{% endblock %}
+{% block titre %}{% if ph.rang %}{{ ph.rang }}. {% endif %}{{ ph.etape }}{% endblock %}
 {% block entete %}{% if carte %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endif %}{% endblock %}
 
 {% macro valeur(v, unite, dec) -%}
@@ -51,22 +51,145 @@
 
 {% block contenu %}
 <div class="fr-container fr-mt-3w analyse-phase">
-  {% if ph.num == 0 %}<div class="agora-intro fr-mb-3w"><span class="module-icone fr-icon-hammer-line" aria-hidden="true"></span>
-    <div><p class="fr-h5 fr-mb-1v">Agora</p><p class="fr-text--sm fr-mb-0">Exploration et analyse des scénarios (tendanciel et co-construits), analyses socio-économiques intégrées,
-      moteur de simulation simple pour faire tourner les chiffres et enregistrer les scénarios. Sept parties, calquées sur la
-      <a href="{{ url_for('outils_rubrique', r='socioeco') }}#schema">méthode INRAE</a>.</p></div></div>{% endif %}
-  <p class="fr-text--sm fr-mb-1v">Agora · partie {{ ph.num }} sur {{ GUIDE.PHASES|length - 1 }}</p>
-  <h1 class="fr-h2 fr-mb-1w">{{ ph.num }}. {{ ph.titre }}</h1>
+  {% include "_onglets_agora.html" %}
+  <div class="fr-grid-row fr-grid-row--gutters">
+  <div class="fr-col-12 fr-col-md-3 no-print">{% include "_menu_agora.html" %}</div>
+  <div class="fr-col-12 fr-col-md-9 agora-contenu">
+  <p class="fr-text--sm fr-mb-1v">{% if ph.rang %}Agora · étape {{ ph.rang }} sur {{ GUIDE.PHASES|length }}{% else %}Agora · espace commun à toutes les étapes{% endif %}</p>
+  <h1 class="fr-h2 fr-mb-1w">{% if ph.rang %}{{ ph.rang }}. {% endif %}{{ ph.etape }}</h1>
   <p class="fr-text--lead fr-mb-2w">{{ ph.question }}</p>
-  <nav class="sommaire-page no-print fr-mb-3w" aria-label="Sur cette page" data-sommaire hidden></nav>
+  {% include "_attendu.html" %}
   {% if message %}<div class="fr-alert fr-alert--info fr-alert--sm fr-mb-3w"><p>{{ message }}</p></div>{% endif %}
   {% set G = {} %}{% for gr in groupes %}{% if gr.id %}{% set _ = G.update({gr.id: gr}) %}{% endif %}{% endfor %}
 
 {# =================================================================== 0. CADRAGE #}
 {% if ph.id == 'cadrage' %}
+  {% set P = CAD.perimetre %}
+
+  <section class="fr-mb-4w bandeau-perimetre" aria-labelledby="t-perimetre">
+    <h2 id="t-perimetre" class="fr-h4 fr-mb-1w">Périmètre géographique</h2>
+    {% if P.texte %}<p class="fr-text--sm fr-mb-2w">{{ P.texte }}</p>{% endif %}
+    <div class="perimetre-grille">
+      <div class="perimetre-case"><span class="fr-icon-earth-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Surface {{ m.source(P.surface_src, 'Source', 'observee' if P.surface else 'manquante') }}</p>
+        <p class="tuile-val">{% if P.surface %}{{ P.surface|n(0) }} <span class="tuile-unite">km²</span>{% else %}<span class="a-renseigner">non disponible</span>{% endif %}</p></div>
+      <div class="perimetre-case"><span class="fr-icon-map-pin-2-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Communes {{ m.source(P.communes_src, 'Source', 'observee' if P.communes else 'manquante') }}</p>
+        <p class="tuile-val">{% if P.communes %}{{ P.communes|n(0) }}{% else %}<span class="a-renseigner">non disponible</span>{% endif %}</p></div>
+      <div class="perimetre-case"><span class="fr-icon-drop-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Sous-bassins {{ m.source(P.sous_bassins_src, 'Source', 'estimee') }}</p>
+        <p class="tuile-val">{{ P.sous_bassins|length }}</p>
+        <p class="tuile-detail">{{ P.sous_bassins|join(' · ') }}</p></div>
+    </div>
+    {% if P.structure or P.departements %}<p class="fr-text--xs fr-mt-1w fr-mb-0">{% if P.structure %}Structure porteuse : {{ P.structure }}{% endif %}{% if P.departements %} · départements {{ P.departements|join(', ') }}{% endif %}</p>{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- acteurs #}
+  {% set A = CAD.acteurs %}
+  <section class="fr-mb-4w" aria-labelledby="t-acteurs" id="s-acteurs">
+    <h2 id="t-acteurs" class="fr-h4 fr-mb-1v">Acteurs concernés</h2>
+    {% set l, table = A.lieu, 'Acteurs_locaux' %}{% include "_lieu_saisie.html" %}
+    {% call m.depliant("Tableau des acteurs", A.actifs|length ~ " structure(s) active(s)" ~ (", " ~ A.inactifs|length ~ " désactivée(s)" if A.inactifs else ""), ouvert=True, id="d-acteurs") %}
+      {% if A.actifs %}
+      <div class="fr-table fr-table--sm fr-table--no-caption fr-mb-1w"><table>
+        <caption>Acteurs concernés par le PTGE</caption>
+        <thead><tr><th>Nom de la structure</th><th>Catégorie</th><th>Usage de l'eau</th><th>Territoire d'intervention</th><th>Rôle dans le PTGE</th>{% if PEUT_MODIFIER %}<th><span class="fr-sr-only">Actions</span></th>{% endif %}</tr></thead>
+        <tbody>{% for a in A.actifs %}<tr>
+          <td>{{ a.organisme }}{% if a.service %} <span class="fr-text--xs">({{ a.service }})</span>{% endif %} {{ m.source((a.source or 'Saisie dans l’application') ~ (' · ' ~ a.statut if a.statut else ''), 'Source', 'observee' if a.statut == 'validé' else 'estimee') }}</td>
+          <td>{{ a.categorie or '' }}{% if a.categorie and not a.categorie_saisie and a.origine == 'Grist' %} <span class="fr-text--xs">(déduite du rôle)</span>{% endif %}{% if not a.categorie %}<span class="a-renseigner">à préciser</span>{% endif %}</td>
+          <td>{{ a.usage }}</td><td>{{ a.territoire }}</td><td>{{ a.role }}</td>
+          {% if PEUT_MODIFIER %}<td class="cellule-actions">
+            <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+              <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w">
+                <input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ a.rid }}">
+                {% set pfx = 'ac' ~ loop.index %}{% set v = a %}{% include "_form_acteur.html" %}
+                <button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+            <form method="post" action="{{ url_for('maj_acteur') }}" class="form-ligne"><input type="hidden" name="action" value="desactiver"><input type="hidden" name="rid" value="{{ a.rid }}">
+              <button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La ligne est conservée, marquée inactive">Désactiver</button></form>
+          </td>{% endif %}
+        </tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucun acteur enregistré.</span> Ajoutez les structures concernées ou importez-les depuis l'annuaire.</p>{% endif %}
+      {% if A.inactifs %}<details class="fr-mb-1w"><summary class="fr-text--sm">Structures désactivées ({{ A.inactifs|length }})</summary><ul class="fr-text--sm">
+        {% for a in A.inactifs %}<li>{{ a.organisme }}{% if PEUT_MODIFIER %} <form method="post" action="{{ url_for('maj_acteur') }}" class="form-ligne" style="display:inline"><input type="hidden" name="action" value="reactiver"><input type="hidden" name="rid" value="{{ a.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Réactiver</button></form>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+      {% if PEUT_MODIFIER %}
+      <div class="boutons-ligne">
+        <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line fr-btn--icon-left">Ajouter</summary>
+          <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="ajouter">
+            {% set pfx = 'acn' %}{% set v = {} %}{% include "_form_acteur.html" %}
+            <button class="fr-btn fr-btn--sm">Ajouter l'acteur</button></form></details>
+        <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-download-line fr-btn--icon-left">Importer depuis l'annuaire</summary>
+          <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="importer">
+            <div class="fr-select-group"><label class="fr-label" for="ac-ann">Famille d'organismes <span class="fr-hint-text">annuaire national de la Boîte à outils : un intitulé générique, dont le nom exact est à préciser ensuite</span></label>
+              <select class="fr-select" id="ac-ann" name="cle">{% for f in CAD.annuaire|groupby('famille') %}<optgroup label="{{ f.grouper }}">{% for x in f.list %}<option value="{{ x.cle }}">{{ x.organisme }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+            <button class="fr-btn fr-btn--sm">Importer</button> <a class="fr-link fr-text--sm" href="{{ url_for('outils_annuaire') }}">Voir l'annuaire</a></form></details>
+      </div>{% endif %}
+      <p class="fr-text--xs fr-mt-1w">Aucun nom de personne : la structure, son rôle et, au besoin, une adresse fonctionnelle (dans Grist).</p>
+    {% endcall %}
+  </section>
+
+  {# ---------------------------------------------------------------- objectifs #}
+  {% set O = CAD.objectifs %}
+  <section class="fr-mb-4w panneau" aria-labelledby="t-objectifs" id="s-objectifs">
+    <h2 id="t-objectifs" class="fr-h4 fr-mb-1v">Objectifs du PTGE</h2>
+    {% set l, table = O.lieu, 'Objectifs_PTGE' %}{% include "_lieu_saisie.html" %}
+    {% if O.enregistres %}
+    <div class="fr-table fr-table--sm fr-table--no-caption fr-mb-1w"><table><caption>Objectifs retenus</caption>
+      <thead><tr><th>Objectif</th><th>Indicateur associé</th><th class="num">Valeur initiale</th><th class="num">Cible</th><th>Échéance</th>{% if PEUT_MODIFIER %}<th><span class="fr-sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>{% for o in O.enregistres %}<tr>
+        <td><strong>{{ o.intitule }}</strong>{% if o.description %}<br><span class="fr-text--xs">{{ o.description }}</span>{% endif %} {% if o.statut %}<span class="fr-text--xs">· {{ o.statut }}</span>{% endif %}</td>
+        <td>{{ o.indicateur }}{% if o.unite %} ({{ o.unite }}){% endif %}</td>
+        <td class="num">{% if o.valeur_initiale is not none %}{{ o.valeur_initiale|n(1) }}{% else %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{% if o.cible is not none %}{{ o.cible|n(1) }}{% else %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td>{{ o.echeance or '' }}</td>
+        {% if PEUT_MODIFIER %}<td class="cellule-actions">
+          <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+            <form method="post" action="{{ url_for('maj_objectif') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ o.rid }}">
+              {% set pfx = 'ob' ~ loop.index %}{% set v = o %}{% include "_form_objectif.html" %}<button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+          <form method="post" action="{{ url_for('maj_objectif') }}" class="form-ligne"><input type="hidden" name="action" value="retirer"><input type="hidden" name="rid" value="{{ o.rid }}">
+            <button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La ligne est conservée, marquée « obsolète »">Retirer</button></form></td>{% endif %}
+      </tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+    {% if O.defauts %}
+    <p class="fr-text--sm fr-mb-1v"><strong>Objectifs proposés par défaut</strong> <span class="fr-text--xs">(intitulés génériques de démarche PTGE, à retenir ou non ; les indicateurs sont des suggestions et les valeurs restent à renseigner)</span></p>
+    <ul class="objectifs-defaut">{% for o in O.defauts %}<li><span>{{ o.intitule }} <span class="fr-text--xs">· indicateur suggéré : {{ o.indicateur }}</span></span>
+      {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_objectif') }}" class="form-ligne"><input type="hidden" name="action" value="retenir"><input type="hidden" name="rid" value="{{ o.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary">Retenir</button></form>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if PEUT_MODIFIER %}<details class="modif-ligne fr-mt-1w"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line fr-btn--icon-left">Ajouter un objectif</summary>
+      <form method="post" action="{{ url_for('maj_objectif') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="ajouter">
+        {% set pfx = 'obn' %}{% set v = {} %}{% include "_form_objectif.html" %}<button class="fr-btn fr-btn--sm">Ajouter l'objectif</button></form></details>{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- enjeux #}
+  {% set EN = CAD.enjeux %}
+  <section class="fr-mb-4w" aria-labelledby="t-enjeux" id="s-enjeux">
+    <h2 id="t-enjeux" class="fr-h4 fr-mb-1v">Enjeux prioritaires</h2>
+    {% set l, table = EN.lieu, 'Enjeux' %}{% include "_lieu_saisie.html" %}
+    {% if EN.liste %}
+    <form method="post" action="{{ url_for('maj_enjeux') }}">
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Enjeux du territoire</caption>
+      <thead><tr><th>Retenu</th><th>Enjeu</th><th>Rang <span class="fr-text--xs">(facultatif)</span></th><th>Commentaires et justification</th></tr></thead>
+      <tbody>{% for x in EN.liste %}<tr>
+        <td><div class="fr-checkbox-group fr-checkbox-group--sm"><input type="checkbox" id="en-r-{{ x.rid }}" name="retenu_{{ x.rid }}" value="1"{% if x.retenu %} checked{% endif %}{% if not PEUT_MODIFIER %} disabled{% endif %}><label class="fr-label" for="en-r-{{ x.rid }}"><span class="fr-sr-only">Retenir {{ x.code }}</span></label></div></td>
+        <td>{% if x.code %}<strong>{{ x.code }}</strong> {% endif %}{{ x.libelle }} {{ m.source(x.description or x.origine, 'Source', 'estimee') }}</td>
+        <td><input class="fr-input fr-input--sm champ-rang" type="number" min="1" max="99" name="priorite_{{ x.rid }}" value="{{ x.priorite or '' }}" aria-label="Rang de {{ x.code or x.libelle }}"{% if not PEUT_MODIFIER %} disabled{% endif %}></td>
+        <td><textarea class="fr-input fr-input--sm" rows="1" name="justification_{{ x.rid }}" aria-label="Justification de {{ x.code or x.libelle }}"{% if not PEUT_MODIFIER %} disabled{% endif %}>{{ x.justification }}</textarea></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm">Enregistrer les priorités</button>{% endif %}
+    </form>
+    {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucun enjeu enregistré</span> : ajoutez-les dans le <a href="{{ url_for('registre') }}">registre de l'Agora</a>.</p>{% endif %}
+    <p class="fr-text--xs fr-mt-1w">Un enjeu se propose dans le <a href="{{ url_for('registre') }}">registre</a> ; ici, on choisit ceux qui orienteront les scénarios et on justifie ce choix.</p>
+  </section>
+
+  <section class="fr-mb-4w livrable-etape" aria-labelledby="t-fiche">
+    <h2 id="t-fiche" class="fr-h5 fr-mb-1v">Livrable : fiche de cadrage</h2>
+    <p class="fr-text--sm fr-mb-1w">Périmètre, acteurs, objectifs retenus et enjeux prioritaires, sur une page à imprimer ou à enregistrer en PDF.</p>
+    <a class="fr-btn fr-btn--sm fr-icon-file-text-line fr-btn--icon-left" href="{{ url_for('fiche_cadrage') }}">Ouvrir la fiche de cadrage</a>
+  </section>
+
+  <h2 class="fr-h4 fr-mb-2w">Autres éléments du cadrage</h2>
   {% set eco = (livrables|selectattr('type', 'equalto', 'analyse économique et financière')|list or [none])[0] %}
   <section class="fr-mb-4w" aria-labelledby="t-livrables">
-    <h2 id="t-livrables" class="fr-h4 fr-mb-1v">Livrable existant</h2>
+    <h3 id="t-livrables" class="fr-h5 fr-mb-1v">Analyse économique existante</h3>
     <p class="fr-text--xs fr-mb-2w"><em>L'analyse économique existante sert de point de départ et de comparaison.</em></p>
     {% if eco %}
     <div class="livrable-existant">
@@ -79,9 +202,9 @@
 
   {% if G.territoire %}
   <section class="fr-mb-4w" aria-labelledby="t-territoire">
-    <h2 id="t-territoire" class="fr-h4 fr-mb-2w">Territoire et acteurs</h2>
+    <h3 id="t-territoire" class="fr-h5 fr-mb-2w">Repères du territoire</h3>
     <div class="tuiles-indic">
-      {% for icone, lib, v, unite, detail in G.territoire.tuiles %}
+      {% for icone, lib, v, unite, detail in G.territoire.tuiles[3:] %}
       <div class="tuile-indic">
         <span class="{{ icone }} tuile-icone" aria-hidden="true"></span>
         <p class="tuile-lib">{{ lib }}</p>
@@ -116,7 +239,7 @@
   </section>
   {% endif %}
 
-  <h2 class="fr-h4 fr-mb-2w">Paramétrages du cadrage</h2>
+  <h3 class="fr-h5 fr-mb-2w">Paramétrages du cadrage</h3>
   {% for gr in groupes if gr.lignes %}
   <details class="bloc-deroulant fr-mb-1w"><summary>{{ gr.titre }}</summary>{{ panneau_lignes(gr) }}
     {% if gr.id == 'proportionnalite' and PEUT_MODIFIER %}
@@ -130,15 +253,61 @@
 
 {# =================================================================== 1. ANNÉE ZÉRO #}
 {% elif ph.id == 'annee_zero' %}
-  <h2 class="fr-h4 fr-mb-2w">Les chiffres du PTGE {{ REF.nom }} : exploitations types</h2>
-  <div class="fr-grid-row fr-grid-row--gutters chiffres fr-mb-3w">
-    {% for gr in groupes if gr.lignes %}<div class="fr-col-12 fr-col-lg-4">{{ panneau_lignes(gr) }}</div>{% endfor %}
-  </div>
+  <p class="fr-mb-3w"><a class="fr-btn fr-btn--secondary fr-icon-search-line fr-btn--icon-left" href="{{ url_for('diagnostic') }}">Approfondir le diagnostic</a>
+    <span class="fr-text--xs fr-ml-1w">ressource, usages, milieux et agriculture du territoire, cartes à l'appui</span></p>
 
-  {% if carte %}<p class="fr-text--sm fr-mb-3w"><span class="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true"></span> Les cartes agricoles du territoire (surfaces PAC, maïs-soja-sorgho, prairies, part irriguée, besoins en eau) sont dans <a href="{{ url_for('diagnostic_onglet', onglet='usages') }}#t-agriculture">Diagnostic › Les usages</a>.</p>{% endif %}
+  {% set PR = EI.prel %}
+  <section class="fr-mb-4w" aria-labelledby="t-prel">
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-5">
+        <div class="encadre-a-definir">
+          <p class="fr-text--bold fr-mb-1v">À définir avec les animateurs</p>
+          <p class="fr-text--sm fr-mb-0">Emplacement réservé : contenu à choisir avec les animatrices et animateurs de PTGE lors des tests utilisateurs.</p>
+        </div>
+      </div>
+      <div class="fr-col-12 fr-col-md-7">
+        <h2 id="t-prel" class="fr-h5 fr-mb-1v">Prélèvements par usage {{ m.source(PR.source, 'Source', PR.nature) }}</h2>
+        {% if EI.g_prel %}
+        <div class="anneau-prel">
+          <div class="anneau-graphe"><canvas data-graph='{{ EI.g_prel }}' role="img" aria-label="Répartition des prélèvements déclarés par usage"></canvas>
+            <div class="anneau-centre"><span class="anneau-total">{{ (PR.total / 1e6)|n(1) }}</span><span class="anneau-unite">Mm³ prélevés{% if PR.annee %} en {{ PR.annee }}{% endif %}</span></div></div>
+          <details class="anneau-detail" open><summary class="fr-text--sm">Détail par usage</summary>
+            <ul class="legende-usages">{% for p in PR.parts %}<li><span class="pastille-usage" style="background:{{ p.couleur }}"></span>{{ p.libelle }} <strong>{{ (p.m3 / 1e6)|n(2) }} Mm³</strong> <span class="fr-text--xs">({{ (p.m3 / PR.total * 100)|n(0) }} %)</span></li>{% endfor %}</ul>
+            {% if PR.hors %}<p class="fr-text--xs fr-mb-0">Non additionnés : {% for h in PR.hors %}{{ h.libelle }} {{ (h.m3 / 1e6)|n(1) }} Mm³{% if not loop.last %} ; {% endif %}{% endfor %} (eau turbinée restituée, dérivations de canaux).</p>{% endif %}
+          </details>
+        </div>
+        <p class="fr-text--xs fr-mt-1v">Prélèvements déclarés : ce ne sont pas des volumes prélevables.</p>
+        {% else %}<p class="fr-text--sm"><span class="a-renseigner">non disponible</span> : {{ PR.source }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
 
-  <section class="fr-mb-3w" aria-labelledby="t-types">
-    <h2 id="t-types" class="fr-h4 fr-mb-1w">Exploitations types</h2>
+  <section class="fr-mb-4w" aria-labelledby="t-agri">
+    <h2 id="t-agri" class="fr-h4 fr-mb-2w">Chiffres clés agricoles</h2>
+    <div class="tuiles-indic tuiles-6">
+      {% for c in EI.agri %}<div class="tuile-indic">
+        <p class="tuile-lib">{{ c.libelle }} {{ m.source(c.source, 'Source', c.nature) }}</p>
+        <p class="tuile-val">{% if c.valeur is none %}<span class="a-renseigner">non disponible</span>{% else %}{{ c.valeur|n(c.dec) }}{% if c.unite %} <span class="tuile-unite">{{ c.unite }}</span>{% endif %}{% endif %}</p>
+        {% if c.detail %}<p class="tuile-detail">{{ c.detail }}</p>{% endif %}</div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="fr-mb-4w" aria-labelledby="t-liste-types" id="s-liste-types">
+    <h2 id="t-liste-types" class="fr-h4 fr-mb-1w">Exploitations types</h2>
+    <div class="fr-table fr-table--sm fr-table--no-caption fr-mb-1w"><table><caption>Exploitations types du PTGE</caption>
+      <thead><tr><th>Type</th><th class="num">Exploitations {{ m.source(SRC_TYPE.nombre, 'Source', 'estimee') }}</th><th class="num">SAU moyenne</th><th class="num">SAU irriguée</th><th class="num">Part irriguée</th><th>Cultures principales · orientation</th><th>Accès à l'eau {{ m.source(SRC_TYPE.acces, 'Source', 'estimee') }}</th></tr></thead>
+      <tbody>{% for t in EI.types if t.utilise %}<tr><td><strong>{{ t.id }}</strong> {{ t.nom }}</td><td class="num">{{ t.n|n(0) }}</td><td class="num">{{ t.sau|n(0) }} ha</td><td class="num">{{ t.si|n(0) }} ha</td>
+        <td class="num">{{ (t.part * 100)|n(0) if t.part is not none else '–' }} %</td><td class="fr-text--sm">{{ t.cultures|join(', ') }}{% if t.otex %} · <span class="fr-text--xs">{{ t.otex }}</span>{% endif %}</td>
+        <td class="fr-text--sm">{{ t.acces }}{% if t.source_eau and t.source_eau|lower != t.acces|lower %} ({{ t.source_eau }}){% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% set nu = EI.types|rejectattr('utilise')|list %}
+    {% if nu %}<p class="fr-text--sm">Non utilisés dans le calcul : {% for t in nu %}<strong>{{ t.id }}</strong> {{ t.nom }}{% if PEUT_MODIFIER %} <form method="post" action="{{ url_for('maj_type_statut', tid=t.id) }}" class="form-ligne" style="display:inline"><input type="hidden" name="action" value="reutiliser"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Réutiliser</button></form>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <div class="boutons-ligne fr-mb-2w">
+      <a class="fr-btn fr-btn--sm fr-btn--secondary" href="{{ url_for('phase', n=7, _anchor='t-annexe5') }}">Plus de détails : comptes des exploitations types</a>
+    </div>
+
+    {% call m.depliant("Modifier les exploitations types", "paramètres, intitulé, description ; retirer du calcul ou ajouter un type", id="d-modif-types") %}
+    <p class="fr-text--sm">« Supprimer » un type ne l'efface pas : il prend le statut <strong>non utilisée</strong>, sort du calcul, et peut être réutilisé.
+      Les résultats de tous les scénarios sont alors recalculés.</p>
     <div class="types-grille" role="tablist" aria-label="Exploitations types">
       {% for t in types %}
       <button type="button" class="type-carte" role="tab" aria-selected="false" aria-controls="type-{{ t.id }}" data-type="{{ t.id }}">
@@ -170,6 +339,16 @@
           {% if r.part_sous_seuil is defined %}<tr><th scope="row">Part sous le seuil {{ m.source("Les revenus des exploitations d'un même type sont dispersés autour du revenu moyen : on suppose une loi normale dont l'écart-type vaut la moitié de l'EBE moyen (hypothèse « dispersion des revenus », à caler sur les quartiles du RICA). On compte donc la part des exploitations du type sous le seuil, et non tout ou rien.", "Part sous le seuil") }}</th><td>{{ (r.part_sous_seuil*100)|n }} %</td></tr>{% endif %}
         </tbody></table></div>
       <p class="fr-text--xs fr-mb-0 fr-mt-1v">Situation actuelle, année médiane, en € par exploitation.{% if t.modifie_localement %} <strong>Fiche modifiée localement.</strong>{% endif %}</p>
+      {% if PEUT_MODIFIER %}
+      <div class="fr-grid-row fr-grid-row--gutters fr-mt-1w">
+        <form method="post" action="{{ url_for('maj_type_libelle', tid=t.id) }}" class="fr-col-12 fr-col-md-8">
+          <div class="fr-input-group fr-mb-1w"><label class="fr-label" for="nom-{{ t.id }}">Intitulé</label><input class="fr-input" id="nom-{{ t.id }}" name="nom" value="{{ t.nom }}"></div>
+          <div class="fr-input-group fr-mb-1w"><label class="fr-label" for="rec-{{ t.id }}">Description</label><textarea class="fr-input" rows="2" id="rec-{{ t.id }}" name="recit">{{ t.recit }}</textarea></div>
+          <button class="fr-btn fr-btn--sm fr-btn--secondary">Enregistrer l'intitulé et la description</button></form>
+        <form method="post" action="{{ url_for('maj_type_statut', tid=t.id) }}" class="fr-col-12 fr-col-md-4" onsubmit="return confirm('Retirer le type {{ t.id }} du calcul ? La ligne est conservée (statut « non utilisée »).')">
+          <input type="hidden" name="action" value="non_utilise"><p class="fr-text--xs fr-mb-1v">Retirer ce type du calcul (statut « non utilisée », réversible)</p>
+          <button class="fr-btn fr-btn--sm fr-btn--tertiary fr-icon-delete-line fr-btn--icon-left">Supprimer (non utilisée)</button></form>
+      </div>{% endif %}
       {% call m.depliant("Modifier les paramètres de la fiche") %}
         {% set mods = (e.types_modifs or {}).get(t.id, {}) %}
         <form method="post" action="{{ url_for('maj_type', tid=t.id) }}">
@@ -192,19 +371,45 @@
       {% endcall %}
     </div>
     {% endfor %}
+    <p class="fr-text--sm fr-mt-2w"><strong>Ajouter un type</strong> : un nouveau type demande un assolement, des résultats économiques et un accès à l'eau ;
+      il se saisit dans Grist{% if EI.grist_eco and EI.grist_eco.url %} (<a href="{{ EI.grist_eco.url }}" target="_blank" rel="noopener">{{ EI.grist_eco.titre }}</a>, table Types_exploitation){% else %} (table Types_exploitation){% endif %},
+      puis il est relu par TERRITEAU à l'ouverture du PTGE.</p>
+    {% endcall %}
+
+    {% call m.depliant("Vérifier la méthode de typologie", "critères du guide INRAE (2019) pour construire les types", id="d-methode-typo") %}
+    <ul class="liste-verif fr-text--sm">{% for crit, detail in EI.methode_typo %}<li><span class="fr-icon-checkbox-circle-line fr-icon--sm" aria-hidden="true"></span> <strong>{{ crit }}</strong> : {{ detail }}</li>{% endfor %}</ul>
+    <p class="fr-text--sm">Typologie actuelle : {{ EI.types|selectattr('utilise')|list|length }} types{% if EI.referentiel_typo %} ; référentiel : {{ EI.referentiel_typo if EI.referentiel_typo is string else EI.referentiel_typo.get('libelle', '') }}{% endif %}.
+      Chaque type est une <strong>proposition à valider en atelier</strong>.</p>
+    <div class="fr-grid-row fr-grid-row--gutters chiffres">{% for gr in groupes if gr.lignes %}<div class="fr-col-12 fr-col-lg-4">{{ panneau_lignes(gr) }}</div>{% endfor %}</div>
+    {% endcall %}
   </section>
 
-  <section class="fr-mb-3w" id="filieres" aria-labelledby="t-filieres">
+
+  <section class="fr-mb-3w panneau" id="filieres" aria-labelledby="t-filieres">
     <h2 id="t-filieres" class="fr-h4 fr-mb-1w">Filières liées à l'irrigation</h2>
-    <p class="fr-text--sm">Le guide demande de caractériser les filières qui dépendent de l'irrigation : productions, opérateurs, circuits (p. 57). Seules les filières « calculées »
-      entrent dans la valeur ajoutée et les emplois des filières ; les autres sont décrites et servent à l'analyse multicritère en attendant leurs chiffres.</p>
-    {% set fil = FILIERES(e) %}
-    <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Filières</caption>
-      <thead><tr><th>Filière</th><th>Cultures ou productions</th><th>Opérateurs</th><th>Lien avec l'eau</th><th>Source</th><th>Statut</th><th></th></tr></thead>
-      <tbody>{% for f in fil %}<tr><td><strong>{{ f.libelle }}</strong></td><td>{{ f.cultures or '–' }}</td><td>{{ f.operateurs or '–' }}</td><td>{{ f.lien_eau or '–' }}</td><td class="fr-text--xs">{{ f.source or '–' }}</td>
-        <td>{% if f.niveau == 'décrite' %}<span class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">décrite</span>{% else %}<span class="fr-badge fr-badge--sm fr-badge--success fr-badge--no-icon">chiffrée</span>{% endif %}
-          <br><span class="fr-text--xs">{{ f.origine }}{% if f.statut %}, {{ f.statut }}{% endif %}</span></td>
-        <td>{% if PEUT_MODIFIER and f.rid %}<form method="post" action="{{ url_for('maj_filieres') }}"><input type="hidden" name="retirer" value="{{ f.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Retirer</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="fr-text--sm">Seules les filières <em>chiffrées</em> entrent dans la valeur ajoutée et les emplois des scénarios ; les filières <em>décrites</em> servent à l'analyse multicritère en attendant leurs chiffres.</p>
+    {% call m.depliant("Méthode en cinq temps", "de l'inventaire des productions au classement par dépendance à l'eau", id="d-methode-fil") %}
+    <ol class="fr-text--sm">{% for t, d in EI.methode_fil %}<li><strong>{{ t }}</strong> : {{ d }}</li>{% endfor %}</ol>
+    {% endcall %}
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Filières</caption>
+      <thead><tr><th>Filière</th><th class="num">Surface totale</th><th class="num">Surface irriguée</th><th class="num">Part irriguée</th><th class="num">Exploitations</th><th class="num">Volume d'eau</th><th class="num">Importance économique</th><th>Dépendance à l'eau</th>{% if PEUT_MODIFIER %}<th><span class="fr-sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>{% for f in EI.filieres %}{% set nat = 'simulee' if f.calcule else 'estimee' %}<tr>
+        <td><strong>{{ f.libelle }}</strong> {{ m.source(f.source, 'Source', nat) }}<br><span class="fr-text--xs">{{ f.niveau }} · {{ f.origine }}{% if f.statut %}, {{ f.statut }}{% endif %}{% if f.cultures %} · {{ f.cultures }}{% endif %}</span></td>
+        <td class="num">{{ f.surface|n(0) ~ ' ha' if f.surface is not none else '' }}{% if f.surface is none %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{{ f.surface_irr|n(0) ~ ' ha' if f.surface_irr is not none else '' }}{% if f.surface_irr is none %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{{ (f.part * 100)|n(0) ~ ' %' if f.part is not none else '–' }}</td>
+        <td class="num">{{ f.n_expl|n(0) if f.n_expl is not none else '' }}{% if f.n_expl is none %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{{ (f.volume / 1e6)|n(2) ~ ' Mm³' if f.volume is not none else '' }}{% if f.volume is none %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{% if f.valeur is not none %}{{ (f.valeur / 1e6)|n(2) }} M€ <span class="fr-text--xs">{{ f.valeur_lib }}</span>{% else %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td><span class="fr-badge fr-badge--sm fr-badge--no-icon dep-{{ f.dependance|replace(' ', '-')|replace('à', 'a') }}">{{ f.dependance }}</span></td>
+        {% if PEUT_MODIFIER %}<td class="cellule-actions">{% if f.rid %}
+          <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+            <form method="post" action="{{ url_for('maj_filieres') }}" class="panneau fr-mt-1w"><input type="hidden" name="modifier" value="{{ f.rid }}">
+              {% set pfx = 'fm' ~ loop.index %}{% set v = f %}{% include "_form_filiere.html" %}<button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+          <form method="post" action="{{ url_for('maj_filieres') }}" class="form-ligne"><input type="hidden" name="retirer" value="{{ f.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La ligne est conservée, marquée « obsolète »">Désactiver</button></form>
+        {% else %}<span class="fr-text--xs">calculée</span>{% endif %}</td>{% endif %}
+      </tr>{% endfor %}</tbody></table></div>
+    <p class="fr-text--xs">Filières chiffrées : surfaces, exploitations et volumes calculés à partir des exploitations types (goutte violette). Autres filières : valeurs saisies avec leur source.</p>
     {% call m.depliant("Méthode proposée pour identifier les filières", "repérage automatique, puis vérification par l'animateur") %}
     <p class="fr-text--sm">Deux temps : TERRITEAU prépare une liste à partir des données publiques, l'animateur la vérifie et la complète avec les acteurs.
       Le repérage automatique est une <strong>proposition</strong>, pas encore développée.</p>
@@ -236,16 +441,8 @@
     </div>
     {% endcall %}
     {% if PEUT_MODIFIER %}
-    {% call m.depliant("Ajouter une filière", "animateur ou bureau d'études") %}
-    <form method="post" action="{{ url_for('maj_filieres') }}" class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom">
-      <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fil-lib">Filière</label><input class="fr-input" id="fil-lib" name="libelle" required placeholder="Sorgho, légumineuses, semences…"></div></div>
-      <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fil-cu">Cultures ou productions</label><input class="fr-input" id="fil-cu" name="cultures" placeholder="soja, pois chiche, lentille"></div></div>
-      <div class="fr-col-12 fr-col-md-4"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fil-op">Opérateurs (organismes, sans nom de personne)</label><input class="fr-input" id="fil-op" name="operateurs" placeholder="coopérative, station de semences, conserverie"></div></div>
-      <div class="fr-col-12 fr-col-md-4"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="fil-eau">Lien avec l'irrigation</label>
-        <select class="fr-select" id="fil-eau" name="lien_eau">{% for v, lib in LIENS_EAU %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select></div></div>
-      <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="fil-src">Source</label><input class="fr-input" id="fil-src" name="source" placeholder="analyse économique 2020 p. 31, atelier filières…"></div></div>
-      <div class="fr-col-12 fr-col-md-2"><button class="fr-btn fr-btn--secondary">Ajouter</button></div>
-    </form>
+    {% call m.depliant("Ajouter une filière", "animateur ou bureau d'études", id="d-ajout-filiere") %}
+    <form method="post" action="{{ url_for('maj_filieres') }}">{% set pfx = 'fn' %}{% set v = {} %}{% include "_form_filiere.html" %}<button class="fr-btn fr-btn--secondary fr-btn--sm">Ajouter</button></form>
     {% endcall %}{% endif %}
   </section>
 
@@ -259,7 +456,24 @@
 
   {% if reconc %}{% set rc = reconc %}
   <section class="panneau fr-mt-3w" id="reconciliation" aria-labelledby="t-reconc">
-    <h2 id="t-reconc" class="fr-h5 fr-mb-1w">Besoin simulé vs Prélèvements déclarés</h2>
+    <h2 id="t-reconc" class="fr-h5 fr-mb-1w">Prélèvements simulés et déclarés</h2>
+    {% set EC = EI.ecart %}
+    {% if EC %}
+    <div class="tuiles-indic fr-mb-2w" id="t-ecart">
+      <div class="tuile-indic"><p class="tuile-lib">Déclaré, année médiane {{ m.source('Prélèvements d\'irrigation déclarés à la BNPE (Hub\'Eau), année médiane de la période.', 'Source', 'observee') }}</p><p class="tuile-val">{{ EC.declare|mill(1) }} <span class="tuile-unite">Mm³</span></p></div>
+      <div class="tuile-indic"><p class="tuile-lib">Simulé, année médiane {{ m.source('Prélèvement calculé par TERRITEAU pour la situation actuelle (exploitations types, bilan CropWat).', 'Source', 'simulee') }}</p><p class="tuile-val">{{ EC.simule|mill(1) }} <span class="tuile-unite">Mm³</span></p></div>
+      <div class="tuile-indic{% if EC.alerte %} tuile-alerte{% endif %}"><p class="tuile-lib">Écart simulé − déclaré</p><p class="tuile-val">{{ (EC.ecart_m3 / 1e6)|n(1, True) }} <span class="tuile-unite">Mm³</span></p>
+        <p class="tuile-detail">{{ (EC.ecart_pct * 100)|n(0, True) }} %</p></div>
+    </div>
+    {% if EC.alerte %}<div class="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w"><p>Écart de plus de 25 % entre simulé et déclaré{% if EC.sous_bassins %} (sous-bassins : {{ EC.sous_bassins|map(attribute='nom')|join(', ') }}){% endif %} :
+      à expliquer avant d'utiliser la situation actuelle comme référence.</p></div>{% endif %}
+    <p class="fr-text--xs">Écart par usage : seule l'irrigation est simulée ; eau potable et industrie sont reprises telles que déclarées. Écart par exploitation type : non disponible, les déclarations ne sont pas ventilées par type.</p>
+    <form method="post" action="{{ url_for('maj_explication_ecart') }}" class="fr-mb-2w">
+      <div class="fr-input-group fr-mb-1w"><label class="fr-label" for="expl-ecart">Explication de l'écart <span class="fr-hint-text">surfaces irriguées, assolement, volumes non déclarés, prélèvements mal classés… (enregistrée comme hypothèse du PTGE)</span></label>
+        <textarea class="fr-input" rows="2" id="expl-ecart" name="explication"{% if not PEUT_MODIFIER %} disabled{% endif %}>{{ EI.explication }}</textarea></div>
+      {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm fr-btn--secondary">Enregistrer l'explication</button>{% endif %}
+    </form>
+    {% endif %}
     <ul class="fr-text--sm">
       <li><strong>Volumes déclarés</strong> = prélèvements d'irrigation déclarés à la BNPE ({{ rc.total.declare.periode }}, {{ rc.total.declare.n }} années), API Hub'Eau « Prélèvements en eau », usage irrigation.
         Basse = année la plus faible, médiane = année médiane, haute = année la plus forte.</li>
@@ -322,44 +536,9 @@
     {% endcall %}
   </section>{% endif %}
 
-{# =================================================================== 2. SANS PROJET #}
-{% elif ph.id == 'sans_projet' %}
-  <form method="post" action="{{ url_for('maj_reference') }}" class="hyp-3col panneau fr-mb-3w">
-    <input type="hidden" name="suite" value="{{ url_for('phase', n=2) }}">
-    <h2 class="fr-h5 fr-mb-1w">Hypothèses du scénario sans projet</h2>
-    <p class="fr-text--sm">Ce qui se passerait sans nouveau programme d'actions. {% if not PEUT_MODIFIER %}<em>Modification réservée à l'animateur et au bureau d'études connectés.</em>{% endif %}</p>
-    {% set sel = {'climat': ('Trajectoire climatique', data.trajectoires_climat), 'marche': ('Prix agricoles', data.marches), 'intrants': ('Énergie et intrants', data.intrants),
-                  'adaptation': ('Adaptation des assolements', data.adaptations), 'structures': ("Évolution du nombre d'exploitations", data.structures)} %}
-    <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-md-4">
-        <div class="fr-select-group"><label class="fr-label" for="ref-cadre">Cadre d'analyse {{ m.source("Long terme : 40 ans, comme le recommande le guide (p. 33). Programme sur 5 ou 10 ans : état en fin de programme, valeur résiduelle des investissements non amortis comptée en fin de période.") }}</label>
-          <select class="fr-select" id="ref-cadre" name="cadre" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for k, v in cadres.items() %}<option value="{{ k }}" {% if k == (e.reference.cadre or 'long') %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-horizon">Horizon</label>
-          <select class="fr-select" id="ref-horizon" name="horizon" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for h in data.horizons if h == '2050' %}<option value="{{ h }}" {% if h == e.reference.horizon %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>
-        {% set x = sel.climat %}<div class="fr-select-group"><label class="fr-label" for="ref-climat">{{ x[0] }} {{ m.source(data.trajectoires_note) }}</label>
-          <select class="fr-select" id="ref-climat" name="climat" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] if o.id == 'central' %}<option value="{{ o.id }}" selected>{{ o.libelle }}</option>{% endfor %}</select></div>
-      </div>
-      <div class="fr-col-12 fr-col-md-4">
-        {% for cle, note in [('structures', data.structures_note), ('marche', data.marches_note), ('intrants', data.intrants_note)] %}{% set x = sel[cle] %}
-        <div class="fr-select-group"><label class="fr-label" for="ref-{{ cle }}">{{ x[0] }} {{ m.source(note) }}</label>
-          <select class="fr-select" id="ref-{{ cle }}" name="{{ cle }}" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] %}<option value="{{ o.id }}" {% if o.id == e.reference[cle] %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        {% endfor %}
-      </div>
-      <div class="fr-col-12 fr-col-md-4">
-        {% set x = sel.adaptation %}<div class="fr-select-group"><label class="fr-label" for="ref-adaptation">{{ x[0] }} {{ m.source(data.adaptations_note) }}</label>
-          <select class="fr-select" id="ref-adaptation" name="adaptation" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] %}<option value="{{ o.id }}" {% if o.id == e.reference.adaptation %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-regle">Règle de répartition de l'eau {{ m.source("Façon dont le volume prélevable est partagé entre exploitations quand il ne suffit pas : à la surface, à l'historique, etc. Choix du comité.") }}</label>
-          <select class="fr-select" id="ref-regle" name="regle" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for r in data.regles_repartition if r.mvp %}<option value="{{ r.id }}" {% if r.id == e.reference.regle %}selected{% endif %}>{{ r.libelle }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-allocation">Répartition de l'eau dans l'exploitation (si le volume ne couvre pas les besoins) {{ m.source("Le besoin complet de chaque culture est calculé d'abord (optimum économique sans contrainte). Si le volume attribué ne le couvre pas : " ~ (data.strategies_allocation|map(attribute='explication')|join(' / '))) }}</label>
-          <select class="fr-select" id="ref-allocation" name="allocation" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in data.strategies_allocation %}<option value="{{ o.id }}" {% if o.id == (e.reference.allocation or 'proportionnelle') %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        {% if PEUT_MODIFIER %}<button class="fr-btn fr-mt-1w">Recalculer le scénario sans projet</button>{% endif %}
-      </div>
-    </div>
-  </form>
-
-
-
-  {% call m.depliant("Hypothèses", "paramètres, valeurs, sources ; modifiables par le PTGE", id="d-hypotheses") %}
+{# =================================================================== DONNÉES ET HYPOTHÈSES (espace transversal) #}
+{% elif ph.id == 'donnees_hyp' %}
+  <section class="fr-mb-4w" id="d-hypotheses"><h2 id="t-hyp" class="fr-h4 fr-mb-1v">Hypothèses</h2><p class="fr-text--sm">Paramètres, valeurs, sources ; modifiables par le PTGE (année zéro).</p>
     <p class="fr-text--xs">Valeurs par défaut : table commune à tous les PTGE dans Grist (Hypotheses_ref), chacune avec sa source. Un PTGE peut retenir une autre valeur :
       elle est enregistrée comme choix d'hypothèse propre au PTGE (table Hypotheses, filtrée sur ce PTGE) et n'affecte pas les autres.</p>
     <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Hypothèses</caption>
@@ -371,7 +550,7 @@
           <td class="fr-text--xs">{{ e.get('sources_valeurs', {}).get(h.cle) or h.source }}{% if h.annee %} ({{ h.annee }}){% endif %}</td>
           <td>{% if PEUT_MODIFIER and h.valeur is number %}
             <form method="post" action="{{ url_for('maj_hypothese') }}" class="form-ligne">
-              <input type="hidden" name="cle" value="{{ h.cle }}"><input type="hidden" name="suite" value="{{ url_for('phase', n=2) }}">
+              <input type="hidden" name="cle" value="{{ h.cle }}"><input type="hidden" name="suite" value="{{ url_for('phase', n=7) }}">
               {% if GRIST_PTGE %}<input type="hidden" name="jeton" value="{{ GRIST_PTGE.jetons.get('hyp:' + h.cle, 'absente') }}">{% endif %}
               <input class="fr-input" name="valeur" value="{{ v }}" aria-label="Valeur" style="width:5.5rem">
               <input class="fr-input" name="source" placeholder="Source" aria-label="Source" {% if GRIST_PTGE %}required{% endif %} style="width:8rem">
@@ -379,9 +558,9 @@
               {% if h.cle in e.valeurs %}<button class="fr-btn fr-btn--sm fr-btn--tertiary" name="retablir" value="1">Défaut</button>{% endif %}
             </form>{% elif not PEUT_MODIFIER %}<span class="fr-text--xs">connexion requise</span>{% endif %}</td></tr>
       {% endfor %}</tbody></table></div>
-  {% endcall %}
+  </section>
 
-  {% call m.depliant("Paramètres des cultures", "prix de vente et charges opérationnelles") %}
+  <section class="fr-mb-4w"><h2 id="t-cultures" class="fr-h4 fr-mb-1v">Paramètres des cultures</h2><p class="fr-text--sm">Prix de vente et charges opérationnelles.</p>
     <p class="fr-text--sm"><strong>Rendement et besoin en eau :</strong> calculés avec le modèle OPTIRRIG de l'INRAE (abaques par culture, petite région agricole, sol, stratégie d'irrigation et année) ;
       en attendant ces abaques, TERRITEAU utilise des abaques CropWat provisoires au même format.</p>
     <div class="fr-table tableau-compact fr-mb-0"><table><caption class="fr-sr-only">Prix et charges des cultures</caption>
@@ -400,7 +579,82 @@
           {% for s in ['superficiel','moyen','profond'] %}<td class="num">{% if c.courbes and c.courbes.get(s) %}{{ c.courbes[s][0] }} / {{ c.courbes[s][1] }} / {{ c.courbes[s][2] }} mm{% else %}–{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
       </table></div>
     {% endcall %}
-  {% endcall %}
+  </section>
+  {% if G.annexe5 %}<section class="fr-mb-4w"><h2 id="t-annexe5" class="fr-h4 fr-mb-1v">Comptes des exploitations types</h2>
+    <p class="fr-text--sm">Sur le modèle de l'annexe 5 du guide (€ par exploitation, année médiane actuelle).</p>
+    {{ table_grille(G.annexe5) }}</section>{% endif %}
+  <p class="fr-text--sm"><a href="{{ url_for('donnees') }}">Données et sources</a> : import, formulaires Grist, provenance de chaque donnée.</p>
+
+{# =================================================================== 2. SANS PROJET #}
+{% elif ph.id == 'sans_projet' %}
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
+  {% set T = data.territoire %}
+  <form method="post" action="{{ url_for('maj_reference') }}" class="fr-mb-3w">
+    <input type="hidden" name="suite" value="{{ url_for('phase', n=2) }}">
+    <section class="panneau fr-mb-3w" aria-labelledby="t-param-gen">
+      <h2 id="t-param-gen" class="fr-h5 fr-mb-1w">Paramètres généraux</h2>
+      <p class="fr-text--sm">Ce qui se passerait sans nouveau programme d'actions. {% if not PEUT_MODIFIER %}<em>Modification réservée à l'animateur et au bureau d'études connectés.</em>{% endif %}</p>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group"><label class="fr-label" for="ref-az">Année zéro {{ m.source("Année de départ de l'analyse : la situation actuelle y est décrite et les flux sont actualisés à partir d'elle (guide INRAE, p. 33).") }}</label>
+          <input class="fr-input" id="ref-az" name="annee_zero" inputmode="numeric" value="{{ calc.ctx.annee_zero }}" {{ dis }}></div></div>
+        <div class="fr-col-6 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-horizon">Horizon</label>
+          <select class="fr-select" id="ref-horizon" name="horizon" {{ dis }}>{% for h in data.horizons if h == '2050' %}<option value="{{ h }}" {% if h == e.reference.horizon %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-climat">Climat {{ m.source(data.trajectoires_note) }}</label>
+          <select class="fr-select" id="ref-climat" name="climat" {{ dis }}>{% for o in data.trajectoires_climat if o.id == 'central' %}<option value="{{ o.id }}" selected>{{ o.libelle }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-cadre">Cadre d'analyse {{ m.source("Long terme : 40 ans, comme le recommande le guide (p. 33). Programme sur 5 ou 10 ans : état en fin de programme, valeur résiduelle des investissements.") }}</label>
+          <select class="fr-select" id="ref-cadre" name="cadre" {{ dis }}>{% for k, v in cadres.items() %}<option value="{{ k }}" {% if k == (e.reference.cadre or 'long') %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div></div>
+      </div>
+      <div class="reglementation fr-mt-1w">
+        <p class="fr-text--sm fr-text--bold fr-mb-1v">Réglementation {{ m.source(T.volume_prelevable_note or 'Volume de référence du territoire.', 'Source', 'manquante' if T.volume_prelevable_nature == 'prelevements_bnpe' else 'estimee') }}</p>
+        <p class="fr-text--sm fr-mb-0">{% if T.volume_prelevable_nature == 'prelevements_bnpe' %}Volume de référence pour l'irrigation : <strong>{{ T.volume_prelevable_actuel_mm3|n(2) }} Mm³</strong>, prélèvements déclarés en {{ T.volume_prelevable_annee }} (BNPE) : <strong>ce n'est pas un volume prélevable</strong>, aucun volume prélevable n'est notifié.
+          {% elif T.volume_prelevable_actuel_mm3 %}Volume prélevable pour l'irrigation : <strong>{{ T.volume_prelevable_actuel_mm3|n(2) }} Mm³</strong>.{% else %}<span class="a-renseigner">Volume prélevable non disponible</span>.{% endif %}
+          Réduction réglementaire appliquée : <strong>{{ (T.reduction_reglementaire_pct or 0)|n(1) }} %</strong>{% if T.reduction_nature %} ({{ T.reduction_nature|replace('_', ' ') }}){% endif %}.
+          <a href="{{ url_for('phase', n=7) }}">Modifier dans Données et hypothèses</a></p>
+      </div>
+    </section>
+
+    <section class="fr-mb-3w" aria-labelledby="t-hyp-sp">
+      <h2 id="t-hyp-sp" class="fr-h5 fr-mb-1w">Hypothèses d'évolution</h2>
+      <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Hypothèses du scénario sans projet</caption>
+        <thead><tr><th>Variable</th><th>Évolution retenue</th></tr></thead>
+        <tbody>
+          {% for cle, lib, opts, note in [('structures', "Nombre d'exploitations", data.structures, data.structures_note), ('adaptation', 'Adaptation des assolements', data.adaptations, data.adaptations_note),
+                                          ('marche', 'Prix agricoles', data.marches, data.marches_note), ('intrants', 'Énergie et intrants', data.intrants, data.intrants_note)] %}
+          <tr><td>{{ lib }} {{ m.source(note) }}</td><td><label class="fr-sr-only" for="ref-{{ cle }}">{{ lib }}</label>
+            <select class="fr-select fr-select--sm" id="ref-{{ cle }}" name="{{ cle }}" {{ dis }}>{% for o in opts %}<option value="{{ o.id }}" {% if o.id == e.reference[cle] %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
+            {% if cle == 'structures' %}<span class="fr-text--xs">Hausse du nombre d'exploitations : non proposée par le jeu de données.</span>{% endif %}</td></tr>
+          {% endfor %}
+          <tr><td>Part des surfaces irriguées {{ m.source("Pas un paramètre séparé : la surface irriguée suit l'adaptation des assolements et le volume disponible.") }}</td>
+            <td class="fr-text--sm">suit l'adaptation des assolements et le volume disponible <span class="fr-text--xs">(non paramétrable séparément dans le prototype)</span></td></tr>
+          <tr><td>Règle de répartition de l'eau {{ m.source("Façon dont le volume prélevable est partagé entre exploitations quand il ne suffit pas : à la surface, à l'historique, etc.") }}</td>
+            <td><label class="fr-sr-only" for="ref-regle">Règle de répartition</label><select class="fr-select fr-select--sm" id="ref-regle" name="regle" {{ dis }}>{% for r in data.regles_repartition if r.mvp %}<option value="{{ r.id }}" {% if r.id == e.reference.regle %}selected{% endif %}>{{ r.libelle }}</option>{% endfor %}</select></td></tr>
+          <tr><td>Répartition dans l'exploitation {{ m.source("Si le volume ne couvre pas les besoins : comment l'exploitant répartit l'eau entre ses cultures.") }}</td>
+            <td><label class="fr-sr-only" for="ref-allocation">Répartition dans l'exploitation</label><select class="fr-select fr-select--sm" id="ref-allocation" name="allocation" {{ dis }}>{% for o in data.strategies_allocation %}<option value="{{ o.id }}" {% if o.id == (e.reference.allocation or 'proportionnelle') %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></td></tr>
+        </tbody></table></div>
+      {% if PEUT_MODIFIER %}<button class="fr-btn">Recalculer le scénario sans projet</button>{% endif %}
+    </section>
+  </form>
+
+  <p class="fr-text--sm fr-mb-3w"><span class="fr-icon-database-line fr-icon--sm" aria-hidden="true"></span> Les hypothèses chiffrées (valeurs, sources, modifiables par le PTGE)
+    et les paramètres des cultures sont dans <a href="{{ url_for('phase', n=7) }}">Données et hypothèses</a>.</p>
+
+  {% if TSP %}
+  <section class="fr-mb-4w" aria-labelledby="t-traj-sp">
+    <h2 id="t-traj-sp" class="fr-h4 fr-mb-1v">Trajectoire sans projet, {{ calc.ctx.annee_zero }} → {{ TSP.horizon }}</h2>
+    <p class="fr-text--xs">Tous les graphiques sont simulés par TERRITEAU (espérance sur les années types), avec les hypothèses ci-dessus. {{ m.source("Simulation TERRITEAU : exploitations types, bilan CropWat, trajectoire climatique TRACC ; valeurs à 2025, 2030, 2040 et 2050.", 'Source', 'simulee') }}</p>
+    <div class="graphes-2x2">
+      <figure><figcaption class="fr-text--sm fr-text--bold">Besoin en eau des cultures irriguées {{ m.source("Besoin à l'optimum des cultures irriguées, année sèche (V95), ramené au prélèvement par l'efficience.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.besoin, "Besoin en eau des cultures") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvement pour l'irrigation {{ m.source("Prélèvement agricole simulé, dans la limite du volume de référence.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.preleve, "Prélèvement pour l'irrigation") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Valeur ajoutée agricole {{ m.source("Somme des valeurs ajoutées des exploitations types × nombre d'exploitations.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.va, "Valeur ajoutée agricole") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Valeur ajoutée des filières {{ m.source("Production des filières chiffrées × valeur ajoutée par unité (jeu de données).", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.va_fil, "Valeur ajoutée des filières") }}</figure>
+    </div>
+    <div class="graphes-2x2 fr-mt-2w">
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvements par usage {{ m.source("Irrigation simulée ; eau potable et industrie selon les hypothèses d'évolution du jeu de données. Année médiane.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.usages, "Prélèvements par usage") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvement d'irrigation par sous-bassin {{ m.source("Prélèvement agricole simulé par sous-bassin, année médiane.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.sous_bassins, "Prélèvement par sous-bassin") }}</figure>
+    </div>
+    {% if g_traj %}{% call m.depliant("Sensibilité au climat", "valeur ajoutée selon les trois trajectoires climatiques") %}{{ m.graphe(g_traj, "Valeur ajoutée selon la trajectoire climatique") }}{% endcall %}{% endif %}
+  </section>
+  {% endif %}
 
   {% if barres %}
   <section class="fr-mt-4w" aria-labelledby="t-barres">
@@ -437,40 +691,173 @@
 
 {# =================================================================== 3. CARACTÉRISATION DES SCÉNARIOS #}
 {% elif ph.id == 'avec_projet' %}
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
   <div class="fr-notice fr-notice--info fr-mb-3w"><div class="fr-container"><div class="fr-notice__body"><p class="fr-notice__title fr-text--sm">
     Les scénarios ne prédisent pas l'avenir : ils servent à tester collectivement des hypothèses et ne fixent pas les droits à l'eau.</p></div></div></div>
 
-  <section class="fr-mb-4w" aria-labelledby="t-catalogue">
-    <h2 id="t-catalogue" class="fr-h4 fr-mb-1v">Catalogue des leviers et des actions</h2>
-    {% include "_catalogue_leviers.html" %}
+  {# ---------------------------------------------------------------- questionnaire prospectif #}
+  <section class="fr-mb-4w" aria-labelledby="t-prospective" id="s-prospective">
+    <h2 id="t-prospective" class="fr-h4 fr-mb-1v">Questionnaire prospectif</h2>
+    <p class="fr-text--sm">Six questions envoyées aux acteurs avant l'atelier de prospective. Les réponses arrivent dans Grist (table Reponses_prospective),
+      avec le statut « à vérifier » ; seuls l'organisme et sa catégorie sont demandés, jamais un nom de personne.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-6">
+        <ol class="fr-text--sm questions-prosp">{% for c, q in FU.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+      </div>
+      <div class="fr-col-12 fr-col-md-6">
+        <div class="panneau">
+          <p class="fr-text--bold fr-mb-1v">Lien à envoyer aux acteurs</p>
+          {% if FU.lien %}<p class="fr-text--sm"><a href="{{ FU.lien }}" target="_blank" rel="noopener">{{ FU.lien }}</a></p>
+          <button type="button" class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-clipboard-line fr-btn--icon-left" data-copier="{{ FU.lien }}">Copier le lien</button>
+          {% else %}<p class="fr-text--sm"><span class="a-renseigner">Lien non renseigné</span> : dans Grist, page « Questionnaire prospectif », publiez le formulaire
+            (bouton « Publier », propriétaire du document), copiez son lien de partage et collez-le ici.</p>{% endif %}
+          {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_lien_formulaire') }}" class="fr-mt-1w">
+            <div class="fr-input-group fr-mb-1w"><label class="fr-label" for="lien-form">Lien de partage du formulaire Grist</label>
+              <input class="fr-input" id="lien-form" name="lien" type="url" placeholder="https://grist.numerique.gouv.fr/forms/…" value="{{ FU.lien }}"></div>
+            <button class="fr-btn fr-btn--sm fr-btn--tertiary">Enregistrer le lien</button></form>{% endif %}
+        </div>
+      </div>
+    </div>
+    <h3 class="fr-h6 fr-mt-2w fr-mb-1v">Réponses reçues : {{ FU.rep.n }}</h3>
+    {% set l = FU.rep.lieu %}{% set table = 'Reponses_prospective' %}{% include "_lieu_saisie.html" %}
+    {% if FU.rep.n %}
+    <p class="fr-text--xs">{% for c, k in FU.rep.categories %}{{ c }} : {{ k }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% for q in FU.rep.par_question %}
+    {% call m.depliant(q.question, q.reponses|length ~ " réponse" ~ ('s' if q.reponses|length > 1 else '')) %}
+    {% if q.reponses %}<ul class="fr-text--sm">{% for r in q.reponses %}<li>{{ r.texte }} <span class="fr-text--xs">({{ r.organisme }}{% if r.categorie %}, {{ r.categorie }}{% endif %})</span></li>{% endfor %}</ul>
+    {% else %}<p class="fr-text--sm">Pas encore de réponse.</p>{% endif %}
+    {% endcall %}
+    {% endfor %}
+    {% else %}<p class="fr-text--sm">Aucune réponse pour l'instant.</p>{% endif %}
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Saisir une réponse reçue autrement", "atelier, courrier, entretien : organisme, sans nom de personne", id="d-saisie-rep") %}
+    <form method="post" action="{{ url_for('maj_reponse_prospective') }}">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="rp-org">Organisme</label><input class="fr-input" id="rp-org" name="Organisme"></div></div>
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="rp-cat">Catégorie</label>
+          <select class="fr-select" id="rp-cat" name="Categorie">{% for c in FU.categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div></div>
+        {% for c, q in FU.questions %}<div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="rp-{{ c }}">{{ q }}</label>
+          <textarea class="fr-input" rows="2" id="rp-{{ c }}" name="{{ c }}"></textarea></div></div>{% endfor %}
+      </div>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Enregistrer la réponse</button>
+    </form>
+    {% endcall %}{% endif %}
   </section>
 
-  <section class="fr-mt-3w" aria-labelledby="t-scen">
-    <h2 id="t-scen" class="fr-h4 fr-mb-1v">Les scénarios</h2>
-    <p class="fr-text--sm">Les coûts et la rentabilité sont traités dans la <a href="{{ url_for('phase', n=4) }}">partie 4, analyse économique et financière</a>.</p>
-    <div class="scen-grille">
-      {% for s in scen %}
-      <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">
-        <p class="fr-text--xs fr-mb-0">{{ s.id }} · {% if s.origine == 'programme' %}programme adopté{% elif s.origine == 'agora' %}construit en séance{% else %}scénario type{% endif %} {{ m.validation(s.statut) }}</p>
-        <h3 class="fr-h6 fr-mb-1v">{{ s.nom }}</h3>
-        <p class="fr-text--xs">{{ s.description|truncate(220) }}</p>
-        {% if s.leviers %}<ul class="fr-text--xs fr-mb-1w">{% for lib, p in s.leviers %}<li><strong>{{ lib }}</strong>{% if p %} : {{ p }}{% endif %}</li>{% endfor %}</ul>
-        {% elif s.n_actions %}<p class="fr-text--xs">{{ s.n_actions }} actions du programme.</p>{% endif %}
-        {% if s.ajustement_vp %}<p class="fr-text--xs">Volume prélevable : {{ s.ajustement_vp }} %</p>{% endif %}
-        {% if s.effets %}<dl class="scen-eau fr-text--xs fr-mb-0">{% for lib, v, definition, perimetre in s.effets if v %}
-          <div><dt>{{ lib }} {{ m.source(definition ~ " Périmètre : " ~ perimetre ~ ". Année médiane, face au scénario sans projet.", lib) }}</dt><dd><strong>{{ v|n(2, True) }} Mm³/an</strong></dd></div>{% endfor %}</dl>
-        <p class="fr-text--xs fr-mb-0">Effets distincts, non additionnés ; ceux qui sont nuls ne sont pas affichés.</p>{% endif %}
-        {% if PEUT_MODIFIER and s.origine != 'programme' %}<a class="fr-link fr-text--xs" href="{{ url_for('scenarios', edit=s.id) }}">Modifier le paramétrage</a>{% endif %}
+  {# ---------------------------------------------------------------- bandeau catalogue #}
+  <a class="bandeau-catalogue fr-mb-4w" href="{{ url_for('outils_rubrique', r='programme', _anchor='catalogue') }}">
+    <span class="fr-icon-list-check fr-icon--lg" aria-hidden="true"></span>
+    <span><strong>Catalogue des actions</strong><br><span class="fr-text--sm">Boîte à outils : types d'actions, coûts, effets sur l'eau et financeurs habituels (référentiel national)</span></span>
+    <span class="fr-icon-arrow-right-line" aria-hidden="true"></span></a>
+
+  {# ---------------------------------------------------------------- trajectoires #}
+  <section class="fr-mb-4w" aria-labelledby="t-trajectoires" id="s-trajectoires">
+    <h2 id="t-trajectoires" class="fr-h4 fr-mb-1v">Trajectoires</h2>
+    <p class="fr-text--sm">Visions contrastées du territoire, construites à partir du questionnaire et de l'atelier : chacune peut porter un ou plusieurs scénarios.</p>
+    {% set l = FU.traj.lieu %}{% set table = 'Trajectoires' %}{% include "_lieu_saisie.html" %}
+    {% if FU.traj.lignes %}
+    <div class="traj-grille">
+      {% for t in FU.traj.lignes %}
+      <article class="traj-carte">
+        <p class="fr-text--xs fr-mb-0">{{ t.code }}{% if t.parent %} · copie de {{ t.parent }}{% endif %} · {{ t.statut }}</p>
+        <h3 class="fr-h6 fr-mb-1v">{{ t.nom }}</h3>
+        {% if t.description %}<p class="fr-text--sm">{{ t.description }}</p>{% endif %}
+        <dl class="fr-text--xs traj-dl">{% for k, c, lib in FU.champs[2:] if t[k] %}<dt>{{ lib }}</dt><dd>{{ t[k] }}</dd>{% endfor %}</dl>
+        {% if PEUT_MODIFIER %}<div class="boutons-ligne">
+          <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+            <form method="post" action="{{ url_for('maj_trajectoire') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ t.rid }}">
+              {% set pfx = 'tr' ~ loop.index %}{% set v = t %}{% include "_form_trajectoire.html" %}<button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+          <form method="post" action="{{ url_for('maj_trajectoire') }}" class="form-ligne"><input type="hidden" name="action" value="dupliquer"><input type="hidden" name="rid" value="{{ t.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-file-add-line fr-btn--icon-left">Dupliquer</button></form>
+          <form method="post" action="{{ url_for('maj_trajectoire') }}" class="form-ligne"><input type="hidden" name="action" value="retirer"><input type="hidden" name="rid" value="{{ t.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La trajectoire est conservée, marquée « obsolète »">Désactiver</button></form>
+        </div>{% endif %}
       </article>
       {% endfor %}
     </div>
+    {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucune trajectoire</span> : ajoutez la première après l'atelier de prospective.</p>{% endif %}
     {% if PEUT_MODIFIER %}
-    <form method="post" action="{{ url_for('maj_scenario') }}" class="panneau-gris fr-mt-3w fr-grid-row fr-grid-row--bottom" style="gap:.75rem">
-      <div class="fr-input-group fr-col fr-mb-0"><label class="fr-label" for="nouveau">Créer un scénario</label><input class="fr-input" id="nouveau" name="nom" placeholder="Nom du scénario" required></div>
-      <button class="fr-btn fr-icon-add-line fr-btn--icon-left">Créer</button>
-    </form>{% endif %}
-    <p class="fr-text--xs fr-mt-1w">Un scénario construit avec les acteurs en séance s'enregistre ici : cochez « construit en séance » dans son paramétrage.</p>
+    {% call m.depliant("Ajouter une trajectoire", "nom, description, hypothèses, objectifs, facteurs, conséquences sur l'eau", id="d-ajout-traj") %}
+    <form method="post" action="{{ url_for('maj_trajectoire') }}"><input type="hidden" name="action" value="ajouter">
+      {% set pfx = 'trn' %}{% set v = {} %}{% include "_form_trajectoire.html" %}<button class="fr-btn fr-btn--sm">Ajouter</button></form>
+    {% endcall %}{% endif %}
   </section>
+
+  {# ---------------------------------------------------------------- scénarios #}
+  <section class="fr-mb-4w" aria-labelledby="t-scen">
+    <h2 id="t-scen" class="fr-h4 fr-mb-1v">Scénarios</h2>
+    <p class="fr-text--sm">Les coûts et la rentabilité sont traités à l'<a href="{{ url_for('phase', n=4) }}">étape 5, analyse économique et financière</a>.</p>
+    {% set par_id = {} %}{% for s in scen %}{% set _ = par_id.update({s.id: s}) %}{% endfor %}
+    {% for titre, sous, liste in FU.familles if liste %}
+    <h3 class="fr-h6 fr-mt-2w fr-mb-0">{{ titre }}</h3><p class="fr-text--xs fr-mb-1w">{{ sous }}</p>
+    <div class="scen-grille">
+      {% for s0 in liste %}{% set s = par_id.get(s0.id) %}{% if s %}
+      <article class="scen-cadre" style="border-top-color: {{ couleur(s.id, loop.index0) }}">
+        <p class="fr-text--xs fr-mb-0">{{ s.id }}{% if s0.trajectoire_libelle %} · trajectoire {{ s0.trajectoire_libelle }}{% endif %} {{ m.validation(s.statut) }}</p>
+        <h4 class="fr-h6 fr-mb-1v">{{ s.nom }}</h4>
+        <p class="fr-text--xs">{{ s.description|truncate(220) }}</p>
+        {% if s.leviers %}<ul class="fr-text--xs fr-mb-1w">{% for lib, p in s.leviers %}<li><strong>{{ lib }}</strong>{% if p %} : {{ p }}{% endif %}</li>{% endfor %}</ul>
+        {% elif s.n_actions %}<p class="fr-text--xs">{{ s.n_actions }} actions du programme.</p>{% endif %}
+        {% if s0.hypotheses_particulieres %}<p class="fr-text--xs"><strong>Hypothèses particulières :</strong> {{ s0.hypotheses_particulieres }}</p>{% endif %}
+        {% if s.ajustement_vp %}<p class="fr-text--xs">Volume prélevable : {{ s.ajustement_vp }} %</p>{% endif %}
+        {% if s.effets %}<dl class="scen-eau fr-text--xs fr-mb-0">{% for lib, v, definition, perimetre in s.effets if v %}
+          <div><dt>{{ lib }} {{ m.source(definition ~ " Périmètre : " ~ perimetre ~ ". Année médiane, face au scénario sans projet.", lib, 'simulee') }}</dt><dd><strong>{{ v|n(2, True) }} Mm³/an</strong></dd></div>{% endfor %}</dl>
+        <p class="fr-text--xs fr-mb-0">Effets distincts, non additionnés ; ceux qui sont nuls ne sont pas affichés.</p>{% endif %}
+        {% if PEUT_MODIFIER and s.origine != 'programme' %}<a class="fr-link fr-text--xs" href="{{ url_for('scenarios', edit=s.id) }}">Modifier le paramétrage</a>{% endif %}
+      </article>{% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Créer un scénario", "nom, description, trajectoire, actions, hypothèses particulières", id="t-creer") %}
+    <form method="post" action="{{ url_for('creer_scenario_futurs') }}">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-nom">Nom du scénario</label><input class="fr-input" id="cs-nom" name="nom" required></div></div>
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="cs-traj">Trajectoire</label>
+          <select class="fr-select" id="cs-traj" name="trajectoire"><option value="">Aucune</option>{% for t in FU.traj.lignes %}<option value="{{ t.rid }}">{{ t.code }} · {{ t.nom }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-desc">Description</label><textarea class="fr-input" rows="2" id="cs-desc" name="description"></textarea></div></div>
+        <div class="fr-col-12"><fieldset class="fr-fieldset fr-mb-0"><legend class="fr-fieldset__legend fr-text--regular">Actions (paramètres par défaut, à régler à l'étape suivante)</legend>
+          <div class="actions-cocher">{% for l in leviers %}<div class="fr-checkbox-group fr-checkbox-group--sm"><input type="checkbox" id="cs-{{ l.id }}" name="on_{{ l.id }}" value="1"><label class="fr-label" for="cs-{{ l.id }}">{{ l.libelle }}</label></div>{% endfor %}</div></fieldset></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="cs-hyp">Hypothèses particulières <span class="fr-hint-text">ce qui distingue ce scénario des hypothèses communes (prix, volume, adoption…)</span></label>
+          <textarea class="fr-input" rows="2" id="cs-hyp" name="hypotheses_particulieres"></textarea></div></div>
+      </div>
+      <button class="fr-btn fr-mt-1w fr-icon-add-line fr-btn--icon-left">Créer et régler les paramètres</button>
+    </form>
+    {% endcall %}{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- composition du programme #}
+  <section class="fr-mb-4w" aria-labelledby="t-composition" id="t-composition">
+    <h2 class="fr-h4 fr-mb-1v" id="t-compo-titre">Composition du programme</h2>
+    <p class="fr-text--sm">Pour chaque scénario : conditions de réalisation, calendrier, répartition de l'investissement et dépendances entre actions.
+      L'investissement et l'aide publique sont calculés par TERRITEAU ; conditions, calendrier et dépendances sont <strong>descriptifs</strong> et ne changent pas le calcul
+      (le rythme de mise en œuvre se règle avec le paramètre « déploiement » de chaque action).</p>
+    {% for c in FU.composition %}
+    {% call m.depliant(c.sc.id ~ " · " ~ c.sc.nom, c.lignes|length ~ " actions", id="comp-" ~ c.sc.id) %}
+    <form method="post" action="{{ url_for('maj_composition', sid=c.sc.id) }}">
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Composition du programme {{ c.sc.nom }}</caption>
+      <thead><tr><th>Action</th><th>Conditions de réalisation</th><th>Début</th><th>Fin</th>
+        <th class="num">Investissement {{ m.source("Coût d'investissement calculé par TERRITEAU à partir des paramètres de l'action (fiches de coûts, à vérifier).", 'Source', 'simulee') }}</th>
+        <th class="num">Aide publique</th><th class="num">Reste à charge</th><th>Porteur</th><th>Dépend de</th></tr></thead>
+      <tbody>{% for l in c.lignes %}<tr>
+        <td><strong>{{ l.nom }}</strong>{% if l.deploiement %}<br><span class="fr-text--xs">déploiement {{ l.deploiement|n(0) }} ans</span>{% endif %}</td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-cond">Conditions</label><textarea class="fr-input fr-input--sm" rows="2" id="{{ c.sc.id }}-{{ l.id }}-cond" name="{{ l.id }}__conditions" {{ dis }}>{{ l.conditions }}</textarea></td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-deb">Début</label><input class="fr-input annee" id="{{ c.sc.id }}-{{ l.id }}-deb" name="{{ l.id }}__debut" inputmode="numeric" value="{{ l.debut or '' }}" {{ dis }}></td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-fin">Fin</label><input class="fr-input annee" id="{{ c.sc.id }}-{{ l.id }}-fin" name="{{ l.id }}__fin" inputmode="numeric" value="{{ l.fin or '' }}" {{ dis }}></td>
+        <td class="num">{{ (l.capex / 1e6)|n(2) ~ ' M€' if l.capex is not none else '–' }}</td>
+        <td class="num">{{ (l.aide / 1e6)|n(2) ~ ' M€' if l.aide is not none else '–' }}{% if l.taux_aide is not none %}<br><span class="fr-text--xs">{{ (l.taux_aide * 100)|n(0) }} %</span>{% endif %}</td>
+        <td class="num">{{ (l.reste / 1e6)|n(2) ~ ' M€' if l.reste is not none else '–' }}</td>
+        <td class="fr-text--sm">{{ l.porteur }}</td>
+        <td><label class="fr-sr-only" for="{{ c.sc.id }}-{{ l.id }}-dep">Dépendances</label><input class="fr-input" id="{{ c.sc.id }}-{{ l.id }}-dep" name="{{ l.id }}__dependances" value="{{ l.dependances }}" {{ dis }}></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm fr-btn--secondary">Enregistrer la composition</button>{% endif %}
+    </form>
+    {% endcall %}
+    {% else %}<p class="fr-text--sm">Aucun scénario avec des actions à composer.</p>{% endfor %}
+  </section>
+
+  {% call m.depliant("Adapter les leviers au territoire", "leviers modélisés, valeurs locales et actions du programme du PTGE", id="d-leviers-locaux") %}
+  {% include "_catalogue_leviers.html" %}
+  {% endcall %}
 
 {# =================================================================== 4. ÉCONOMIQUE ET FINANCIÈRE #}
 {% elif ph.id == 'economique' %}
@@ -486,9 +873,13 @@
       <select class="fr-select" id="eco-focus" name="focus" style="max-width:26rem">{% for sid in choix %}<option value="{{ sid }}" {% if sid == focus %}selected{% endif %}>{{ sid }} {{ T[sid].nom if sid in T else sid }}</option>{% endfor %}</select></div>{% endif %}
     <button class="fr-btn fr-btn--sm fr-mt-1w">Comparer</button>
   </form>
+  <nav class="onglets-eco fr-mb-3w" aria-label="Analyse économique et financière"><ul>
+    {% for o, lib in [('eco', 'Analyse économique'), ('fin', 'Analyse financière'), ('sens', 'Tests de sensibilité')] %}
+    <li><a href="{{ lien_onglet(o) }}" {% if onglet == o and not bloc %}aria-current="page"{% endif %}>{{ lib }}</a></li>{% endfor %}
+  </ul></nav>
 
   {% if not choix %}<p class="fr-text--sm">Aucun scénario avec projet chiffré.</p>
-  {% elif not bloc %}
+  {% elif not bloc and onglet == 'eco' %}
   {# --- vue principale : encadrés de synthèse --- #}
   <p class="fr-text--sm">Différentiels par rapport au scénario sans projet, sur {{ calc.ctx.duree_analyse|n(0) }} ans, actualisés à {{ (calc.ctx.taux_actualisation_collectif*100)|n(1) }} % (société)
     et sur {{ calc.ctx.duree_analyse_privee|n(0) }} ans à {{ (calc.ctx.taux_actualisation_prive*100)|n(0) }} % (irrigants). Cliquez sur un encadré pour le détail.</p>
@@ -499,12 +890,6 @@
       <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set l = T[sid] %}<strong>{{ l.nom }}</strong> : {{ l.van_eco|n(1, True) }} M€{% if l.cas %} (cas {{ l.cas }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
       <div class="graphe-encadre"><canvas data-graph='{{ g_van }}' role="img" aria-label="VAN économique par scénario"></canvas></div>
       <p class="fr-text--xs fr-mb-0">Positive : le scénario crée plus de valeur ajoutée (agriculture et filières) qu'il ne coûte.</p></a></div>
-    {# 2. irrigants #}
-    <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='irrigants') }}">
-      <h3 class="fr-h6 fr-mb-1v">Pour les irrigants <span class="fr-text--xs">VAN financière (FNTA)</span></h3>
-      <p class="fr-text--sm fr-mb-1w">{% for sid in choix %}{% set l = T[sid] %}<strong>{{ l.nom }}</strong> : {{ l.van_privee|n(1, True) }} M€{% if l.aide_eq is not none and l.aide_eq > 0 %}, équilibre à {{ (l.aide_eq*100)|n(0) }} % d'aide{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
-      <div class="graphe-encadre"><canvas data-graph='{{ g_fnta }}' role="img" aria-label="VAN financière des irrigants par scénario"></canvas></div>
-      <p class="fr-text--xs fr-mb-0">Flux de trésorerie des exploitations irrigantes, aides comprises.</p></a></div>
     {# 3. acteurs et types #}
     <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='acteurs') }}">
       <h3 class="fr-h6 fr-mb-1v">Pour chaque acteur et exploitation type</h3>
@@ -523,12 +908,6 @@
       {% if eau_focus %}<p class="fr-text--sm fr-mb-1w"><strong>{{ T[focus].nom }}</strong>, année sèche 1/5 : prélèvements agricoles {{ eau_focus.preleve|n(2, True) }} Mm³, impact net à l'étiage {{ eau_focus.etiage|n(2, True) }} Mm³.</p>{% endif %}
       {% if g_eau %}<div class="graphe-encadre"><canvas data-graph='{{ g_eau }}' role="img" aria-label="Cascade du prélèvement évité par action"></canvas></div>{% endif %}
       <p class="fr-text--xs fr-mb-0">Cascade : prélèvement évité dans le milieu, action par action (année médiane). Le détail présente les sept effets sur l'eau séparément (besoins, prélèvements, consommation nette, restitutions, substitution, stocks, nouveau stockage).</p></a></div>
-    {# 6. sensibilité #}
-    <div class="fr-col-12 fr-col-lg-6"><a class="encadre-eco" href="{{ lien_eco(bloc='sensibilite') }}">
-      <h3 class="fr-h6 fr-mb-1v">Sensibilité et robustesse</h3>
-      <p class="fr-text--sm fr-mb-1w">La VAN de {{ T[focus].nom }} est recalculée en faisant varier une hypothèse à la fois : prix agricoles, énergie et intrants, climat, adaptation spontanée,
-        taux d'actualisation, baisse du volume prélevable, majoration ERC, valorisation du travail familial. Le classement des scénarios change-t-il ?</p>
-      <p class="fr-text--xs fr-mb-0">Calcul à l'ouverture du détail (quelques secondes).</p></a></div>
   </div>
   {% if retenue_focus %}
   <section class="panneau fr-mt-3w"><h3 class="fr-h6 fr-mb-1w">Coût de la retenue de {{ T[focus].nom }} : qui paie ?</h3>
@@ -548,6 +927,79 @@
       pour leur laisser {{ sr.cible_par_expl|n(0) }} € par exploitation et par an : <strong>{% if sr.aide_benefice_cible is not none %}{{ (sr.aide_benefice_cible*100)|n(0) }} %{% else %}plus de 100 %{% endif %}</strong>.
       Aide prévue dans le scénario : {{ (sr.aide_prevue*100)|n(0) }} %.</p>{% endif %}
   </section>{% endif %}
+
+  {% elif onglet == 'fin' %}
+  <section aria-labelledby="t-fin">
+    <h2 id="t-fin" class="fr-h4 fr-mb-1v">Analyse financière : le point de vue des acteurs agricoles</h2>
+    <p class="fr-text--sm">Investissements portés par les exploitants et leurs structures collectives (ASA, gestionnaire de retenue), aides comprises,
+      sur {{ calc.ctx.duree_analyse_privee|n(0) }} ans à {{ (calc.ctx.taux_actualisation_prive*100)|n(0) }} %. Différentiels par rapport au scénario sans projet. {{ m.source(EXPL_ECO.van_privee, "FNTA des irrigants", 'simulee') }}</p>
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Analyse financière par scénario</caption>
+      <thead><tr><th>Scénario</th><th class="num">Investissement</th><th class="num">Subventions</th><th class="num">Reste à charge</th>
+        <th class="num">Variation d'EBE des irrigants {{ m.source("Économies de charges (eau, énergie) et gains ou pertes de production des exploitations irrigantes, €/an, moyenne des années types.", "EBE", 'simulee') }}</th>
+        <th class="num">VAN financière (FNTA)</th><th class="num">TRI {{ m.source(EXPL_ECO.tri_prive, "TRI privé", 'simulee') }}</th><th class="num">Délai de récupération</th>
+        <th>Besoin d'accompagnement {{ m.source(EXPL_ECO.aide_eq, "Aide d'équilibre", 'simulee') }}</th></tr></thead>
+      <tbody>{% for f in FIN %}<tr>
+        <td class="col-scenario"><strong>{{ f.id }}</strong> {{ f.nom }}</td>
+        <td class="num">{{ (f.investissement/1e6)|n(2) ~ ' M€' if f.investissement is not none else '–' }}</td>
+        <td class="num">{{ (f.subventions/1e6)|n(2) ~ ' M€' if f.subventions is not none else '–' }}{% if f.taux_aide is not none %}<br><span class="fr-text--xs">{{ (f.taux_aide*100)|n(0) }} %</span>{% endif %}</td>
+        <td class="num">{{ (f.reste/1e6)|n(2) ~ ' M€' if f.reste is not none else '–' }}</td>
+        <td class="num">{{ (f.delta_ebe/1e3)|n(0, True) ~ ' k€/an' if f.delta_ebe is not none else '–' }}</td>
+        <td class="num">{{ (f.van_privee/1e6)|n(1, True) ~ ' M€' if f.van_privee is not none else '–' }}</td>
+        <td class="num">{{ (f.tri_prive*100)|n(1) ~ ' %' if f.tri_prive is not none else '–' }}</td>
+        <td class="num">{{ f.retour_prive ~ ' ans' if f.retour_prive is not none else 'au-delà de la durée' if f.van_privee is not none else '–' }}</td>
+        <td><span class="fr-badge fr-badge--sm fr-badge--no-icon dep-{{ f.niveau }}">{{ f.niveau|replace('a-qualifier', 'à qualifier') }}</span><br><span class="fr-text--xs">{{ f.besoin }}</span></td>
+      </tr>{% endfor %}</tbody></table></div>
+    <p class="fr-text--xs">Les investissements des collectivités (eau potable) et les aides publiques ne sont pas comptés ici : ils sont dans l'onglet analyse économique (coût public).</p>
+    {% for gr in groupes if gr.grille %}<section class="panneau fr-mb-3w"><h3 class="fr-h6 fr-mb-1w">{{ gr.titre }}</h3>{{ table_grille(gr) }}</section>{% endfor %}
+    <p class="fr-text--sm"><a href="{{ lien_eco(bloc='acteurs') }}">Écart de revenu par exploitation type et par acteur</a></p>
+  </section>
+
+  {% elif onglet == 'sens' %}
+  <section aria-labelledby="t-variante" class="fr-mb-4w">
+    <h2 id="t-variante" class="fr-h4 fr-mb-1v">Tester une variante</h2>
+    <p class="fr-text--sm">Modifiez une ou plusieurs hypothèses, puis comparez les résultats. La variante est enregistrée à part : les hypothèses du PTGE et
+      les résultats des scénarios ne sont pas remplacés.</p>
+    <form method="post" action="{{ url_for('maj_variante_eco') }}" class="panneau">
+      {% for sid in choix %}<input type="hidden" name="sc" value="{{ sid }}">{% endfor %}
+      <div class="fr-grid-row fr-grid-row--gutters">
+      {% for k, lib, nat, bornes in VAR.params %}{% set ini = VAR.initiales[k] %}{% set cur = (VAR.variante.reference or {}).get(k) if nat == 'reference' else (VAR.variante.valeurs or {}).get(k) %}
+        <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+        {% if nat == 'reference' %}<div class="fr-select-group fr-mb-0"><label class="fr-label" for="var-{{ k }}">{{ lib }}</label>
+          <select class="fr-select" id="var-{{ k }}" name="{{ k }}" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for oid, olib in VAR.options[k] %}<option value="{{ oid }}" {% if oid == (cur or ini) %}selected{% endif %}>{{ olib }}{% if oid == ini %} (initiale){% endif %}</option>{% endfor %}</select></div>
+        {% else %}{% set aff = (cur * 100 if nat == 'pct' else cur) if cur is not none else ini %}
+          <div class="fr-input-group fr-mb-0"><label class="fr-label" for="var-{{ k }}">{{ lib }} <span class="fr-hint-text">initiale : {{ ini|n(2) if ini is not none else 'non renseignée' }} ; de {{ bornes[0]|n(0) }} à {{ bornes[1]|n(0) }}</span></label>
+          <input class="fr-input" id="var-{{ k }}" name="{{ k }}" inputmode="decimal" value="{{ aff|n(2) if aff is not none else '' }}" {% if not PEUT_MODIFIER %}disabled{% endif %}></div>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
+      {% if PEUT_MODIFIER %}<div class="boutons-ligne fr-mt-2w">
+        <button class="fr-btn" name="action" value="tester">Tester une variante</button>
+        {% if VAR.comparaison %}<button class="fr-btn fr-btn--secondary" name="action" value="revenir">Revenir aux hypothèses initiales</button>{% endif %}
+      </div>{% endif %}
+    </form>
+    {% if VAR.comparaison %}
+    <h3 class="fr-h6 fr-mt-3w" id="t-comparer">Comparer les résultats</h3>
+    <p class="fr-text--sm">Variante : {{ VAR.resume|join(' ; ') }}.</p>
+    <div class="graphe-detail"><canvas data-graph='{{ VAR.graphe }}' role="img" aria-label="VAN économique : hypothèses initiales et variante"></canvas></div>
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Comparaison hypothèses initiales / variante</caption>
+      <thead><tr><th>Scénario</th><th class="num">VAN économique initiale</th><th class="num">Variante</th><th class="num">Écart</th>
+        <th class="num">VAN financière initiale</th><th class="num">Variante</th><th class="num">Prélèvements évités (Mm³/an) initial → variante</th><th>Le signe de la VAN change ?</th></tr></thead>
+      <tbody>{% for x in VAR.comparaison %}<tr><td><strong>{{ x.id }}</strong> {{ x.nom }}</td>
+        {% for k in ('van_eco', 'van_privee') %}{% set t = x[k] %}<td class="num">{{ (t[0]/1e6)|n(1, True) if t[0] is not none else '–' }}</td><td class="num">{{ (t[1]/1e6)|n(1, True) if t[1] is not none else '–' }}</td>{% if k == 'van_eco' %}<td class="num">{{ (t[2]/1e6)|n(1, True) if t[2] is not none else '–' }}</td>{% endif %}{% endfor %}
+        <td class="num">{{ (x.prel[0]/1e6)|n(2) if x.prel[0] is not none else '–' }} → {{ (x.prel[1]/1e6)|n(2) if x.prel[1] is not none else '–' }}</td>
+        <td>{{ 'oui' if x.signe_change else 'non' }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="fr-text--xs">M€, différentiels par rapport au scénario sans projet calculé avec les mêmes hypothèses. Prélèvements évités : année médiane, non additionnés aux autres effets sur l'eau.</p>
+    {% endif %}
+  </section>
+  <section aria-labelledby="t-sens">
+    <h2 id="t-sens" class="fr-h4 fr-mb-1v">Sensibilité, une hypothèse à la fois</h2>
+    {% if sens %}<p class="fr-text--sm">VAN économique de {{ T[focus].nom }} : {{ (sens[0].centre/1e6)|n(1, True) }} M€ en valeur centrale. Écart à cette valeur quand une seule hypothèse change :</p>
+    <div class="graphe-detail"><canvas data-graph='{{ g_sens }}' role="img" aria-label="Sensibilité de la VAN économique"></canvas></div>
+    <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Sensibilité</caption><thead><tr><th>Hypothèse</th><th class="num">VAN basse (M€)</th><th class="num">VAN haute (M€)</th><th>Le signe change ?</th></tr></thead>
+      <tbody>{% for x in sens %}<tr><td>{{ x.parametre }}</td><td class="num">{{ (x.bas/1e6)|n(1, True) }}</td><td class="num">{{ (x.haut/1e6)|n(1, True) }}</td><td>{{ 'oui' if (x.bas >= 0) != (x.haut >= 0) or (x.bas >= 0) != (x.centre >= 0) else 'non' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    {{ RD.prix_mais(prix, T[focus].nom if focus in T else focus) }}
+    {{ RD.climat(croise, calc.ctx.reference.horizon) }}
+  </section>
 
   {% else %}
   {# --- détail d'un encadré --- #}
@@ -573,17 +1025,6 @@
       filières {{ (d.va_filieres/1e6)|n(2, True) }} M€/an ; effets induits sur le reste de l'économie {{ (d.tertiaire/1e6)|n(2, True) }} M€/an, présentés à part de la VAN.
       {{ m.source("Guide INRAE (2019, p. 70-73 et 79) : la VAN de l'intérêt général porte sur les valeurs ajoutées des exploitations et des filières territorialisées. Les effets sur le reste de l'économie (coefficient 0,24, INSEE 2017) sont donnés à part, car ils ne distinguent pas ce qui reste sur le territoire.", "Pourquoi les filières sont dans la VAN") }}</p>
     {% if g_chron %}<h3 class="fr-h6">Chronique de {{ T[focus].nom }}</h3><div class="graphe-detail"><canvas data-graph='{{ g_chron }}' role="img" aria-label="Flux nets annuels et VAN cumulée"></canvas></div>{% endif %}
-
-  {% elif bloc == 'irrigants' %}
-    <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">VAN financière</caption>
-      <thead><tr><th>Scénario</th><th class="num">VAN financière des irrigants (M€) {{ m.source(EXPL_ECO.van_privee, "FNTA des irrigants") }}</th><th class="num">TRI privé {{ m.source(EXPL_ECO.tri_prive, "TRI privé") }}</th>
-        <th class="num">Retour (ans) {{ m.source(EXPL_ECO.retour, "Délai de retour") }}</th><th class="num">Aide qui équilibre leur FNTA {{ m.source(EXPL_ECO.aide_eq, "Aide d'équilibre") }}</th></tr></thead>
-      <tbody>{% for sid in choix %}{% set l = T[sid] %}
-        <tr><td class="col-scenario"><strong>{{ l.id }}</strong> {{ l.nom }}</td><td class="num">{{ l.van_privee|n(1) }}</td>
-          <td class="num">{% if l.tri_prive is not none %}{{ (l.tri_prive*100)|n(1) }} %{% else %}–{% endif %}</td><td class="num">{{ l.retour_prive if l.retour_prive is not none else '–' }}</td>
-          <td class="num">{% if l.aide_eq is not none %}{{ (l.aide_eq*100)|n(0) }} %{% else %}–{% endif %}</td></tr>
-      {% endfor %}</tbody></table></div>
-    {% for gr in groupes if gr.grille %}<section class="panneau fr-mb-3w"><h3 class="fr-h6 fr-mb-1w">{{ gr.titre }}</h3>{{ table_grille(gr) }}</section>{% endfor %}
 
   {% elif bloc == 'acteurs' %}
     <div class="fr-table tableau-compact"><table><caption>Écart de revenu par exploitation type (€ par exploitation et par an)</caption>
@@ -620,18 +1061,102 @@
     {% if hydro %}{{ RD.hydrologie(hydro, T, g_deficit) }}{% endif %}
     <p class="fr-text--xs">Bilan de volumes : TERRITEAU n'a pas de modèle hydrologique ; le déficit au point nodal est déduit du bilan du livrable (PGE, HMUC) et des prélèvements évités.</p>
 
-  {% elif bloc == 'sensibilite' %}
-    {% if sens %}<p class="fr-text--sm">VAN économique de {{ T[focus].nom }} : {{ (sens[0].centre/1e6)|n(1, True) }} M€ en valeur centrale. Écart à cette valeur quand une seule hypothèse change :</p>
-    <div class="graphe-detail"><canvas data-graph='{{ g_sens }}' role="img" aria-label="Sensibilité de la VAN économique"></canvas></div>
-    <div class="fr-table tableau-compact"><table><caption class="fr-sr-only">Sensibilité</caption><thead><tr><th>Hypothèse</th><th class="num">VAN basse (M€)</th><th class="num">VAN haute (M€)</th><th>Le signe change ?</th></tr></thead>
-      <tbody>{% for x in sens %}<tr><td>{{ x.parametre }}</td><td class="num">{{ (x.bas/1e6)|n(1, True) }}</td><td class="num">{{ (x.haut/1e6)|n(1, True) }}</td><td>{{ 'oui' if (x.bas >= 0) != (x.haut >= 0) or (x.bas >= 0) != (x.centre >= 0) else 'non' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
   {% endif %}
-    {{ RD.prix_mais(prix, T[focus].nom if focus in T else focus) }}
-    {{ RD.climat(croise, calc.ctx.reference.horizon) }}
   {% endif %}
 
 {# =================================================================== 5. AUTRES EFFETS #}
 {% elif ph.id == 'autres_effets' %}
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
+  {# ---------------------------------------------------------------- AMC des actions (29/12/2026) #}
+  <section class="fr-mb-4w" aria-labelledby="t-indicateurs">
+    <h2 id="t-indicateurs" class="fr-h4 fr-mb-1v">Indicateurs de l'analyse multicritère</h2>
+    <p class="fr-text--sm">Quatre catégories, seize indicateurs proposés (libellés rédigés par TERRITEAU d'après le guide INRAE, à relire), auxquels le PTGE ajoute les siens.
+      Un indicateur désactivé sort de l'analyse sans être supprimé.</p>
+    {% set l = AMC.inds.lieu %}{% set table = 'Indicateurs_AMC' %}{% include "_lieu_saisie.html" %}
+    <div class="amc-categories">
+      {% for cat, liste in AMC.inds.par_categorie %}
+      <div class="amc-cat"><h3 class="fr-h6 fr-mb-1v">{{ cat|capitalize }}</h3>
+        <ul class="fr-text--sm">{% for i in liste %}<li class="{{ '' if i.actif else 'inactif' }}"><strong>{{ i.code }}</strong> {{ i.nom }} {{ m.source(i.description ~ (' Unité : ' ~ i.unite ~ '.' if i.unite else '') ~ ' Origine : ' ~ i.origine ~ '.', i.nom, 'estimee') }}
+          {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_indicateur_amc') }}" class="form-ligne"><input type="hidden" name="code" value="{{ i.code }}">
+            <input type="hidden" name="action" value="{{ 'desactiver' if i.actif else 'activer' }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline lien-discret">{{ 'désactiver' if i.actif else 'réactiver' }}</button></form>{% endif %}</li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Ajouter un indicateur", "nom, catégorie, description, unité", id="d-ajout-ind") %}
+    <form method="post" action="{{ url_for('maj_indicateur_amc') }}"><input type="hidden" name="action" value="ajouter">
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-nom">Nom</label><input class="fr-input" id="ai-nom" name="nom" required></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group fr-mb-0"><label class="fr-label" for="ai-cat">Catégorie</label><select class="fr-select" id="ai-cat" name="categorie">{% for c in AMC.categories %}<option>{{ c }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-u">Unité</label><input class="fr-input" id="ai-u" name="unite" placeholder="m³, €, qualitatif…"></div></div>
+        <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="ai-d">Description</label><textarea class="fr-input" rows="2" id="ai-d" name="description"></textarea></div></div>
+      </div><button class="fr-btn fr-btn--sm fr-mt-1w">Ajouter</button></form>
+    {% endcall %}{% endif %}
+  </section>
+
+  <section class="fr-mb-4w" aria-labelledby="t-notes" id="s-notes">
+    <h2 id="t-notes" class="fr-h4 fr-mb-1v">Effet de chaque action sur chaque indicateur</h2>
+    <p class="fr-text--sm">Note de −2 (très défavorable) à +2 (très favorable), à fixer avec les acteurs ; une case vide reste <em>non évaluée</em> et n'entre dans aucune moyenne.
+      Aucune note n'est proposée par TERRITEAU. {{ AMC.n_notes }} notes sur {{ AMC.n_cases }} cases.</p>
+    {% set l = 'grist' if AMC.inds.lieu == 'grist' else 'local' %}{% set table = 'Effets_AMC' %}{% include "_lieu_saisie.html" %}
+    {% for lid, lib in AMC.leviers %}{% set nl = AMC.notes.get(lid, {}) %}
+    {% call m.depliant(lib, (nl|length) ~ " / " ~ (AMC.actifs|length) ~ " indicateurs notés", id="notes-" ~ lid) %}
+    <form method="post" action="{{ url_for('maj_notes_amc', lid=lid) }}">
+      <div class="notes-grille">{% for i in AMC.actifs %}{% set v = (nl.get(i.code) or {}).get('note') %}
+        <div class="fr-select-group fr-mb-0"><label class="fr-label fr-text--sm" for="n-{{ lid }}-{{ i.code }}">{{ i.code }} {{ i.nom }}</label>
+          <select class="fr-select fr-select--sm note-{{ v|int if v is not none else 'vide' }}" id="n-{{ lid }}-{{ i.code }}" name="n_{{ i.code }}" {{ dis }}><option value="">non évaluée</option>
+            {% for x, xl in AMC.echelle %}<option value="{{ x }}" {% if v is not none and v|int == x %}selected{% endif %}>{{ '%+d'|format(x) if x else '0' }} {{ xl }}</option>{% endfor %}</select></div>{% endfor %}</div>
+      <div class="fr-input-group fr-mt-1w fr-mb-1w"><label class="fr-label" for="j-{{ lid }}">Justification (sources, atelier, avis d'expert)</label><input class="fr-input" id="j-{{ lid }}" name="justification" {{ dis }}></div>
+      {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm">Enregistrer les notes</button>{% endif %}
+    </form>
+    {% endcall %}
+    {% else %}<p class="fr-text--sm">Aucun scénario avec des actions.</p>{% endfor %}
+  </section>
+
+  {% if AMC.scen %}
+  <section class="fr-mb-4w" aria-labelledby="t-matrice-amc">
+    <h2 id="t-matrice-amc" class="fr-h4 fr-mb-1v">Matrice des scénarios</h2>
+    <p class="fr-text--sm">Moyenne des notes des actions de chaque scénario, par indicateur.</p>
+    <div class="fr-table fr-table--sm fr-table--no-caption amc-matrice"><table><caption>Matrice multicritère des scénarios</caption>
+      <thead><tr><th>Indicateur</th>{% for s in AMC.scen %}<th class="num">{{ s.id }} {{ s.nom }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for cat in AMC.categories %}{% set li = AMC.actifs|selectattr('categorie', 'equalto', cat)|list %}{% if li %}
+        <tr class="ligne-cat"><th colspan="{{ AMC.scen|length + 1 }}">{{ cat|capitalize }}</th></tr>
+        {% for i in li %}<tr><td>{{ i.code }} {{ i.nom }}</td>{% for s in AMC.scen %}{% set v = AMC.profils[s.id][i.code] %}
+          <td class="num {{ 'amc-pos' if v is not none and v > 0 else 'amc-neg' if v is not none and v < 0 else '' }}">{{ v|n(1, True) if v is not none else '–' }}</td>{% endfor %}</tr>{% endfor %}
+      {% endif %}{% endfor %}</tbody></table></div>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-6"><h3 class="fr-h6">Profil par catégorie</h3>
+        {% if AMC.n_notes %}<div class="graphe-detail"><canvas data-graph='{{ AMC.radar }}' role="img" aria-label="Profil multicritère des scénarios par catégorie"></canvas></div>
+        {% else %}<p class="fr-text--sm"><span class="a-renseigner">Pas encore de note</span> : le radar s'affiche dès que des actions sont notées.</p>{% endif %}</div>
+      <div class="fr-col-12 fr-col-md-6"><h3 class="fr-h6">Effets positifs, négatifs et arbitrages</h3>
+        {% for x in AMC.effets %}<div class="fr-mb-2w"><p class="fr-text--sm fr-text--bold fr-mb-0">{{ x.id }} {{ x.nom }} <span class="fr-text--xs">({{ x.evalues }} indicateurs évalués)</span></p>
+          {% if x.positifs %}<p class="fr-text--xs fr-mb-0 amc-pos-txt">+ {% for n, v in x.positifs %}{{ n }} ({{ v|n(1, True) }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% if x.negatifs %}<p class="fr-text--xs fr-mb-0 amc-neg-txt">− {% for n, v in x.negatifs %}{{ n }} ({{ v|n(1, True) }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+          {% if x.arbitrages %}<p class="fr-text--xs fr-mb-0">Arbitrages : {{ x.arbitrages|join(' ; ') }}</p>{% endif %}
+          {% if not x.evalues %}<p class="fr-text--xs fr-mb-0">Non évalué.</p>{% endif %}</div>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section class="fr-mb-4w" aria-labelledby="t-ponderation">
+    <h2 id="t-ponderation" class="fr-h4 fr-mb-1v">Pondération par les acteurs <span class="fr-text--sm fr-text--regular">(facultatif)</span></h2>
+    <p class="fr-text--sm">Chaque groupe (collège, COPIL…) donne un poids de 0 à 5 à chaque indicateur. Le classement n'utilise que les indicateurs évalués ;
+      la part des poids couverte est indiquée.</p>
+    <div class="fr-grid-row fr-grid-row--gutters">{% for g, cl in AMC.classements %}
+      <div class="fr-col-12 fr-col-md-4"><div class="panneau"><p class="fr-text--bold fr-mb-1v">{{ g }}</p>
+        <ol class="fr-text--sm fr-mb-0">{% for sid, nom, sc, part in cl %}<li>{{ sid }} {{ nom }} : {{ sc|n(2, True) if sc is not none else 'non évalué' }} <span class="fr-text--xs">({{ (part*100)|n(0) }} % des poids)</span></li>{% endfor %}</ol></div></div>{% endfor %}</div>
+    {% if PEUT_MODIFIER %}
+    {% call m.depliant("Saisir la pondération d'un groupe", "poids de 0 à 5 ; une nouvelle saisie remplace la précédente, conservée comme obsolète", id="d-ponderation") %}
+    <form method="post" action="{{ url_for('maj_ponderation_amc') }}">
+      <div class="fr-input-group"><label class="fr-label" for="pg-g">Groupe</label><input class="fr-input" id="pg-g" name="groupe" list="groupes-amc" required placeholder="Collège agricole, COPIL…">
+        <datalist id="groupes-amc">{% for g in AMC.ponderations %}<option value="{{ g }}">{% endfor %}</datalist></div>
+      <div class="notes-grille">{% for i in AMC.actifs %}<div class="fr-input-group fr-mb-0"><label class="fr-label fr-text--sm" for="w-{{ i.code }}">{{ i.code }} {{ i.nom }}</label>
+        <input class="fr-input" id="w-{{ i.code }}" name="w_{{ i.code }}" type="number" min="0" max="5" step="1" value="1"></div>{% endfor %}</div>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Enregistrer la pondération</button></form>
+    {% endcall %}{% endif %}
+  </section>
+  {% endif %}
+
+  <h2 class="fr-h4 fr-mt-4w fr-mb-1v">Critères calculés par TERRITEAU</h2>
+  <p class="fr-text--sm">Effets chiffrés par le modèle (eau, économie, emploi, équité), qui complètent les notes données par les acteurs.</p>
   {% set amc = groupes|selectattr('tableau_amc')|first %}
   <section aria-labelledby="t-criteres">
     <h2 id="t-criteres" class="fr-h4 fr-mb-1v">Les effets de chaque scénario, critère par critère</h2>
@@ -752,6 +1277,47 @@
 
 {# =================================================================== 6. RESTITUTION #}
 {% elif ph.id == 'restitution' %}
+  {# ---------------------------------------------------------------- comparaison côte à côte (29/12/2026) #}
+  <section class="fr-mb-4w" aria-labelledby="t-comparaison">
+    <h2 id="t-comparaison" class="fr-h4 fr-mb-1v">Comparer les scénarios</h2>
+    <form method="get" action="{{ url_for('phase', n=6) }}" class="panneau fr-mb-2w no-print">
+      <fieldset class="fr-fieldset fr-mb-0"><legend class="fr-fieldset__legend fr-text--sm fr-mb-1v">Scénarios à comparer (deux ou plus)</legend>
+        {% for sid in RST.ids %}<div class="fr-fieldset__element fr-fieldset__element--inline"><div class="fr-checkbox-group fr-checkbox-group--sm">
+          <input type="checkbox" id="cmp-{{ sid }}" name="cmp" value="{{ sid }}" {% if sid in RST.choix %}checked{% endif %}><label class="fr-label" for="cmp-{{ sid }}">{{ sid }} {{ (RST.comp.colonnes|selectattr('id', 'equalto', sid)|map(attribute='nom')|first) or sid }}</label></div></div>{% endfor %}
+      </fieldset>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Comparer</button>
+    </form>
+    {% if RST.trop_peu %}<div class="fr-alert fr-alert--info fr-alert--sm fr-mb-2w"><p>Sélectionnez au moins deux scénarios pour une comparaison.</p></div>{% endif %}
+    {% if RST.comp.colonnes %}
+    <p class="fr-text--sm">Écarts au scénario sans projet en {{ e.reference.horizon }}, année médiane, sauf mention. Les prélèvements évités par usage
+      <strong>ne s'additionnent pas</strong> entre eux ni avec les autres effets sur l'eau. {{ m.source("Tous les chiffres sont simulés par TERRITEAU avec les hypothèses du PTGE (étape 3 et Données et hypothèses).", 'Source', 'simulee') }}</p>
+    <div class="fr-table fr-table--sm fr-table--no-caption comparaison"><table><caption>Comparaison des scénarios</caption>
+      <thead><tr><th>Indicateur</th>{% for c in RST.comp.colonnes %}<th class="num">{{ c.id }}<br>{{ c.nom }}</th>{% endfor %}</tr></thead>
+      <tbody>{% set grp = namespace(v='') %}
+      {% for k, lib, u, div, dec, signe, groupe, definition in RST.lignes %}
+        {% if groupe != grp.v %}{% set grp.v = groupe %}<tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">{{ groupe }}</th></tr>{% endif %}
+        <tr><td>{{ lib }} <span class="fr-text--xs">({{ u }})</span> {{ m.source(definition, lib, 'simulee') }}</td>
+          {% for c in RST.comp.colonnes %}{% set v = c[k] %}<td class="num">{{ (v / div)|n(dec, signe) if v is not none else '–' }}</td>{% endfor %}</tr>
+        {% if k == 'surface_irriguee' %}<tr><td class="fr-text--xs">écart au sans projet ({{ RST.comp.surface_ref|n(0) }} ha)</td>{% for c in RST.comp.colonnes %}<td class="num fr-text--xs">{{ c.delta_surface|n(0, True) }} ha</td>{% endfor %}</tr>{% endif %}
+      {% endfor %}
+      {% if RST.amc_cats %}<tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">Analyse multicritère (notes des acteurs, −2 à +2)</th></tr>
+        {% for cat in RST.amc_cats %}<tr><td>{{ cat|capitalize }}</td>{% for c in RST.comp.colonnes %}{% set v = c.amc.get(cat) %}<td class="num">{{ v|n(1, True) if v is not none else 'non évalué' }}</td>{% endfor %}</tr>{% endfor %}{% endif %}
+      <tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">Matrice du guide INRAE</th></tr>
+      <tr><td>Cas</td>{% for c in RST.comp.colonnes %}<td>{% if c.quadrant %}<span class="fr-badge fr-badge--sm fr-badge--{{ CAS_INRAE[c.quadrant.cas][1] }}">{{ c.quadrant.cas }}</span> <span class="fr-text--xs">{{ c.quadrant.libelle }}</span>{% else %}–{% endif %}</td>{% endfor %}</tr>
+      </tbody></table></div>
+
+    <h3 class="fr-h5 fr-mt-3w">Intérêt général et rentabilité privée</h3>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-7">{% if RST.g_matrice %}<div class="graphe-detail"><canvas data-graph='{{ RST.g_matrice }}' role="img" aria-label="Matrice intérêt général et rentabilité privée"></canvas></div>
+        {% else %}<p class="fr-text--sm">Pas de VAN calculée pour les scénarios choisis (programme lu dans un livrable).</p>{% endif %}</div>
+      <div class="fr-col-12 fr-col-md-5"><div class="matrice-inrae">
+        {% for k in ['3', '1', '4', '2'] %}{% set cas = CAS_INRAE[k] %}<div class="mi-case mi-{{ cas[1] }}"><p class="fr-text--xs fr-text--bold fr-mb-1v">Cas {{ k }}</p><p class="fr-text--xs fr-mb-1v">{{ cas[0] }}</p>
+          <p class="fr-text--sm fr-mb-0">{% for c in RST.comp.colonnes if c.quadrant and c.quadrant.cas == k %}<strong>{{ c.id }}</strong>{% if not loop.last %}, {% endif %}{% else %}–{% endfor %}</p></div>{% endfor %}
+      </div>
+      <p class="fr-text--xs fr-mt-1w">En abscisse l'intérêt général (VAN économique), en ordonnée la rentabilité pour les irrigants (VAN financière). Guide INRAE 2019, p. 31-32.</p></div>
+    </div>
+    {% endif %}
+  </section>
   <div class="fr-grid-row fr-grid-row--gutters fr-mb-3w">
     <div class="fr-col-12 fr-col-lg-6"><section class="panneau" style="height:100%">
       <h2 class="fr-h6 fr-mb-1w">Où en est la validation des hypothèses ? {{ m.source("Chaque hypothèse doit dire sa source, sa date et l'instance qui l'a validée (comité technique, COPIL). Ce suivi est repris tel quel dans le rapport.", "Validation des hypothèses") }}</h2>
@@ -814,19 +1380,13 @@
     <ul class="fr-text--sm a-completer fr-mb-0">{% for x in manques %}<li>{{ x }}</li>{% endfor %}</ul>{% endcall %}</div>
   {% endif %}
 
-  <nav class="phase-suivante fr-mt-4w" aria-label="Partie précédente ou suivante">
-    {% if ph.num > 0 %}{% set p = GUIDE.PHASES[ph.num - 1] %}<a class="fr-btn fr-btn--secondary fr-icon-arrow-left-line fr-btn--icon-left" href="{{ url_for('phase', n=p.num) }}">{{ p.num }}. {{ p.titre }}</a>{% else %}<span></span>{% endif %}
-    {% if ph.num < GUIDE.PHASES|length - 1 %}{% set p = GUIDE.PHASES[ph.num + 1] %}<a class="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href="{{ url_for('phase', n=p.num) }}">{{ p.num }}. {{ p.titre }}</a>{% endif %}
-  </nav>
+  {% if ph.rang %}<nav class="phase-suivante fr-mt-4w" aria-label="Étape précédente ou suivante">
+    {% if ph.num > 0 %}{% set p = GUIDE.PHASES[ph.num - 1] %}<a class="fr-btn fr-btn--secondary fr-icon-arrow-left-line fr-btn--icon-left" href="{{ url_for('phase', n=p.num) }}">{{ p.rang }}. {{ p.etape }}</a>{% else %}<span></span>{% endif %}
+    {% if ph.num < GUIDE.PHASES|length - 1 %}{% set p = GUIDE.PHASES[ph.num + 1] %}<a class="fr-btn fr-icon-arrow-right-line fr-btn--icon-right" href="{{ url_for('phase', n=p.num) }}">{{ p.rang }}. {{ p.etape }}</a>{% endif %}
+  </nav>{% endif %}
+  </div></div>
 </div>
 
-{# Ce que demande le guide : en bas, petit, fond gris clair, toute la largeur #}
-{% call m.guide_bas(ph) %}
-  <ul>{% for txt, pages in ph.recommandations %}<li>{{ txt }} <span class="page-guide">{{ pages }}</span></li>{% endfor %}</ul>
-  <p class="fr-mb-1v">Pour aller plus loin dans TERRITEAU :
-    {% for cible, args, lib in ph.rubriques %}{% set a = args.copy() %}{% set ancre = a.pop('_ancre', none) %}<a href="{{ url_for(cible, **a) }}{% if ancre %}#{{ ancre }}{% endif %}">{{ lib }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-  <p class="fr-mb-0">Loubier, Garin, Hassenforder, Lejars (2019), <em>Analyse économique et financière des PTGE à composante agricole</em>, Irstea-Cirad, UMR G-Eau. <a href="{{ url_for('methode') }}">Voir la méthode</a></p>
-{% endcall %}
 {% endblock %}
 
 {% block scripts %}

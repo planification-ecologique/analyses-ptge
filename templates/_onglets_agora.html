@@ -1,0 +1,5 @@
+{# Onglets de l'Agora, comme ceux du Diagnostic (29/12/2026) : les sept étapes et l'espace « Données et hypothèses » #}
+<nav aria-label="Étapes de l'Agora" class="no-print"><ul class="onglets-diagnostic onglets-agora">
+  {% for p in GUIDE.PHASES %}<li><a href="{{ url_for('phase', n=p.num) }}" title="{{ p.etape }} : {{ p.sous_titre }}" {% if phase_num == p.num %}aria-current="page"{% endif %}>{{ p.rang }}. {{ p.onglet }}</a></li>{% endfor %}
+  <li class="onglet-transversal"><a class="fr-icon-database-line" href="{{ url_for('phase', n=7) }}" {% if phase_num == 7 %}aria-current="page"{% endif %}>Données et hypothèses</a></li>
+</ul></nav>

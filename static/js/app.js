@@ -111,6 +111,28 @@
 })();
 // Sommaire « Sur cette page » des parties de l'analyse (refonte lot 4, 28/12/2026) : construit à partir des titres de niveau 2,
 // affiché à partir de trois sections ; ne retire rien de la page.
+// Agora (29/12/2026) : sections de l'étape en cours, dans le menu latéral du déroulement
+document.addEventListener("DOMContentLoaded", function () {
+  var liste = document.querySelector("[data-sommaire-liste]");
+  if (!liste) return;
+  var titres = Array.prototype.filter.call(document.querySelectorAll(".agora-contenu h2"), function (h) {
+    return !h.closest(".fr-accordion") && !h.closest("details") && h.offsetParent !== null;
+  });
+  titres.forEach(function (h, i) {
+    if (!h.id) h.id = "section-" + (i + 1);
+    var copie = h.cloneNode(true);
+    copie.querySelectorAll(".source-goutte, .fr-badge, .fr-sr-only").forEach(function (x) { x.remove(); });
+    var li = document.createElement("li");
+    li.className = "fr-sidemenu__item";
+    var a = document.createElement("a");
+    a.className = "fr-sidemenu__link";
+    a.href = "#" + h.id;
+    a.textContent = copie.textContent.replace(/\s+/g, " ").trim();
+    li.appendChild(a);
+    liste.appendChild(li);
+  });
+  if (!titres.length) liste.remove();
+});
 document.addEventListener("DOMContentLoaded", function () {
   var nav = document.querySelector("[data-sommaire]");
   if (!nav) return;
@@ -136,4 +158,13 @@ document.addEventListener("DOMContentLoaded", function () {
   nav.appendChild(p);
   nav.appendChild(ul);
   nav.hidden = false;
+});
+
+// Copier un lien (Agora, questionnaire prospectif, 29/12/2026)
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-copier]");
+  if (!b || !navigator.clipboard) return;
+  navigator.clipboard.writeText(b.getAttribute("data-copier")).then(function () {
+    var t = b.textContent; b.textContent = "Lien copié"; setTimeout(function () { b.textContent = t; }, 2000);
+  });
 });

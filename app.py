@@ -75,22 +75,24 @@ def referentiel_grist():
 # données. Identifiants de pages stables (renommer une page dans Grist ne change pas son numéro).
 # ---------------------------------------------------------------------------------------------
 PAGES_GRIST = {
-    "accueil": (71, "1. Accueil – Mes PTGE", "tableau de bord du PTGE et liste des choses à faire"),
-    "ptge": (49, "2. Mon PTGE – diagnostic et territoire", "fiche du PTGE, étapes, livrables"),
+    "accueil": (71, "🏠 Accueil – Mon PTGE", "tableau de bord du PTGE et liste des choses à faire"),
+    "ptge": (49, "🗺️ Diagnostic territorial – fiche du PTGE", "fiche du PTGE, étapes, livrables"),
     "territoire": (50, "Territoire", "sous-bassins, communes, masses d'eau, points nodaux"),
-    "volumes": (51, "Volumes d'eau", "volumes prélevés, consommés, restitués, prélevables, avec leur source"),
+    "volumes": (51, "💧 Ressource et volumes", "volumes prélevés, consommés, restitués, prélevables, avec leur source"),
     "bilans": (63, "Bilans hydrologiques", "bilans aux points nodaux"),
-    "economie": (52, "Économie agricole", "exploitations types, assolements, filières, infrastructures"),
-    "hypotheses": (53, "Hypothèses et leviers locaux", "hypothèses locales et valeurs des leviers"),
-    "annuaire": (73, "Annuaire des organismes", "organismes du territoire et financeurs"),
-    "scenarios": (54, "3. Scénarios et résultats", "scénarios enregistrés et comparaison de leurs résultats"),
-    "seances": (55, "Séances, décisions et engagements", "séances, propositions, engagements, décisions des instances"),
-    "programme": (64, "4. Programme d'actions et suivi", "actions, plans de financement, indicateurs de suivi"),
-    "references": (76, "5. Références nationales et ressources", "sources, leviers, hypothèses et références nationales"),
+    "economie": (52, "🌾 Agriculture", "exploitations types, assolements, filières, infrastructures"),
+    "hypotheses": (53, "🧩 Construction des scénarios – hypothèses et leviers locaux", "hypothèses locales et valeurs des leviers"),
+    "annuaire": (73, "📇 Annuaire des organismes", "organismes du territoire et financeurs"),
+    "scenarios": (54, "📈 Scénarios, résultats et comparaison", "scénarios enregistrés et comparaison de leurs résultats"),
+    "seances": (55, "🤝 Concertation – séances, propositions, décisions", "séances, propositions, engagements, décisions des instances"),
+    "programme": (64, "✅ Programme d'actions et suivi", "actions, plans de financement, indicateurs de suivi"),
+    "prospective": (78, "🎯 Prospective et objectifs", "enjeux, objectifs, réponses au questionnaire, trajectoires"),
+    "amc": (79, "⚖️ Analyse multicritère (AMC)", "indicateurs, notes des actions et pondérations"),
+    "references": (76, "📚 Références nationales et ressources", "sources, leviers, hypothèses et références nationales"),
 }
 _PAGE_ECRAN = {"diagnostic:ressource": "bilans", "diagnostic:usages": "volumes", "diagnostic:territoire": "territoire",
-               "diagnostic": "ptge", "accueil": "accueil", "phase:0": "ptge", "phase:1": "economie", "phase:2": "hypotheses",
-               "phase:3": "scenarios", "phase:4": "scenarios", "phase:5": "scenarios", "phase:6": "seances",
+               "diagnostic": "ptge", "accueil": "accueil", "phase:0": "annuaire", "phase:1": "economie", "phase:2": "hypotheses",
+               "phase:3": "prospective", "phase:4": "scenarios", "phase:5": "amc", "phase:6": "seances", "phase:7": "hypotheses",
                "examen_scenario": "scenarios", "construire_scenario": "scenarios", "scenarios": "scenarios", "leviers": "hypotheses",
                "seance": "seances", "registre": "seances", "preparer": "seances", "animation": "seances", "atelier_gestion": "seances",
                "donnees": "volumes", "expertise": "volumes", "repartition": "hypotheses", "outils": "references",
@@ -739,6 +741,37 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
 GI.LECTEUR_GRIST = lignes_grist_ptge
 
 
+def grist_ptge(table: str, ajout: dict = None, modifier: tuple = None):
+    """Écriture d'une ligne territoriale (29/12/2026) : ajout (rattaché au PTGE courant, « à vérifier ») ou modification
+    (id, champs) d'une ligne de ce PTGE. None : PTGE non relié ou Grist injoignable (l'appelant enregistre en local) ;
+    False : Grist a refusé (règle d'accès, ligne validée…), rien n'est enregistré ailleurs ; True : enregistré."""
+    from referentiel_grist import schema as SCH
+    code = _code_ptge()
+    if not (code and Grist.disponible()):
+        return None
+    try:
+        cl = Grist()
+        pid = _id_ptge_grist(cl, code)
+        if not pid:
+            return None
+        cols = {c.id for c in SCH.TABLES[table].cols} if table in SCH.TABLES else set()
+        meta = {k: v for k, v in (("Auteur", "TERRITEAU (animateur)"), ("Date_maj", time.time())) if k in cols}
+        if ajout is not None:
+            cl.ajouter(table, [dict(ajout, PTGE=pid, Statut_validation="à vérifier", **meta)])
+        if modifier is not None:
+            ident, champs = modifier
+            r = cl.lire(table, {"id": [ident]})
+            if not r or r[0].get("PTGE") != pid:
+                return False
+            cl.modifier(table, [dict(champs, id=ident, **meta)])
+    except ErreurGrist:
+        return False
+    except (LookupError, OSError, KeyError):
+        return None
+    _LIGNES_GRIST.pop((table, code), None)
+    return True
+
+
 def reporter_registres_grist(e: dict, entree: dict) -> None:
     """D2 (28/12/2026) : séances, propositions, contestations et journal de l'Animation écrits dans le référentiel Grist
     (tables Seances, Propositions, Contestations, Journal), pour le PTGE courant. Sans code PTGE (gabarit fictif) ou
@@ -834,7 +867,7 @@ def contexte_global():
             "FILIERES": lambda e_: GI.filieres_ptge(D(), e_), "NON_MARCHANDS": __import__("moteur.catalogue", fromlist=["x"]).NON_MARCHANDS}
 
 
-def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="", legende=True, ratio=2.2, extra=None):
+def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="", legende=True, ratio=2.2, extra=None, zero=False):
     """Configuration Chart.js sérialisée (lue par static/js/app.js)."""
     cfg = {"type": type_, "data": {"labels": labels, "datasets": datasets},
            "options": {"responsive": True, "maintainAspectRatio": True, "aspectRatio": ratio,
@@ -843,6 +876,8 @@ def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="
                        "scales": {} if type_ in ("pie", "doughnut", "radar") else {
                            "x": {"stacked": empile, "grid": {"display": not horizontal}},
                            "y": {"stacked": empile, "title": {"display": bool(titre_y), "text": titre_y}}}}}
+    if zero and cfg["options"]["scales"]:   # barres : l'axe des valeurs part de zéro
+        cfg["options"]["scales"]["x" if horizontal else "y"]["beginAtZero"] = True
     if extra:
         cfg["options"].update(extra)
     return json.dumps(cfg, ensure_ascii=False)
@@ -1668,11 +1703,11 @@ def _familles_scenarios(e) -> list:
     return [("Référence (statu quo)", "ce qui se passe sans PTGE : climat, volume prélevable réduit, adaptation spontanée",
              [s for s in sc if s["id"] == "S0"]),
             ("Construits automatiquement", "trois scénarios contrastés proposés par TERRITEAU",
-             [s for s in sc if s["id"] != "S0" and s.get("origine") == "boussole" and not s.get("cree_atelier")]),
+             [s for s in sc if s["id"] != "S0" and s.get("origine") == "boussole" and not s.get("cree_atelier") and not s.get("cree_ptge")]),
             ("Plan d'actions du PTGE", "programme adopté, lu dans les livrables puis dans Grist",
              [s for s in sc if s.get("origine") == "programme"]),
-            ("Créés en atelier", "construits dans Animation, enregistrés dans Grist, examinés dans Analyse",
-             [s for s in sc if s.get("origine") == "agora" or s.get("cree_atelier")])]
+            ("Créés par le PTGE", "construits en atelier ou dans l'Agora, enregistrés dans Grist",
+             [s for s in sc if s.get("origine") == "agora" or s.get("cree_atelier") or s.get("cree_ptge")])]
 
 
 @app.route("/animation/scenario", methods=["GET", "POST"])
@@ -2291,9 +2326,55 @@ def typologie():
 
 @app.route("/analyse/hypotheses")
 def hypotheses():
-    """Ancienne page hypothèses : elles sont dans 2. Sans projet (page en double supprimée le 28/12/2026)."""
+    """Ancienne page hypothèses : elles sont dans l'espace « Données et hypothèses » de l'Agora (29/12/2026)."""
     m = request.args.get("message")
-    return redirect(url_for("phase", n=2, message=m) if m else url_for("phase", n=2))
+    return redirect(url_for("phase", n=7, message=m) if m else url_for("phase", n=7))
+
+
+_TRAJ_SP: dict = {}
+
+
+def trajectoire_sans_projet(e: dict) -> dict:
+    """Agora, étape 3 (29/12/2026) : le scénario sans projet de l'année zéro à l'horizon (2025, 2030, 2040, 2050), avec les
+    hypothèses de la référence. Graphiques : besoin des cultures, prélèvement d'irrigation, VA agricole, VA des filières ;
+    prélèvements par usage et prélèvement agricole par sous-bassin, aujourd'hui et à l'horizon. Tout est simulé par TERRITEAU."""
+    yrs = [2025, 2030, 2040, 2050]
+    cle = json.dumps([D().get("id"), e.get("reference"), e.get("valeurs"), [(t["id"], t["nombre"]) for t in D()["types"]]], sort_keys=True, default=str)
+    if cle not in _TRAJ_SP:
+        ctx = S.contexte(D(), e.get("valeurs"), e["reference"])
+        pts = []
+        for y in yrs:
+            r = S.simuler(ctx, {"id": "S0", "leviers": {}}, horizon=str(y))
+            hy = r["annees"]["mediane"]["hydro"]
+            pts.append({"besoin": r["esp"]["besoin_v95"], "preleve": r["esp"]["preleve_agri"], "va": r["esp"]["va"], "va_fil": r["esp"]["va_filieres"],
+                        "aep": hy.get("aep") or 0, "ind": hy.get("industrie") or 0, "irr_med": hy.get("preleve_agri") or 0,
+                        "sb": {k: (v["nom"], v["preleve"]) for k, v in r["annees"]["mediane"]["sous_bassins"].items()}})
+        if len(_TRAJ_SP) > 30:
+            _TRAJ_SP.clear()
+        _TRAJ_SP[cle] = pts
+    pts = _TRAJ_SP[cle]
+    lab = [str(y) for y in yrs]
+    hz = e["reference"].get("horizon", "2050")
+    fin = pts[yrs.index(int(hz))] if int(hz) in yrs else pts[-1]
+
+    def ligne(k, titre, coul, div=1e6):
+        return graphique("line", lab, [{"label": titre, "data": [round(p[k] / div, 2) for p in pts], "borderColor": coul, "backgroundColor": coul, "tension": 0.2}],
+                         titre_y=titre, legende=False, ratio=1.5)
+    sbs = list(pts[0]["sb"])
+    return {
+        "besoin": ligne("besoin", "Mm³/an", "#18753C"), "preleve": ligne("preleve", "Mm³/an", "#000091"),
+        "va": ligne("va", "M€/an", "#C3992A"), "va_fil": ligne("va_fil", "M€/an", "#A558A0"),
+        "usages": graphique("bar", ["Aujourd'hui (2025)", f"Sans projet {hz}"], [
+            {"label": "Irrigation", "data": [round(pts[0]["irr_med"] / 1e6, 2), round(fin["irr_med"] / 1e6, 2)], "backgroundColor": "#18753C"},
+            {"label": "Eau potable", "data": [round(pts[0]["aep"] / 1e6, 2), round(fin["aep"] / 1e6, 2)], "backgroundColor": "#000091"},
+            {"label": "Industrie", "data": [round(pts[0]["ind"] / 1e6, 2), round(fin["ind"] / 1e6, 2)], "backgroundColor": "#C3992A"}],
+            empile=True, titre_y="Mm³ prélevés (année médiane)", ratio=1.3, zero=True),
+        "sous_bassins": graphique("bar", [pts[0]["sb"][k][0].split(" (")[0] for k in sbs], [
+            {"label": "Aujourd'hui (2025)", "data": [round(pts[0]["sb"][k][1] / 1e6, 2) for k in sbs], "backgroundColor": "#929292"},
+            {"label": f"Sans projet {hz}", "data": [round(fin["sb"].get(k, ("", 0))[1] / 1e6, 2) for k in sbs], "backgroundColor": "#000091"}],
+            titre_y="Mm³ prélevés pour l'irrigation", ratio=1.3, zero=True),
+        "horizon": hz,
+    }
 
 
 def graphe_trajectoires(e):
@@ -2334,7 +2415,7 @@ def _apres_ecriture_grist(cle_jeton: str, res: dict, valeurs: dict = None, levie
 def maj_hypothese():
     e = etat()
     suite = request.form.get("suite")
-    page = (lambda **kw: _suite_sure(suite) + ("?message=" + quote(kw["message"]) if kw.get("message") else "")) if suite else (lambda **kw: url_for("phase", n=2, **kw))
+    page = (lambda **kw: _suite_sure(suite) + ("?message=" + quote(kw["message"]) if kw.get("message") else "")) if suite else (lambda **kw: url_for("phase", n=7, **kw))
     cle = request.form["cle"]
     lien = lien_grist()
     if lien:
@@ -2380,6 +2461,9 @@ def maj_reference():
     for k in ("climat", "marche", "intrants", "adaptation", "structures", "horizon", "regle", "cadre", "allocation"):
         if request.form.get(k):
             e["reference"][k] = request.form[k]
+    az = request.form.get("annee_zero", "").strip()   # 29/12/2026 : l'année zéro se règle aussi à l'étape 3
+    if az.isdigit() and 2020 <= int(az) <= 2045:
+        e["reference"]["annee_zero"] = int(az)
     E.enregistrer(e, "Paramètres de la référence modifiés")
     return redirect(_suite_sure(request.form["suite"]) if request.form.get("suite") else url_for("phase", n=2))
 
@@ -2404,7 +2488,7 @@ def maj_scenario():
         E.enregistrer(e, f"Scénario {sid} supprimé")
         return redirect(url_for("scenarios"))
     if not sc:
-        sc = {"id": sid, "origine": "boussole", "statut": "propose", "leviers": {}}
+        sc = {"id": sid, "origine": "boussole", "statut": "propose", "leviers": {}, "cree_ptge": True}
         e["scenarios"].append(sc)
     sc["nom"] = request.form.get("nom") or sid
     sc["description"] = request.form.get("description", "")
@@ -2462,10 +2546,525 @@ def maj_cadrage():
     az = request.form.get("annee_zero", "").strip()
     if az.isdigit() and 2020 <= int(az) <= 2045:
         e["reference"]["annee_zero"] = int(az)
-    ce = request.form.get("cout_etude", "").replace(" ", "").replace(",", ".")
-    e["cout_etude"] = float(ce) if ce else None
+    if "cout_etude" in request.form:
+        ce = request.form.get("cout_etude", "").replace(" ", "").replace(",", ".")
+        e["cout_etude"] = float(ce) if ce else None
     E.enregistrer(e, f"Cadrage : année zéro {e['reference'].get('annee_zero', S.ANNEE_DEBUT_ANALYSE)}, coût de l'étude {e['cout_etude'] or 'non renseigné'}", auteur())
     return redirect(url_for("phase", n=0))
+
+
+# ------------------------------------------------------------------------------------------- Agora, étape 1 : cadrage (29/12/2026)
+def _cadrage_local(e: dict, cle: str) -> list:
+    e.setdefault("cadrage", {})
+    return e["cadrage"].setdefault(cle, [])
+
+
+def _retour_cadrage(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=0, message=message or None, _anchor=ancre))
+
+
+REFUS_GRIST = "Grist a refusé l'enregistrement (droits du compte ou ligne validée, qui se remplace par une nouvelle version) : rien n'a été modifié."
+
+
+@app.post("/analyse/cadrage/acteur")
+def maj_acteur():
+    """Acteurs concernés : ajouter, modifier, désactiver ou réactiver, importer une famille de l'annuaire national."""
+    from moteur import cadrage as CA, boite_outils as BO
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    if act == "importer":
+        x = next((y for y in CA.annuaire_proposable(BO.ANNUAIRE) if y["cle"] == request.form.get("cle")), None)
+        if not x:
+            return _retour_cadrage("t-acteurs")
+        a = {"organisme": x["organisme"], "categorie": x["categorie"], "usage": "", "territoire": "", "role": x["role"],
+             "source": "Annuaire national TERRITEAU (famille d'organismes) : nom exact de la structure à préciser", "actif": True}
+    elif act in ("desactiver", "reactiver"):
+        a = {"actif": act == "reactiver"}
+    else:
+        a = CA.acteur_depuis_formulaire(request.form)
+        if not a["organisme"]:
+            return _retour_cadrage("t-acteurs", "Indiquez le nom de la structure.")
+    if rid.startswith("g") and rid[1:].isdigit():
+        champs = {"Actif": a["actif"]} if act in ("desactiver", "reactiver") else CA.acteur_vers_grist(a)
+        ok = grist_ptge("Acteurs_locaux", modifier=(int(rid[1:]), champs))
+    elif act in ("ajouter", "importer"):
+        ok = grist_ptge("Acteurs_locaux", ajout=CA.acteur_vers_grist(a))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_cadrage("t-acteurs", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _cadrage_local(e, "acteurs")
+        if rid.isdigit() and int(rid) < len(loc):
+            loc[int(rid)].update(a)
+        elif act in ("ajouter", "importer"):
+            loc.append(a)
+        E.enregistrer(e, f"Cadrage : acteur {a.get('organisme') or rid} ({act})", auteur())
+    return _retour_cadrage("t-acteurs")
+
+
+@app.post("/analyse/cadrage/objectif")
+def maj_objectif():
+    """Objectifs du PTGE : retenir un objectif proposé, ajouter, modifier ou retirer (« obsolète », jamais supprimé)."""
+    from moteur import cadrage as CA
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    if act == "retenir" and rid.startswith("d") and rid[1:].isdigit() and int(rid[1:]) < len(CA.OBJECTIFS_DEFAUT):
+        t, ind = CA.OBJECTIFS_DEFAUT[int(rid[1:])]
+        o = {"intitule": t, "description": "", "indicateur": ind, "unite": "", "valeur_initiale": None, "cible": None, "echeance": None,
+             "retenu": True, "ordre": int(rid[1:]) + 1}
+        rid = ""
+        act = "ajouter"
+    elif act == "retirer":
+        o = {"statut": "obsolète"}
+    else:
+        o = CA.objectif_depuis_formulaire(request.form)
+        if not o["intitule"]:
+            return _retour_cadrage("t-objectifs", "Indiquez l'intitulé de l'objectif.")
+    if rid.startswith("g") and rid[1:].isdigit():
+        champs = {"Statut_validation": "obsolète"} if act == "retirer" else CA.objectif_vers_grist(o)
+        ok = grist_ptge("Objectifs_PTGE", modifier=(int(rid[1:]), champs))
+    elif act == "ajouter":
+        ok = grist_ptge("Objectifs_PTGE", ajout=dict(CA.objectif_vers_grist(o), Ordre=o.get("ordre") or 50))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_cadrage("t-objectifs", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _cadrage_local(e, "objectifs")
+        if rid.isdigit() and int(rid) < len(loc):
+            loc[int(rid)].update(o)
+        elif act == "ajouter":
+            loc.append(dict(o, statut="à vérifier"))
+        E.enregistrer(e, f"Cadrage : objectif {o.get('intitule') or rid} ({act})", auteur())
+    return _retour_cadrage("t-objectifs")
+
+
+@app.post("/analyse/cadrage/enjeux")
+def maj_enjeux():
+    """Enjeux prioritaires : retenus, rang facultatif, justification. Le registre local est recopié dans Grist à la première
+    saisie si le PTGE y est relié (lignes « à vérifier », source reprise)."""
+    from moteur import cadrage as CA
+    e = etat()
+    en = CA.enjeux(lignes_grist_ptge("Enjeux"), e)
+    modifs = CA.lire_priorites(request.form, en["liste"])
+    refus = 0
+    for x in modifs:
+        champs = {"Retenu": x["retenu"], "Priorite": x["priorite"], "Justification": x["justification"]}
+        if en["lieu"] == "grist":
+            ok = grist_ptge("Enjeux", modifier=(int(x["rid"][1:]), champs))
+        else:
+            ok = grist_ptge("Enjeux", ajout=dict(champs, Code=x["code"], Libelle=x["libelle"], Description=x.get("source") or x["description"]))
+        if ok is False:
+            refus += 1
+        if ok is None or (ok and en["lieu"] != "grist"):
+            loc = e.get("enjeux") or []
+            if x["rid"].isdigit() and int(x["rid"]) < len(loc):
+                loc[int(x["rid"])].update(retenu=x["retenu"], priorite=x["priorite"], justification=x["justification"])
+    if modifs:
+        E.enregistrer(e, f"Cadrage : {len(modifs)} enjeu(x) prioritaire(s) mis à jour", auteur())
+    return _retour_cadrage("t-enjeux", REFUS_GRIST if refus else "")
+
+
+@app.route("/analyse/cadrage/fiche")
+def fiche_cadrage():
+    """Livrable de l'étape 1 : fiche de cadrage imprimable (périmètre, acteurs, objectifs, enjeux prioritaires)."""
+    return render_template("fiche_cadrage.html", page="phase", espace="boussole", **contexte_cadrage(etat()))
+
+
+def contexte_cadrage(e: dict) -> dict:
+    from moteur import cadrage as CA, boite_outils as BO
+    conf = R._lire_perimetre(D().get("id", "")).get("conf") or {}
+    return {"CAD": {"perimetre": CA.perimetre(g.ref, conf.get("sources") or []),
+                    "acteurs": CA.acteurs(lignes_grist_ptge("Acteurs_locaux"), e),
+                    "objectifs": CA.objectifs(lignes_grist_ptge("Objectifs_PTGE"), e),
+                    "enjeux": CA.enjeux(lignes_grist_ptge("Enjeux"), e),
+                    "annuaire": CA.annuaire_proposable(BO.ANNUAIRE), "categories": CA.CATEGORIES_ACTEUR,
+                    "date": time.strftime("%d/%m/%Y")}}
+
+
+# ------------------------------------------------------------------------------------------- Agora, étape 2 : état initial (29/12/2026)
+def _ligne_type_grist(tid: str):
+    lg = [r for r in (lignes_grist_ptge("Types_exploitation") or []) if r.get("Code") == tid]
+    return max(lg, key=lambda r: (r.get("Version") or 0, r["id"])) if lg else None
+
+
+@app.post("/analyse/types/<tid>/statut")
+def maj_type_statut(tid):
+    """« Supprimer » un type : statut « non utilisée », la ligne est conservée et le type sort du calcul (arbitrage du
+    29/12/2026). « Réutiliser » le remet « à vérifier ». Grist si le type y est, sinon l'état local."""
+    hors = request.form.get("action") == "non_utilise"
+    r = _ligne_type_grist(tid)
+    ok = grist_ptge("Types_exploitation", modifier=(r["id"], {"Statut_validation": "non utilisée" if hors else "à vérifier"})) if r else None
+    if ok is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-liste-types"))
+    e = etat()
+    nu = [x for x in (e.get("types_non_utilises") or []) if x != tid]
+    if hors and ok is None:
+        nu.append(tid)
+    e["types_non_utilises"] = nu
+    E.enregistrer(e, f"Exploitation type {tid} : {'non utilisée (retirée du calcul)' if hors else 'réutilisée'}", auteur())
+    return redirect(url_for("phase", n=1, message=f"Type {tid} {'retiré du calcul (statut « non utilisée », ligne conservée)' if hors else 'remis dans le calcul'} : les résultats sont recalculés.",
+                            _anchor="t-liste-types"))
+
+
+@app.post("/analyse/types/<tid>/libelle")
+def maj_type_libelle(tid):
+    """Intitulé et description d'un type (sans effet sur le calcul)."""
+    nom, recit = request.form.get("nom", "").strip()[:160], request.form.get("recit", "").strip()[:2000]
+    r = _ligne_type_grist(tid)
+    if r and nom and grist_ptge("Types_exploitation", modifier=(r["id"], {"Nom": nom})) is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-liste-types"))
+    e = etat()
+    lib = dict(e.get("types_libelles") or {})
+    lib[tid] = {k: v for k, v in (("nom", nom), ("recit", recit)) if v}
+    e["types_libelles"] = lib
+    E.enregistrer(e, f"Exploitation type {tid} : intitulé ou description modifié", auteur())
+    return redirect(url_for("phase", n=1, _anchor="t-liste-types"))
+
+
+@app.post("/analyse/etat-initial/ecart")
+def maj_explication_ecart():
+    """Explication de l'écart entre prélèvements simulés et déclarés : hypothèse textuelle du PTGE (Grist) ou état local."""
+    txt = request.form.get("explication", "").strip()[:2000]
+    ok = grist_ptge("Hypotheses", ajout={"Cle": "explication_ecart_prelevements", "Valeur_texte": txt, "Statut_donnee": "locale",
+                                         "Source_detail": "Saisie TERRITEAU (Agora, état initial)", "Version": 1}) if txt else None
+    if ok is False:
+        return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="t-ecart"))
+    e = etat()
+    e["explication_ecart"] = txt
+    E.enregistrer(e, "État initial : explication de l'écart simulé / déclaré", auteur())
+    return redirect(url_for("phase", n=1, _anchor="t-ecart"))
+
+
+# ------------------------------------------------------------------------------------------- Agora, étape 4 : futurs possibles (29/12/2026)
+def _futurs_local(e: dict, cle: str) -> list:
+    return e.setdefault("futurs", {}).setdefault(cle, [])
+
+
+def _retour_futurs(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=3, message=message or None, _anchor=ancre))
+
+
+def _hypothese_texte(cle: str, defaut: str = "") -> str:
+    hg = [r for r in (lignes_grist_ptge("Hypotheses") or []) if r.get("Cle") == cle and r.get("Statut_validation") not in ("obsolète", "rejeté")]
+    return (max(hg, key=lambda r: r["id"]).get("Valeur_texte") or defaut) if hg else defaut
+
+
+@app.post("/analyse/futurs/trajectoire")
+def maj_trajectoire():
+    """Trajectoires : ajouter, modifier, dupliquer (la copie garde le lien vers l'original), désactiver (« obsolète »)."""
+    from moteur import futurs as FU
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    traj = FU.trajectoires(lignes_grist_ptge("Trajectoires"), etat())
+    src = next((t for t in traj["lignes"] if t["rid"] == rid), None)
+    if act == "dupliquer":
+        if not src:
+            return _retour_futurs("t-trajectoires", "Trajectoire introuvable.")
+        t = {k: src.get(k, "") for k, _, _ in FU.CHAMPS_TRAJ}
+        t["nom"] = f"{src['nom']} (copie)"
+    elif act == "retirer":
+        t = {}
+    else:
+        t = FU.trajectoire_depuis_formulaire(request.form)
+        if not t["nom"]:
+            return _retour_futurs("t-trajectoires", "Indiquez le nom de la trajectoire.")
+    if act in ("ajouter", "dupliquer") and traj["lieu"] == "grist":
+        champs = dict(FU.trajectoire_vers_grist(t), Code=FU.prochain_code(traj["lignes"]))
+        if act == "dupliquer" and rid.startswith("g"):
+            champs["Trajectoire_parent"] = int(rid[1:])
+        ok = grist_ptge("Trajectoires", ajout=champs)
+    elif rid.startswith("g") and rid[1:].isdigit():
+        ok = grist_ptge("Trajectoires", modifier=(int(rid[1:]), {"Statut_validation": "obsolète"} if act == "retirer" else FU.trajectoire_vers_grist(t)))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_futurs("t-trajectoires", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _futurs_local(e, "trajectoires")
+        i = int(rid[1:]) if rid.startswith("l") and rid[1:].isdigit() and int(rid[1:]) < len(loc) else None
+        if act == "retirer" and i is not None:
+            loc[i]["statut"] = "obsolète"
+        elif act == "modifier" and i is not None:
+            loc[i].update(t)
+        elif act in ("ajouter", "dupliquer"):
+            loc.append(dict(t, code=FU.prochain_code(traj["lignes"] if traj["lieu"] == "local" else []), statut="à vérifier",
+                            parent=src["nom"] if act == "dupliquer" and src else ""))
+        E.enregistrer(e, f"Futurs possibles : trajectoire {t.get('nom') or rid} ({act})", auteur())
+    return _retour_futurs("t-trajectoires")
+
+
+@app.post("/analyse/futurs/reponse")
+def maj_reponse_prospective():
+    """Réponse au questionnaire prospectif saisie par l'animateur (organisme, sans nom de personne), « à vérifier »."""
+    from moteur import futurs as FU
+    r = FU.reponse_depuis_formulaire(request.form)
+    if not any(r[c] for c, _ in FU.QUESTIONS):
+        return _retour_futurs("t-prospective", "Répondez au moins à une question.")
+    if r["Categorie"] not in FU_CATEGORIES():
+        r["Categorie"] = "autre"
+    ok = grist_ptge("Reponses_prospective", ajout=r)
+    if ok is False:
+        return _retour_futurs("t-prospective", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        _futurs_local(e, "reponses").append(dict(r, Statut_validation="à vérifier", Date=time.strftime("%d/%m/%Y")))
+        E.enregistrer(e, f"Futurs possibles : réponse prospective ({r['Organisme'] or 'organisme non précisé'})", auteur())
+    return _retour_futurs("t-prospective")
+
+
+def FU_CATEGORIES():
+    from moteur import cadrage as CA
+    return list(CA.CATEGORIES_ACTEUR) + ["autre"]
+
+
+@app.post("/analyse/futurs/lien-formulaire")
+def maj_lien_formulaire():
+    """Lien de partage du formulaire Grist publié (copié par l'animateur depuis Grist). Seuls les liens https sont acceptés."""
+    lien = request.form.get("lien", "").strip()[:500]
+    if lien and not lien.startswith("https://"):
+        return _retour_futurs("t-prospective", "Le lien doit commencer par https://")
+    ok = grist_ptge("Hypotheses", ajout={"Cle": "lien_formulaire_prospective", "Valeur_texte": lien, "Statut_donnee": "locale",
+                                         "Source_detail": "Saisie TERRITEAU (Agora, futurs possibles)", "Version": 1}) if lien else None
+    if ok is False:
+        return _retour_futurs("t-prospective", REFUS_GRIST)
+    e = etat()
+    e.setdefault("futurs", {})["lien_formulaire"] = lien
+    E.enregistrer(e, "Futurs possibles : lien du questionnaire prospectif", auteur())
+    return _retour_futurs("t-prospective")
+
+
+@app.post("/analyse/futurs/composition/<sid>")
+def maj_composition(sid):
+    """Composition du programme d'un scénario : conditions, calendrier, dépendances (descriptifs, sans effet sur le calcul)."""
+    from moteur import futurs as FU
+    e = etat()
+    sc = next((s for s in e["scenarios"] if s["id"] == sid), None)
+    if sc is None or sid == "S0" or sc.get("origine") == "programme":
+        return _retour_futurs("t-composition", "Ce scénario ne se compose pas ici.")
+    sc["composition"] = FU.composition_depuis_formulaire(request.form, list((sc.get("leviers") or {}).keys()))
+    msg = _scenario_vers_grist(sc) if lien_grist() else ""
+    E.enregistrer(e, f"Futurs possibles : composition du programme {sid}", auteur())
+    return _retour_futurs(f"comp-{sid}", msg if msg.startswith("Non") else "")
+
+
+@app.post("/analyse/futurs/scenario")
+def creer_scenario_futurs():
+    """Créer un scénario : nom, description, trajectoire, actions (paramètres par défaut, à régler ensuite), hypothèses particulières."""
+    from moteur import futurs as FU
+    nom = request.form.get("nom", "").strip()[:150]
+    if not nom:
+        return _retour_futurs("t-creer", "Indiquez le nom du scénario.")
+    e = etat()
+    sid = f"S{E.prochain_id([{'id': int(s['id'][1:])} for s in e['scenarios'] if s['id'][1:].isdigit()])}"
+    lev = {l["id"]: {k: v for k, v in l["parametres"].items()} for l in D()["leviers"] if request.form.get(f"on_{l['id']}")}
+    traj = request.form.get("trajectoire", "")
+    sc = {"id": sid, "nom": nom, "description": request.form.get("description", "").strip()[:2000], "origine": "boussole", "cree_ptge": True,
+          "statut": "propose", "leviers": lev, "ajustement_vp_pct": 0.0, "trajectoire": traj,
+          "trajectoire_libelle": FU.libelle_trajectoire(traj, FU.trajectoires(lignes_grist_ptge("Trajectoires"), e)),
+          "hypotheses_particulieres": request.form.get("hypotheses_particulieres", "").strip()[:2000]}
+    e["scenarios"].append(sc)
+    if lien_grist():
+        _scenario_vers_grist(sc)
+    E.enregistrer(e, f"Scénario {sid} créé (futurs possibles)", auteur())
+    return redirect(url_for("scenarios", edit=sid))
+
+
+def contexte_futurs(e: dict, calc: dict) -> dict:
+    from moteur import futurs as FU, cadrage as CA
+    traj = FU.trajectoires(lignes_grist_ptge("Trajectoires"), e)
+    a0 = calc.get("ctx", {}).get("annee_zero") or 2025
+    scen = service.scenarios_ordonnes(e)
+    comp = [{"sc": s, "lignes": FU.composition(s, calc["res"].get(s["id"]), D()["leviers"], a0)}
+            for s in scen if s["id"] != "S0" and s.get("origine") != "programme" and s.get("leviers")]
+    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or "")
+    return {"FU": {"traj": traj, "rep": FU.reponses(lignes_grist_ptge("Reponses_prospective"), e), "questions": FU.QUESTIONS,
+                   "champs": FU.CHAMPS_TRAJ, "lien": lien, "composition": comp, "familles": FU.familles(scen),
+                   "categories": list(CA.CATEGORIES_ACTEUR) + ["autre"], "annee_zero": a0}}
+
+
+# ------------------------------------------------------------------------------------------- Agora, étape 6 : analyse multicritère (29/12/2026)
+_LEVIERS_GRIST: dict = {}
+
+
+def _ids_leviers_grist() -> dict:
+    """{id Grist: code} de la table nationale Leviers (cache) ; vide sans Grist."""
+    if not Grist.disponible():
+        return {}
+    if not _LEVIERS_GRIST:
+        try:
+            _LEVIERS_GRIST.update({r["id"]: r.get("Code") for r in Grist().lire("Leviers")})
+        except (ErreurGrist, LookupError, OSError, KeyError):
+            return {}
+    return _LEVIERS_GRIST
+
+
+def _retour_amc(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=5, message=message or None, _anchor=ancre))
+
+
+@app.post("/analyse/amc/indicateur")
+def maj_indicateur_amc():
+    """Ajouter un indicateur propre au PTGE, activer ou désactiver un indicateur (jamais supprimé)."""
+    from moteur import amc_actions as AM
+    act, code = request.form.get("action", "ajouter"), request.form.get("code", "")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    x = next((i for i in inds["tous"] if i["code"] == code), None)
+    if act == "ajouter":
+        i = AM.indicateur_depuis_formulaire(request.form)
+        if not i["nom"]:
+            return _retour_amc("t-indicateurs", "Indiquez le nom de l'indicateur.")
+        i["code"] = AM.prochain_code(inds["tous"], i["categorie"])
+        ok = grist_ptge("Indicateurs_AMC", ajout={"Code": i["code"], "Nom": i["nom"], "Categorie": i["categorie"], "Description": i["description"],
+                                                  "Unite": i["unite"], "Actif": True}) if inds["lieu"] == "grist" else None
+        if ok is None:
+            e.setdefault("amc", {}).setdefault("indicateurs", []).append(dict(i, actif=True, statut="à vérifier"))
+    elif x and act in ("activer", "desactiver"):
+        actif = act == "activer"
+        if inds["lieu"] == "grist":
+            ok = (grist_ptge("Indicateurs_AMC", modifier=(int(x["rid"][1:]), {"Actif": actif})) if x["rid"].startswith("g")
+                  else grist_ptge("Indicateurs_AMC", ajout={"Code": x["code"], "Nom": x["nom"], "Categorie": x["categorie"], "Actif": actif}))
+        else:
+            ok = None
+            amc = e.setdefault("amc", {})
+            if x["origine"] == "défaut":
+                ina = [c for c in amc.get("inactifs") or [] if c != code]
+                amc["inactifs"] = ina + ([] if actif else [code])
+            elif x["rid"].startswith("l"):
+                amc["indicateurs"][int(x["rid"][1:])]["actif"] = actif
+    else:
+        return _retour_amc("t-indicateurs")
+    if ok is False:
+        return _retour_amc("t-indicateurs", REFUS_GRIST)
+    if ok is None:
+        E.enregistrer(e, f"Analyse multicritère : indicateur {code or 'nouveau'} ({act})", auteur())
+    return _retour_amc("t-indicateurs")
+
+
+@app.post("/analyse/amc/notes/<lid>")
+def maj_notes_amc(lid):
+    """Notes d'une action (levier) sur les indicateurs actifs, de −2 à +2 ; case vide = non évaluée."""
+    from moteur import amc_actions as AM
+    if lid not in {l["id"] for l in D()["leviers"]}:
+        return _retour_amc("t-notes", "Action inconnue.")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    nv = AM.notes_depuis_formulaire(request.form, lid, [i["code"] for i in inds["actifs"]])
+    just = request.form.get("justification", "").strip()[:1000]
+    rows = lignes_grist_ptge("Effets_AMC")
+    ok = None
+    if rows is not None:
+        ids = {v: k for k, v in _ids_leviers_grist().items()}
+        if lid in ids:
+            act = AM.notes(rows, e, _ids_leviers_grist()).get(lid, {})
+            ok = True
+            for c, v in nv.items():
+                anc = act.get(c)
+                if anc and anc.get("note") == v:
+                    continue
+                if anc:   # nouvelle version : l'ancienne note passe « obsolète », jamais effacée
+                    r = grist_ptge("Effets_AMC", modifier=(anc["rid"], {"Statut_validation": "obsolète"}))
+                    ok = ok and r is not False
+                if v is not None:
+                    r = grist_ptge("Effets_AMC", ajout={"Indicateur_code": c, "Levier": ids[lid], "Note": v, "Justification": just})
+                    ok = ok and r is not False
+    if ok is False:
+        return _retour_amc("t-notes", REFUS_GRIST)
+    if ok is None:
+        notes = e.setdefault("amc", {}).setdefault("notes", {})
+        for c, v in nv.items():
+            if v is None:
+                notes.pop(f"{lid}|{c}", None)
+            else:
+                notes[f"{lid}|{c}"] = {"note": v, "justification": just}
+        E.enregistrer(e, f"Analyse multicritère : notes de l'action {lid}", auteur())
+    return _retour_amc(f"notes-{lid}")
+
+
+@app.post("/analyse/amc/ponderation")
+def maj_ponderation_amc():
+    """Pondération facultative par un groupe d'acteurs (collège, COPIL…) : poids de 0 à 5 par indicateur."""
+    from moteur import amc_actions as AM
+    groupe = request.form.get("groupe", "").strip()[:80]
+    if not groupe:
+        return _retour_amc("t-ponderation", "Indiquez le groupe qui pondère (collège, COPIL…).")
+    e = etat()
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    poids = {}
+    for i in inds["actifs"]:
+        try:
+            w = float((request.form.get(f"w_{i['code']}") or "1").replace(",", "."))
+        except ValueError:
+            continue
+        poids[i["code"]] = max(0.0, min(5.0, w))
+    rows = lignes_grist_ptge("Ponderations_AMC")
+    ok = None
+    if rows is not None:
+        ok = True
+        for r in rows:   # l'ancienne pondération du groupe passe « obsolète »
+            if (r.get("Groupe") or "").strip() == groupe and r.get("Statut_validation") not in AM.HORS_VIGUEUR:
+                ok = ok and grist_ptge("Ponderations_AMC", modifier=(r["id"], {"Statut_validation": "obsolète"})) is not False
+        for c, w in poids.items():
+            ok = ok and grist_ptge("Ponderations_AMC", ajout={"Indicateur_code": c, "Groupe": groupe, "Poids": w}) is not False
+    if ok is False:
+        return _retour_amc("t-ponderation", REFUS_GRIST)
+    if ok is None:
+        e.setdefault("amc", {}).setdefault("ponderations", {})[groupe] = poids
+        E.enregistrer(e, f"Analyse multicritère : pondération du groupe {groupe}", auteur())
+    return _retour_amc("t-ponderation")
+
+
+def contexte_amc(e: dict, calc: dict) -> dict:
+    from moteur import amc_actions as AM
+    inds = AM.indicateurs(lignes_grist_ptge("Indicateurs_AMC"), e)
+    rows = lignes_grist_ptge("Effets_AMC")
+    nts = AM.notes(rows, e, _ids_leviers_grist())
+    scen = [s for s in service.scenarios_ordonnes(e) if s["id"] != "S0" and s.get("leviers")]
+    utilises = []
+    for s in scen:
+        for l in s["leviers"]:
+            if l not in utilises:
+                utilises.append(l)
+    lib = {l["id"]: l["libelle"] for l in D()["leviers"]}
+    act = inds["actifs"]
+    prof = AM.profils(scen, nts, act)
+    cats = {s["id"]: AM.par_categorie(prof[s["id"]], act) for s in scen}
+    radar = graphique("radar", AM.CATEGORIES, [{"label": s["nom"], "data": [round(cats[s["id"]][c], 2) if cats[s["id"]][c] is not None else None for c in AM.CATEGORIES],
+                                                "borderColor": couleur(s["id"], k), "backgroundColor": "rgba(0,0,0,0)", "pointBackgroundColor": couleur(s["id"], k)}
+                                               for k, s in enumerate(scen)], ratio=1.4,
+                      extra={"scales": {"r": {"min": -2, "max": 2, "ticks": {"stepSize": 1}}}}) if scen else None
+    pond = AM.ponderations(lignes_grist_ptge("Ponderations_AMC"), e)
+    nom_sc = {s["id"]: s["nom"] for s in scen}
+    classements = [("Poids égaux", [(sid, nom_sc[sid], sc, part) for sid, sc, part in AM.classement(prof, {}, act)])]
+    classements += [(g, [(sid, nom_sc[sid], sc, part) for sid, sc, part in AM.classement(prof, w, act)]) for g, w in pond.items()]
+    return {"AMC": {"inds": inds, "actifs": act, "notes": nts, "leviers": [(l, lib.get(l, l)) for l in utilises], "scen": scen, "profils": prof,
+                    "radar": radar, "effets": AM.effets_et_arbitrages(scen, prof, act), "ponderations": pond, "classements": classements,
+                    "categories": AM.CATEGORIES, "echelle": AM.NOTES,
+                    "n_notes": sum(len(v) for v in nts.values()), "n_cases": len(utilises) * len(act)}}
+
+
+def contexte_etat_initial(e: dict, calc: dict, ctx: dict) -> dict:
+    from moteur import etat_initial as EI
+    d = DG.charger(D().get("id", "")) or {}
+    u = DG.usages(d)
+    prel = EI.prelevements_par_usage(u, D(), DG.COULEURS_USAGES)
+    act = calc["actuel"]["annees"]["mediane"]
+    g_prel = graphique("doughnut", [p["libelle"] for p in prel["parts"]], [{"data": [round(p["m3"] / 1e6, 2) for p in prel["parts"]],
+                       "backgroundColor": [p["couleur"] for p in prel["parts"]], "borderColor": "#fff", "borderWidth": 2}], ratio=1,
+                       legende=False, extra={"cutout": "62%"}) if prel["parts"] else None
+    expl = e.get("explication_ecart") or ""
+    hg = [r for r in (lignes_grist_ptge("Hypotheses") or []) if r.get("Cle") == "explication_ecart_prelevements"
+          and r.get("Statut_validation") not in ("obsolète", "rejeté")]
+    if hg:
+        expl = max(hg, key=lambda r: r["id"]).get("Valeur_texte") or expl
+    return {"EI": {"prel": prel, "g_prel": g_prel, "agri": EI.chiffres_agricoles(act, prel, (ctx.get("elevage") or {}).get("2025")),
+                   "types": EI.liste_types(D()["types"], act["types"], D()["cultures"], D().get("_types_non_utilises") or []),
+                   "filieres": EI.filieres(GI.filieres_ptge(D(), e), act, D(), lignes_grist_ptge("Filieres")),
+                   "ecart": EI.ecart(ctx.get("reconc")), "explication": expl, "methode_typo": EI.METHODE_TYPOLOGIE,
+                   "methode_fil": EI.METHODE_FILIERES, "dependances": EI.DEPENDANCES, "grist_eco": page_grist("economie"),
+                   "referentiel_typo": D().get("referentiel_typologie") or (D().get("territoire") or {}).get("referentiel_typologie")}}
 
 
 @app.post("/analyse/financeurs")
@@ -2507,11 +3106,38 @@ def maj_filieres():
     lib = request.form.get("libelle", "").strip()[:120]
     x = {"libelle": lib, "cultures": request.form.get("cultures", "").strip()[:160], "operateurs": request.form.get("operateurs", "").strip()[:200],
          "lien_eau": request.form.get("lien_eau", ""), "source": request.form.get("source", "").strip()[:200]}
+
+    def _nb(k):
+        v = request.form.get(k, "").replace(" ", "").replace("\u202f", "").replace(",", ".")
+        try:
+            return float(v) if v else None
+        except ValueError:
+            return None
+    chiffres = {"Surface_totale_ha": _nb("surface"), "Surface_irriguee_ha": _nb("surface_irr"), "Nb_exploitations": _nb("n_expl"),
+                "Volume_m3": _nb("volume"), "Valeur_economique": _nb("valeur")}
+    if chiffres["Nb_exploitations"] is not None:
+        chiffres["Nb_exploitations"] = int(chiffres["Nb_exploitations"])
+    mod = request.form.get("modifier", "")
+    if mod:   # 29/12/2026 : modification d'une filière décrite (Grist ou état local), chiffres compris
+        champs = dict({"Libelle": lib, "Productions": x["cultures"], "Operateurs": x["operateurs"], "Lien_eau": x["lien_eau"],
+                       "Source_detail": x["source"]}, **chiffres)
+        if mod.startswith("g") and mod[1:].isdigit():
+            if grist_ptge("Filieres", modifier=(int(mod[1:]), champs)) is False:
+                return redirect(url_for("phase", n=1, message=REFUS_GRIST, _anchor="filieres"))
+        elif mod.isdigit():
+            e = etat()
+            fil = list(e.get("filieres_saisies") or [])
+            if int(mod) < len(fil):
+                fil[int(mod)].update(x, chiffres={k: v for k, v in chiffres.items() if v is not None})
+                e["filieres_saisies"] = fil
+                E.enregistrer(e, f"Filière modifiée : {lib}", auteur())
+        return redirect(url_for("phase", n=1, _anchor="filieres"))
     if rid.startswith("g") and rid[1:].isdigit():
         ecrire_grist_ptge("Filieres", retirer=int(rid[1:]))
     elif lib and ecrire_grist_ptge("Filieres", ajout={"Code": "d_" + secrets.token_hex(3), "Libelle": lib, "Niveau": "décrite",
                                                         "Productions": x["cultures"], "Operateurs": x["operateurs"], "Lien_eau": x["lien_eau"],
-                                                        "Source_detail": x["source"], "Statut_donnee": "locale"}):
+                                                        "Source_detail": x["source"], "Statut_donnee": "locale",
+                                                        **{k: v for k, v in chiffres.items() if v is not None}}):
         pass
     else:
         e = etat()
@@ -2524,7 +3150,7 @@ def maj_filieres():
             e["filieres_saisies"] = fil
             E.enregistrer(e, f"Filière retirée : {y.get('libelle')}", auteur())
         elif lib:
-            fil.append(x)
+            fil.append(dict(x, chiffres={k: v for k, v in chiffres.items() if v is not None}))
             e["filieres_saisies"] = fil
             E.enregistrer(e, f"Filière ajoutée : {lib}", auteur())
     return redirect(url_for("phase", n=1, _anchor="filieres"))
@@ -2601,15 +3227,21 @@ def action_ecartee():
 @app.route("/analyse/guide/<int:n>")
 def phase(n):
     """Sous-onglet de l'analyse calqué sur une partie du guide INRAE 2019 : ce que demande le guide, chiffres du PTGE, à compléter."""
-    if n not in range(len(GI.PHASES)):
+    if n not in range(len(GI.PHASES) + 1):
         return redirect(url_for("phase", n=0))
     e = etat()
     calc = service.calculer(D(), e)
+    if n == 7:   # Données et hypothèses : espace transversal (hypothèses, cultures, comptes de l'annexe 5)
+        gr = [x for x in GI.chiffres(1, D(), e, calc, g.ref) if x.get("id") == "annexe5"]
+        return render_template("analyse_phase.html", page="phase", espace="boussole", e=e, calc=calc, phase_num=7, ph=GI.DONNEES,
+                               groupes=gr, manques=[], CRITERES=CRITERES, hyp=D()["hypotheses"], cultures=D()["cultures"], data=D(),
+                               message=request.args.get("message"))
     ctx = {"page": "phase", "espace": "boussole", "e": e, "calc": calc, "phase_num": n, "ph": GI.PHASES[n],
            "groupes": GI.chiffres(n, D(), e, calc, g.ref), "manques": GI.a_completer(n, D(), e, calc, g.ref), "CRITERES": CRITERES,
         "message": request.args.get("message")}
     if n == 0:
         ctx["livrables"] = sorted(livrables_courants(), key=lambda x: x.get("type") != "analyse économique et financière")
+        ctx.update(contexte_cadrage(e))
     if n == 1:
         ctx["carte"] = contexte_carte()
         ctx["types"] = D()["types"]
@@ -2631,6 +3263,7 @@ def phase(n):
                     titre_y="Mm³/an", ratio=1.6)))
         from moteur import elevage as EL
         ctx["elevage"] = {h: EL.eau_elevage(D(), calc["ctx"]["hyp"], h) for h in ("2025", e["reference"]["horizon"])}
+        ctx.update(contexte_etat_initial(e, calc, ctx))
         ctx["g_bnpe"] = graphique("bar", ch["annees"], [{"label": "Déclaré (BNPE)", "data": [round(v, 1) for v in ch["valeurs"]],
                                   "backgroundColor": "#000091"}], titre_y="Mm³ prélevés pour l'irrigation", legende=False, ratio=2.6) if ch else None
     if n == 2:
@@ -2641,11 +3274,13 @@ def phase(n):
         comp = next((x for x in ctx["groupes"] if x.get("id") == "comparaison"), None)
         ctx["barres"] = GI.barres_sans_projet(comp, e["reference"]["horizon"]) if comp else []
         ctx["g_traj"] = graphe_trajectoires(e)
+        ctx["TSP"] = trajectoire_sans_projet(e)
     if n == 3:
         ctx["leviers"] = D()["leviers"]
         ctx["litterature"] = GI.litterature_leviers()
         ctx["locaux"] = e.get("leviers_locaux") or {}
         ctx["scen"] = GI.synthese_scenarios(D(), e, calc)
+        ctx.update(contexte_futurs(e, calc))
         from moteur import catalogue as CAT
         types, ratt = catalogue_national()
         ctx["catalogue"] = CAT.construire(D()["leviers"], catalogue_actions(), ctx["litterature"], D()["cultures"], calc["res"]["S0"],
@@ -2659,18 +3294,36 @@ def phase(n):
     if n == 5:
         from moteur import qualitatif as QL
         ctx["criteres"] = GI.barres_criteres(calc, ids, noms)
+        ctx.update(contexte_amc(e, calc))
         ctx["ids_amc"] = ["S0"] + ids
         ctx["noms"] = noms
         ctx["colleges"] = D()["colleges"]
         ctx["QL"] = QL
         ctx["qualitatif"] = QL.grille(e, ids)
     if n == 6:
+        ctx.update(contexte_restitution(e, calc, noms, ids))
         ctx["fnta"] = [{"id": sid, "nom": noms[sid], "v": (calc["ev"][sid] or {}).get("van_privee")} for sid in ids]
         from moteur import methodologie as MT
         ctx["bilan"] = MT.bilan_grille(e.get("grille_methode") or {})
         reg = [v.get("etat") for v in (e.get("hypotheses_registre") or {}).values()]
         ctx["n_hyp"] = [(textes.ETATS_HYPOTHESE[k][0], textes.ETATS_HYPOTHESE[k][1], reg.count(k)) for k in textes.ETATS_HYPOTHESE]
     return render_template("analyse_phase.html", **ctx)
+
+
+def contexte_restitution(e: dict, calc: dict, noms: dict, ids: list) -> dict:
+    """Agora, étape 7 : comparaison côte à côte (deux scénarios ou plus) et matrice du guide INRAE."""
+    from moteur import restitution as RS, amc_actions as AM
+    choix = [x for x in request.args.getlist("cmp") if x in ids] or ids
+    amc = contexte_amc(e, calc)["AMC"]
+    amc_cat = {sid: AM.par_categorie(amc["profils"][sid], amc["actifs"]) for sid in amc["profils"]} if amc["n_notes"] else {}
+    comp = RS.lignes(calc, choix, noms, amc_cat) if choix else {"colonnes": [], "surface_ref": None}
+    pts = [x for x in comp["colonnes"] if x["van_eco"] is not None and x["van_privee"] is not None]
+    g = graphique("scatter", [], [{"label": f"{x['id']} {x['nom']}", "data": [{"x": round(x["van_eco"] / 1e6, 2), "y": round(x["van_privee"] / 1e6, 2)}],
+                                   "backgroundColor": couleur(x["id"], k), "pointRadius": 8} for k, x in enumerate(pts)], ratio=1.5,
+                  extra={"scales": {"x": {"title": {"display": True, "text": "Intérêt général : VAN économique (M€)"}},
+                                    "y": {"title": {"display": True, "text": "Rentabilité privée : VAN des irrigants (M€)"}}}}) if pts else None
+    return {"RST": {"ids": ids, "choix": choix, "comp": comp, "lignes": RS.LIGNES, "g_matrice": g, "amc_cats": AM.CATEGORIES if amc_cat else [],
+                    "trop_peu": len(choix) < 2}}
 
 
 BLOCS_ECO = [("societe", "Pour la société", "VAN économique"), ("irrigants", "Pour les irrigants", "VAN financière"),
@@ -2699,7 +3352,14 @@ def _page_economie(e, calc, noms, ids):
     choix = [x for x in request.args.getlist("sc") if x in ids] or ids
     focus = request.args.get("focus") if request.args.get("focus") in choix else (choix[0] if choix else None)
     bloc = request.args.get("bloc") if request.args.get("bloc") in {b[0] for b in BLOCS_ECO} else None
-    out = {"choix": choix, "focus": focus, "bloc": bloc, "BLOCS_ECO": BLOCS_ECO, "ids_eco": ids,
+    # Agora, étape 5 (29/12/2026) : trois onglets ; les anciens détails « irrigants » et « sensibilité » y sont repris
+    onglet = {"irrigants": "fin", "sensibilite": "sens"}.get(bloc) or request.args.get("onglet")
+    onglet = onglet if onglet in ("eco", "fin", "sens") else "eco"
+    if bloc in ("irrigants", "sensibilite"):
+        bloc = None
+    out = {"choix": choix, "focus": focus, "bloc": bloc, "BLOCS_ECO": [b for b in BLOCS_ECO if b[0] not in ("irrigants", "sensibilite")],
+           "ids_eco": ids, "onglet": onglet,
+           "lien_onglet": lambda o: url_for("phase", n=4, sc=choix, focus=focus, onglet=o),
            "lien_eco": lambda **kw: url_for("phase", n=4, sc=choix, focus=focus, **kw)}
     if not choix:
         return out
@@ -2743,7 +3403,12 @@ def _page_economie(e, calc, noms, ids):
                                                             for x in med.values() if x.get("retenue_attribuee")]}
     if bloc == "acteurs":
         out["acteurs_eco"] = {s: service.acteurs(calc, s) for s in choix}
-    if bloc == "sensibilite" and focus:
+    if onglet == "fin":
+        from moteur import economie_agora as EA
+        out["FIN"] = EA.financier(calc, choix, noms)
+    if onglet == "sens":
+        out.update(_variante_eco(e, calc, choix, noms))
+    if onglet == "sens" and focus:
         sens = service.sensibilite_memo(D(), e, focus)
         out["sens"] = sens
         out["g_sens"] = graphique("bar", [x["parametre"] for x in sens], [
@@ -2770,11 +3435,58 @@ def _page_economie(e, calc, noms, ids):
         out["tids"] = list(calc["res"]["S0"]["annees"][an]["types"])
         out["fil"] = {s: calc["res"][s]["annees"]["mediane"]["filieres"] for s in tous}
         out["ids_detail"] = tous
-    if bloc == "sensibilite":
+    if onglet == "sens":
         if focus:
             out["prix"] = service.sensibilite_prix(D(), e, focus)
         out["croise"] = service.croisement_climat(D(), e)
     return out
+
+
+def _options_variante() -> dict:
+    d = D()
+    return {"marche": [(o["id"], o["libelle"]) for o in d["marches"]], "intrants": [(o["id"], o["libelle"]) for o in d["intrants"]],
+            "climat": [(o["id"], o["libelle"]) for o in d["trajectoires_climat"]], "adaptation": [(o["id"], o["libelle"]) for o in d["adaptations"]]}
+
+
+def _variante_eco(e: dict, calc: dict, choix: list, noms: dict) -> dict:
+    """Tests de sensibilité : variante enregistrée à part (e["variante_eco"]), jamais à la place des hypothèses du PTGE."""
+    from moteur import economie_agora as EA
+    opts = _options_variante()
+    ini = EA.valeurs_initiales(calc["ctx"], calc["ctx"]["hyp"], e["reference"])
+    var = e.get("variante_eco") or {}
+    out = {"VAR": {"params": EA.PARAMS_VARIANTE, "initiales": ini, "options": opts, "variante": var, "comparaison": None, "resume": []}}
+    if var.get("valeurs") or var.get("reference"):
+        e1 = EA.etat_variante(e, var)
+        c1 = service.calculer(D(), e1)
+        out["VAR"]["comparaison"] = EA.comparer(calc, c1, choix, noms)
+        out["VAR"]["resume"] = EA.resume(var, ini, {k: dict(v) for k, v in opts.items()})
+        comp = out["VAR"]["comparaison"]
+        out["VAR"]["graphe"] = graphique("bar", [x["nom"] for x in comp], [
+            {"label": "Hypothèses initiales", "data": [round((x["van_eco"][0] or 0) / 1e6, 2) for x in comp], "backgroundColor": "#929292"},
+            {"label": "Variante", "data": [round((x["van_eco"][1] or 0) / 1e6, 2) for x in comp], "backgroundColor": "#000091"}],
+            titre_y="VAN économique (M€)", ratio=2.4, zero=True)
+    return out
+
+
+@app.post("/analyse/economie/variante")
+def maj_variante_eco():
+    """« Tester une variante » : enregistre les hypothèses modifiées à part ; « Revenir aux hypothèses initiales » l'efface.
+    Les hypothèses du PTGE et les résultats des scénarios ne sont jamais remplacés."""
+    from moteur import economie_agora as EA
+    e = etat()
+    sc = [x for x in request.form.getlist("sc") if x]
+    if request.form.get("action") == "revenir":
+        e.pop("variante_eco", None)
+        E.enregistrer(e, "Analyse économique : retour aux hypothèses initiales (variante effacée)", auteur())
+    else:
+        calc = service.calculer(D(), e)
+        ini = EA.valeurs_initiales(calc["ctx"], calc["ctx"]["hyp"], e["reference"])
+        opts = {k: [x[0] for x in v] for k, v in _options_variante().items()}
+        var = EA.variante_depuis_formulaire(request.form, ini, opts)
+        if var["reference"] or var["valeurs"]:
+            e["variante_eco"] = var
+            E.enregistrer(e, "Analyse économique : variante testée " + "; ".join(EA.resume(var, ini, {})), auteur())
+    return redirect(url_for("phase", n=4, sc=sc or None, onglet="sens", _anchor="t-variante"))
 
 
 @app.route("/methode")

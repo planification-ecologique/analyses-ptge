@@ -1,0 +1,7 @@
+{# Champs d'une trajectoire (futurs possibles) : variables pfx et v #}
+<div class="fr-grid-row fr-grid-row--gutters">
+  <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-nom">Nom</label><input class="fr-input" id="{{ pfx }}-nom" name="nom" required value="{{ v.nom or '' }}"></div></div>
+  {% for k, c, lib in FU.champs[1:] %}
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-{{ k }}">{{ lib }}</label><textarea class="fr-input" rows="2" id="{{ pfx }}-{{ k }}" name="{{ k }}">{{ v[k] or '' }}</textarea></div></div>
+  {% endfor %}
+</div>

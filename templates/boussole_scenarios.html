@@ -50,7 +50,7 @@
           {% if seances %}<div class="fr-col-12 fr-col-md-6"><div class="fr-select-group"><label class="fr-label" for="seance-id-{{ s.id }}">Séance</label>
             <select class="fr-select" id="seance-id-{{ s.id }}" name="seance"><option value="">–</option>{% for se in seances %}<option value="{{ se.id }}" {% if s.seance == se.id %}selected{% endif %}>{{ se.date }} · {{ se.titre }}</option>{% endfor %}</select></div></div>{% endif %}{% endif %}
         </div>
-        {% if s.id == 'S0' %}<p class="fr-text--sm">La référence ne comporte aucun levier ; ses hypothèses se règlent dans <a href="{{ url_for('phase', n=2) }}">Hypothèses et référence</a>.</p>
+        {% if s.id == 'S0' %}<p class="fr-text--sm">La référence ne comporte aucun levier ; ses hypothèses se règlent dans <a href="{{ url_for('phase', n=2) }}">3. Scénario sans projet</a> et <a href="{{ url_for('phase', n=7) }}">Données et hypothèses</a>.</p>
         {% else %}
         <button type="button" class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-arrow-down-s-line fr-btn--icon-left no-print" data-detail aria-expanded="false">Afficher le détail</button>
         <div class="fr-table tableau-compact"><table><caption>Leviers</caption>

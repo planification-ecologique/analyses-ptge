@@ -74,13 +74,7 @@
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('outils_annuaire') }}" {% if page == 'outils_annuaire' %}aria-current="page"{% endif %}>Annuaire des acteurs</a></li>
       {% endif %}
       {% if espace == 'boussole' %}
-        {# ANALYSE en sept parties calquées sur le guide INRAE 2019 ; chacune ouvre sa synthèse puis les rubriques qui la traitent #}
-        {% set ph_cour = phase_num if page == 'phase' else GUIDE.phase_de_page(page, onglet if onglet is defined else none) %}
-        {# Liens directs (sans menu déroulant) : chaque partie s'ouvre d'un clic ; ses rubriques détaillées sont dans la page #}
-        {% for p in GUIDE.PHASES %}
-        <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('phase', n=p.num) }}" title="{{ p.titre }}"
-            {% if ph_cour == p.num or (page == 'phase' and phase_num == p.num) %}aria-current="page"{% endif %}>{{ p.num }}. {{ p.court }}</a></li>
-        {% endfor %}
+        {# Les sept étapes de l'Agora sont des onglets en haut de page et un menu latéral (29/12/2026) #}
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('expertise') }}" {% if page == 'expertise' %}aria-current="page"{% endif %}>Données à expertiser</a></li>
         <li class="fr-nav__item"><a class="fr-nav__link" href="{{ url_for('methode') }}" {% if page == 'methode' %}aria-current="page"{% endif %}>Méthode</a></li>
       {% endif %}

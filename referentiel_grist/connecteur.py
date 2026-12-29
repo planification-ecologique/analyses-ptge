@@ -34,7 +34,7 @@ if ICI not in sys.path:
     sys.path.insert(0, ICI)
 
 ROLES_ADMIN = ("SGPE", "Technique")
-EN_VIGUEUR_EXCLUS = ("obsolète", "rejeté")
+EN_VIGUEUR_EXCLUS = ("obsolète", "rejeté", "non utilisée")
 ITERATIONS = 200_000
 STATUT_MOTEUR = {"observée": "observee", "locale": "locale", "régionale": "regionale", "nationale": "nationale",
                  "estimation": "estimation", "manquante": "manquante"}
@@ -292,6 +292,13 @@ def preremplir(dossier: Dict[str, Any]) -> Dict[str, Any]:
     # Typologie : paramètres complets du moteur conservés dans Grist ; le nombre d'exploitations et l'efficience saisis
     # dans Grist priment
     types = en_vigueur(dossier["types"], lambda r: r.get("Code"))
+    # 29/12/2026 : un type dont la dernière version est « non utilisée » sort du calcul (la ligne reste dans Grist)
+    derniere: Dict[Any, Dict[str, Any]] = {}
+    for r in dossier["types"]:
+        k = r.get("Code")
+        if k not in derniere or (r.get("Version") or 0, r["id"]) > (derniere[k].get("Version") or 0, derniere[k]["id"]):
+            derniere[k] = r
+    d["_types_non_utilises_grist"] = sorted(k for k, r in derniere.items() if k and r.get("Statut_validation") == "non utilisée")
     if types and not gabarit_fictif:
         par_code = {x["id"]: x for x in d["types"]}
         for code, r in types.items():
@@ -542,6 +549,11 @@ def ecrire_scenario(g, ptge_id: int, sc: Dict[str, Any], auteur: str, d: Dict[st
               "Version_reference": version_reference, "Definition_complete": json.dumps(definition, ensure_ascii=False, default=str)}
     if parent:
         champs["Scenario_parent"] = parent
+    # Agora, futurs possibles (29/12/2026) : trajectoire (ligne Grist « g<id> ») et hypothèses particulières
+    if (sc.get("trajectoire") or "").startswith("g") and sc["trajectoire"][1:].isdigit():
+        champs["Trajectoire"] = int(sc["trajectoire"][1:])
+    if sc.get("hypotheses_particulieres"):
+        champs["Hypotheses_particulieres"] = sc["hypotheses_particulieres"]
     if act is None:
         rid = g.ajouter("Scenarios", [{"PTGE": ptge_id, "Code": sc["id"], "Date_creation": maintenant(), **champs}])[0]
         action = "Création d'un scénario"
@@ -560,9 +572,14 @@ def ecrire_scenario(g, ptge_id: int, sc: Dict[str, Any], auteur: str, d: Dict[st
             continue
         p = p or {}
         autres = {k: v for k, v in p.items() if k not in ("adoption", "aide", "deploiement", "debut")}
-        lignes.append({"Scenario": rid, "Levier": codes[lid], "Adoption": p.get("adoption"), "Aide": p.get("aide"),
-                       "Deploiement": p.get("deploiement"), "Date_debut": p.get("debut"),
-                       "Parametres_complementaires": json.dumps(autres, ensure_ascii=False) if autres else ""})
+        ligne = {"Scenario": rid, "Levier": codes[lid], "Adoption": p.get("adoption"), "Aide": p.get("aide"),
+                 "Deploiement": p.get("deploiement"), "Date_debut": p.get("debut"),
+                 "Parametres_complementaires": json.dumps(autres, ensure_ascii=False) if autres else ""}
+        c = (sc.get("composition") or {}).get(lid) or {}   # composition du programme (descriptive)
+        for k, col in (("conditions", "Conditions"), ("debut", "Annee_debut"), ("fin", "Annee_fin"), ("dependances", "Dependances")):
+            if c.get(k) not in (None, ""):
+                ligne[col] = c[k]
+        lignes.append(ligne)
     if lignes:
         g.ajouter("Scenario_leviers", lignes)
     _journaliser(g, ptge_id, "Scenarios", sc["id"], act.get("Statut_validation") if act else None, sc.get("nom"), auteur, "",

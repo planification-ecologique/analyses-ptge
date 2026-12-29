@@ -1,0 +1,23 @@
+{# Menu latéral : déroulement des sept étapes ; l'étape en cours affiche ses sections (remplies par app.js) #}
+<nav class="fr-sidemenu fr-sidemenu--sticky-full-height menu-agora" aria-labelledby="menu-agora-titre">
+  <div class="fr-sidemenu__inner">
+    <button class="fr-sidemenu__btn" aria-controls="menu-agora-liste" aria-expanded="false">Déroulement</button>
+    <div class="fr-collapse" id="menu-agora-liste">
+      <p class="fr-sidemenu__title" id="menu-agora-titre">Déroulement</p>
+      <ol class="fr-sidemenu__list deroulement">
+        {% for p in GUIDE.PHASES %}{% set cour = phase_num == p.num %}
+        <li class="fr-sidemenu__item {% if cour %}fr-sidemenu__item--active{% endif %} {% if phase_num != 7 and p.num < phase_num %}etape-passee{% endif %}">
+          <a class="fr-sidemenu__link" href="{{ url_for('phase', n=p.num) }}" {% if cour %}aria-current="page"{% endif %}>
+            <span class="etape-num">{{ p.rang }}</span><span><strong>{{ p.etape }}</strong><br><span class="fr-text--xs">{{ p.sous_titre }}</span></span></a>
+          {% if cour %}<ul class="fr-sidemenu__list sections-etape" data-sommaire-liste></ul>{% endif %}
+        </li>{% endfor %}
+      </ol>
+      <ul class="fr-sidemenu__list">
+        <li class="fr-sidemenu__item {% if phase_num == 7 %}fr-sidemenu__item--active{% endif %}">
+          <a class="fr-sidemenu__link fr-icon-database-line" href="{{ url_for('phase', n=7) }}" {% if phase_num == 7 %}aria-current="page"{% endif %}>
+            <span><strong>Données et hypothèses</strong><br><span class="fr-text--xs">accessible à toutes les étapes</span></span></a>
+          {% if phase_num == 7 %}<ul class="fr-sidemenu__list sections-etape" data-sommaire-liste></ul>{% endif %}</li>
+      </ul>
+    </div>
+  </div>
+</nav>

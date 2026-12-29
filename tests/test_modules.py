@@ -109,14 +109,14 @@ ok(GC.chantiers(g, 1)[0]["Libelle"] == "Lancer les ateliers", "lecture filtrée 
 # --- Où saisir dans Grist (28/12/2026) ---
 cl_ = A.app.test_client()
 hu_ = cl_.get("/diagnostic/usages").get_data(as_text=True)
-ok("ou-saisir" in hu_ and "Volumes d&#39;eau" in hu_, "usages : renvoi vers la page Grist des volumes")
+ok("ou-saisir" in hu_ and "Ressource et volumes" in hu_, "usages : renvoi vers la page Grist des volumes")
 h6_ = cl_.get("/analyse/guide/6").get_data(as_text=True)
 ok("Conserver les scénarios dans Grist" in h6_, "restitution : tableau d'enregistrement des scénarios dans Grist")
 ok("Résultats dans Grist" in h6_, "restitution : état des résultats affiché")
 _doc = os.environ.get("GRIST_REF_DOC_ID")
 os.environ["GRIST_REF_DOC_ID"] = "DOCTEST"
 pg_ = A.page_grist_ecran("phase", None, 4)
-ok(pg_["url"].endswith("/doc/DOCTEST/p/54") and pg_["titre"].startswith("3. Scénarios"), "phase 4 : lien vers « 3. Scénarios et résultats »")
+ok(pg_["url"].endswith("/doc/DOCTEST/p/54") and pg_["titre"].startswith("📈 Scénarios"), "phase 4 : lien vers « 📈 Scénarios, résultats et comparaison »")
 ok(A.page_grist_ecran("presentation") is None, "page de présentation : pas de renvoi")
 if _doc is None:
     del os.environ["GRIST_REF_DOC_ID"]

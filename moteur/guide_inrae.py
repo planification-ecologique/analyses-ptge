@@ -110,6 +110,51 @@ for _p in PHASES:
     _p.setdefault("court", _p["titre"])
 
 
+# Déroulement de l'Agora en sept étapes (29/12/2026) : mêmes parties que le guide INRAE, libellés pour l'animateur
+_ETAPES = {0: ("Cadrage du territoire", "Périmètre, acteurs, objectifs", "Cadrage"),
+           1: ("État initial", "Ressources, usages en année zéro", "État initial"),
+           2: ("Scénario sans projet", "Trajectoire tendancielle", "Sans projet"),
+           3: ("Futurs possibles", "Scénarios, programme d'actions", "Futurs possibles"),
+           4: ("Analyse économique et financière", "Coûts, bénéfices, rentabilité", "Économie et finances"),
+           5: ("Analyse multicritère", "Impacts environnementaux et sociaux", "Multicritère"),
+           6: ("Comparaison et restitution", "Comparer les scénarios, restituer", "Restitution")}
+for _p in PHASES:
+    _p["etape"], _p["sous_titre"], _p["onglet"] = _ETAPES[_p["num"]]
+    _p["rang"] = _p["num"] + 1
+
+# Espace transversal « Données et hypothèses », accessible à toutes les étapes (numéro 7 dans l'URL, hors déroulement)
+DONNEES = {"num": 7, "id": "donnees_hyp", "titre": "Données et hypothèses", "etape": "Données et hypothèses", "rang": None,
+           "onglet": "Données et hypothèses", "sous_titre": "Espace commun à toutes les étapes", "court": "Données et hypothèses",
+           "partie": "§ 3.5.5 et chapitre 2",
+           "question": "Sur quelles données et hypothèses reposent les calculs, d'où viennent-elles, qui les a validées ?",
+           "recommandations": [r for r in PHASES[6]["recommandations"] if r[0].startswith("Paramètres")]
+                              + [r for r in PHASES[0]["recommandations"] if r[0].startswith("Intérêt général")]
+                              + [r for r in PHASES[4]["recommandations"] if r[0].startswith("Pas d'inflation")],
+           "rubriques": [("donnees", {}, "Données et sources (import, formulaires Grist)"), ("expertise", {}, "Données à expertiser")]}
+
+# Aide méthodologique de « Ce qui est attendu » : définitions courtes (rédaction TERRITEAU, à relire avec INRAE)
+DEFINITIONS = {
+    0: [("Scénario sans projet", "Ce que devient le territoire sans nouveau programme d'actions, changement climatique et réglementation compris. "
+         "Tous les scénarios lui sont comparés, jamais à la situation actuelle."),
+        ("Année zéro", "Année de démarrage du projet, commune à tous les scénarios ; point de départ des calculs.")],
+    1: [("Exploitation type", "Exploitation fictive qui représente un groupe d'exploitations proches (orientation, taille, part irriguée, accès "
+         "à l'eau, sol). Ses résultats sont multipliés par le nombre d'exploitations qu'elle représente."),
+        ("Prélèvement déclaré / simulé", "Le déclaré vient des redevances (BNPE) ; le simulé est le besoin calculé par TERRITEAU. "
+         "Leur écart sert à vérifier la typologie.")],
+    2: [("Trajectoire tendancielle", "Évolution sans projet : climat, prix, nombre d'exploitations, adaptation spontanée des assolements, "
+         "règles de prélèvement déjà décidées.")],
+    3: [("Levier / action", "Une action (pilotage de l'irrigation, retenue, changement de culture…) avec son coût, son taux d'adoption, son aide et "
+         "son calendrier."), ("Scénario", "Un ensemble cohérent d'actions, comparé au scénario sans projet.")],
+    4: [],   # complété en fin de module (EXPL_ECO)
+    5: [("Analyse multicritère", "Grille qui rassemble les effets non monétarisés (environnement, social, territoire) à côté des effets monétaires, "
+         "avec une pondération facultative par les acteurs.")],
+    6: [("Matrice intérêt général / rentabilité", "Croise la VAN économique (bon pour la société ?) et la rentabilité pour les irrigants "
+         "(bon pour eux ?) : quatre cas, qui décrivent une situation et ne valent pas décision.")],
+    7: [("Valeur par défaut / valeur locale", "Chaque hypothèse a une valeur nationale par défaut (référentiel Grist commun) ; le PTGE peut "
+         "retenir une autre valeur, avec sa source, sans toucher aux autres PTGE.")],
+}
+
+
 def phase_de_page(page: str, onglet: Optional[str] = None) -> Optional[int]:
     if page == "analyses" and onglet == "amc":
         return 5
@@ -831,3 +876,7 @@ def barres_criteres(calc: Dict[str, Any], ids: List[str], noms: Dict[str, str]) 
                     "absolu": cid in ("revenu", "cout_public"), "dec": 0 if (grand >= 100 or unite == "exploitations") else 1 if grand >= 1 else 2,
                     "methode": ex[0], "sources": ex[1]})
     return out
+
+
+DEFINITIONS[4] = [("VAN économique", EXPL_ECO["van_eco"]), ("FNTA (analyse financière)", EXPL_ECO["van_privee"]),
+                  ("Quatre cas du guide", EXPL_ECO["cas"])]

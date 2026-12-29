@@ -210,6 +210,25 @@ def appliquer_types_modifs(data: Dict[str, Any], tm: Dict[str, Dict[str, float]]
     return d
 
 
+def appliquer_types_statut(data: Dict[str, Any], etat: Dict[str, Any]) -> Dict[str, Any]:
+    """Agora, étape 2 (29/12/2026) : intitulé et description d'un type modifiés par l'animateur, et types « non utilisés »
+    (statut posé au lieu d'une suppression) retirés du calcul ; au moins un type est toujours conservé."""
+    nu = set(etat.get("types_non_utilises") or []) | set(data.get("_types_non_utilises_grist") or [])
+    lib = etat.get("types_libelles") or {}
+    if not nu and not lib:
+        return data
+    import copy
+    d = dict(data)
+    garde = [t for t in data["types"] if t["id"] not in nu] or data["types"][:1]
+    d["types"] = copy.deepcopy(garde)
+    for t in d["types"]:
+        for k in ("nom", "recit"):
+            if (lib.get(t["id"]) or {}).get(k):
+                t[k] = lib[t["id"]][k]
+    d["_types_non_utilises"] = [t for t in data["types"] if t["id"] in nu and t["id"] not in {x["id"] for x in garde}]
+    return d
+
+
 def donnees_effectives(data: Dict[str, Any], etat: Dict[str, Any]) -> Dict[str, Any]:
     """Données du territoire + valeurs saisies dans ANALYSE (formulaires ou import), enregistrées dans le registre
     (donc dans Grist en déploiement) : paramètres, effets et coûts des leviers (etat["leviers_locaux"])."""
@@ -217,6 +236,7 @@ def donnees_effectives(data: Dict[str, Any], etat: Dict[str, Any]) -> Dict[str, 
     tm = etat.get("types_modifs") or {}
     if tm:
         data = appliquer_types_modifs(data, tm)
+    data = appliquer_types_statut(data, etat)
     if not sur:
         return data
     import copy

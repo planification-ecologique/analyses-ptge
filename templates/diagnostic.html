@@ -51,9 +51,7 @@
   <div class="fr-alert fr-alert--info fr-mb-3w"><p>Les données du Diagnostic ne sont pas encore extraites pour ce PTGE. Elles sont produites par
     <code>outils/diagnostic_extraire.py</code> à partir des bases nationales (BNPE, Hub'Eau, Sandre, Open-Meteo, Agreste, VigiEau).</p></div>
   {% else %}
-  <p class="fr-text--xs">Données extraites le {{ d.extraction[8:10] }}/{{ d.extraction[5:7] }}/{{ d.extraction[:4] }} sur le périmètre de
-    {{ d.perimetre.surface_km2|n }} km². Toutes les valeurs sont « à vérifier » par l'animation du PTGE.
-    {% if d.erreurs %}Blocs non extraits : {{ d.erreurs.keys()|join(', ') }}.{% endif %}</p>
+  {% if d.erreurs %}<p class="fr-text--xs">Blocs non extraits : {{ d.erreurs.keys()|join(', ') }}.</p>{% endif %}
   {% endif %}
 
 {# =========================================================================== LA RESSOURCE #}
@@ -260,6 +258,7 @@
   {{ approfondir("Restrictions sécheresse", "L'historique des restrictions n'a pas encore été extrait pour ce PTGE.", "VigiEau, historique des restrictions par commune (data.gouv.fr) ; Propluvia avant 2023.") }}
   {% endif %}
 {% endif %}
+{% if extrait %}<p class="fr-text--xs fr-mt-4w date-extraction">Données extraites le {{ d.extraction[8:10] }}/{{ d.extraction[5:7] }}/{{ d.extraction[2:4] }}</p>{% endif %}
 </div>
 {% endblock %}
 
