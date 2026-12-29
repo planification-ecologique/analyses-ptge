@@ -1,0 +1,10 @@
+{# Champs d'un objectif (cadrage) : variables pfx et v #}
+<div class="fr-grid-row fr-grid-row--gutters">
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-int">Intitulé</label><input class="fr-input" id="{{ pfx }}-int" name="intitule" required value="{{ v.intitule or '' }}"></div></div>
+  <div class="fr-col-12 fr-col-md-6"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-ind">Indicateur associé</label><input class="fr-input" id="{{ pfx }}-ind" name="indicateur" value="{{ v.indicateur or '' }}"></div></div>
+  <div class="fr-col-12"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-desc">Description</label><textarea class="fr-input" rows="2" id="{{ pfx }}-desc" name="description">{{ v.description or '' }}</textarea></div></div>
+  <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-vi">Valeur initiale</label><input class="fr-input" id="{{ pfx }}-vi" name="valeur_initiale" inputmode="decimal" value="{{ v.valeur_initiale if v.valeur_initiale is not none else '' }}"></div></div>
+  <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-ci">Cible</label><input class="fr-input" id="{{ pfx }}-ci" name="cible" inputmode="decimal" value="{{ v.cible if v.cible is not none else '' }}"></div></div>
+  <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group fr-mb-0"><label class="fr-label" for="{{ pfx }}-un">Unité</label><input class="fr-input" id="{{ pfx }}-un" name="unite" value="{{ v.unite or '' }}" placeholder="Mm³, ha, années…"></div></div>
+  <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group fr-mb-1w"><label class="fr-label" for="{{ pfx }}-ech">Échéance (année)</label><input class="fr-input" id="{{ pfx }}-ech" name="echeance" inputmode="numeric" value="{{ v.echeance or '' }}"></div></div>
+</div>

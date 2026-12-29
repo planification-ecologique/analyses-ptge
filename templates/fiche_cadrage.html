@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titre %}Fiche de cadrage{% endblock %}
+{% block contenu %}
+{% set P, A, O, EN = CAD.perimetre, CAD.acteurs, CAD.objectifs, CAD.enjeux %}
+<div class="fr-container fr-mt-4w page-rapport fiche-cadrage">
+  <div class="no-print fr-mb-3w">
+    {{ m.fil([('Agora', url_for('phase', n=0)), ('1. Cadrage du territoire', url_for('phase', n=0)), ('Fiche de cadrage', None)]) }}
+    <button type="button" class="fr-btn fr-btn--sm fr-icon-printer-line fr-btn--icon-left" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+  </div>
+  <h1 class="fr-h2 fr-mb-1v">Fiche de cadrage · PTGE {{ REF.nom }}</h1>
+  <p class="fr-text--sm">Établie le {{ CAD.date }} avec TERRITEAU (prototype). Les lignes « à vérifier » n'ont pas encore été validées par l'instance du PTGE.</p>
+
+  <h2 class="fr-h4">1. Périmètre géographique</h2>
+  {% if P.texte %}<p class="fr-text--sm">{{ P.texte }}</p>{% endif %}
+  <ul class="fr-text--sm">
+    <li>Surface : {% if P.surface %}{{ P.surface|n(0) }} km²{% else %}non disponible{% endif %} <span class="fr-text--xs">({{ P.surface_src }})</span></li>
+    <li>Communes : {% if P.communes %}{{ P.communes|n(0) }}{% else %}non disponible{% endif %} <span class="fr-text--xs">({{ P.communes_src }})</span></li>
+    <li>Sous-bassins ({{ P.sous_bassins|length }}) : {{ P.sous_bassins|join(', ') }}</li>
+    {% if P.structure %}<li>Structure porteuse : {{ P.structure }}</li>{% endif %}
+  </ul>
+
+  <h2 class="fr-h4">2. Acteurs concernés ({{ A.actifs|length }})</h2>
+  {% if A.actifs %}<div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Acteurs</caption>
+    <thead><tr><th>Structure</th><th>Catégorie</th><th>Usage de l'eau</th><th>Territoire d'intervention</th><th>Rôle dans le PTGE</th></tr></thead>
+    <tbody>{% for a in A.actifs %}<tr><td>{{ a.organisme }}</td><td>{{ a.categorie or 'à préciser' }}</td><td>{{ a.usage }}</td><td>{{ a.territoire }}</td><td>{{ a.role }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="fr-text--sm">Aucun acteur enregistré.</p>{% endif %}
+
+  <h2 class="fr-h4">3. Objectifs du PTGE</h2>
+  {% if O.enregistres %}<div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Objectifs</caption>
+    <thead><tr><th>Objectif</th><th>Indicateur</th><th>Valeur initiale</th><th>Cible</th><th>Échéance</th><th>Statut</th></tr></thead>
+    <tbody>{% for o in O.enregistres %}<tr><td>{{ o.intitule }}</td><td>{{ o.indicateur }}{% if o.unite %} ({{ o.unite }}){% endif %}</td>
+      <td>{{ o.valeur_initiale|n(1) if o.valeur_initiale is not none else 'à renseigner' }}</td><td>{{ o.cible|n(1) if o.cible is not none else 'à renseigner' }}</td>
+      <td>{{ o.echeance or '' }}</td><td>{{ o.statut }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="fr-text--sm">Aucun objectif retenu.</p>{% endif %}
+
+  <h2 class="fr-h4">4. Enjeux prioritaires</h2>
+  {% if EN.retenus %}<ol class="fr-text--sm">{% for x in EN.retenus %}<li><strong>{{ x.code }}</strong> {{ x.libelle }}{% if x.justification %}<br><em>{{ x.justification }}</em>{% endif %}</li>{% endfor %}</ol>
+  {% else %}<p class="fr-text--sm">Aucun enjeu retenu pour l'instant ({{ EN.liste|length }} enjeu(x) au registre).</p>{% endif %}
+</div>
+{% endblock %}

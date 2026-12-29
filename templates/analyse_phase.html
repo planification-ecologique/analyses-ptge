@@ -64,9 +64,132 @@
 
 {# =================================================================== 0. CADRAGE #}
 {% if ph.id == 'cadrage' %}
+  {% set P = CAD.perimetre %}
+
+  <section class="fr-mb-4w bandeau-perimetre" aria-labelledby="t-perimetre">
+    <h2 id="t-perimetre" class="fr-h4 fr-mb-1w">Périmètre géographique</h2>
+    {% if P.texte %}<p class="fr-text--sm fr-mb-2w">{{ P.texte }}</p>{% endif %}
+    <div class="perimetre-grille">
+      <div class="perimetre-case"><span class="fr-icon-earth-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Surface {{ m.source(P.surface_src, 'Source', 'observee' if P.surface else 'manquante') }}</p>
+        <p class="tuile-val">{% if P.surface %}{{ P.surface|n(0) }} <span class="tuile-unite">km²</span>{% else %}<span class="a-renseigner">non disponible</span>{% endif %}</p></div>
+      <div class="perimetre-case"><span class="fr-icon-map-pin-2-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Communes {{ m.source(P.communes_src, 'Source', 'observee' if P.communes else 'manquante') }}</p>
+        <p class="tuile-val">{% if P.communes %}{{ P.communes|n(0) }}{% else %}<span class="a-renseigner">non disponible</span>{% endif %}</p></div>
+      <div class="perimetre-case"><span class="fr-icon-drop-line" aria-hidden="true"></span>
+        <p class="tuile-lib">Sous-bassins {{ m.source(P.sous_bassins_src, 'Source', 'estimee') }}</p>
+        <p class="tuile-val">{{ P.sous_bassins|length }}</p>
+        <p class="tuile-detail">{{ P.sous_bassins|join(' · ') }}</p></div>
+    </div>
+    {% if P.structure or P.departements %}<p class="fr-text--xs fr-mt-1w fr-mb-0">{% if P.structure %}Structure porteuse : {{ P.structure }}{% endif %}{% if P.departements %} · départements {{ P.departements|join(', ') }}{% endif %}</p>{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- acteurs #}
+  {% set A = CAD.acteurs %}
+  <section class="fr-mb-4w" aria-labelledby="t-acteurs" id="s-acteurs">
+    <h2 id="t-acteurs" class="fr-h4 fr-mb-1v">Acteurs concernés</h2>
+    {% set l, table = A.lieu, 'Acteurs_locaux' %}{% include "_lieu_saisie.html" %}
+    {% call m.depliant("Tableau des acteurs", A.actifs|length ~ " structure(s) active(s)" ~ (", " ~ A.inactifs|length ~ " désactivée(s)" if A.inactifs else ""), ouvert=True, id="d-acteurs") %}
+      {% if A.actifs %}
+      <div class="fr-table fr-table--sm fr-table--no-caption fr-mb-1w"><table>
+        <caption>Acteurs concernés par le PTGE</caption>
+        <thead><tr><th>Nom de la structure</th><th>Catégorie</th><th>Usage de l'eau</th><th>Territoire d'intervention</th><th>Rôle dans le PTGE</th>{% if PEUT_MODIFIER %}<th><span class="fr-sr-only">Actions</span></th>{% endif %}</tr></thead>
+        <tbody>{% for a in A.actifs %}<tr>
+          <td>{{ a.organisme }}{% if a.service %} <span class="fr-text--xs">({{ a.service }})</span>{% endif %} {{ m.source((a.source or 'Saisie dans l’application') ~ (' · ' ~ a.statut if a.statut else ''), 'Source', 'observee' if a.statut == 'validé' else 'estimee') }}</td>
+          <td>{{ a.categorie or '' }}{% if a.categorie and not a.categorie_saisie and a.origine == 'Grist' %} <span class="fr-text--xs">(déduite du rôle)</span>{% endif %}{% if not a.categorie %}<span class="a-renseigner">à préciser</span>{% endif %}</td>
+          <td>{{ a.usage }}</td><td>{{ a.territoire }}</td><td>{{ a.role }}</td>
+          {% if PEUT_MODIFIER %}<td class="cellule-actions">
+            <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+              <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w">
+                <input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ a.rid }}">
+                {% set pfx = 'ac' ~ loop.index %}{% set v = a %}{% include "_form_acteur.html" %}
+                <button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+            <form method="post" action="{{ url_for('maj_acteur') }}" class="form-ligne"><input type="hidden" name="action" value="desactiver"><input type="hidden" name="rid" value="{{ a.rid }}">
+              <button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La ligne est conservée, marquée inactive">Désactiver</button></form>
+          </td>{% endif %}
+        </tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucun acteur enregistré.</span> Ajoutez les structures concernées ou importez-les depuis l'annuaire.</p>{% endif %}
+      {% if A.inactifs %}<details class="fr-mb-1w"><summary class="fr-text--sm">Structures désactivées ({{ A.inactifs|length }})</summary><ul class="fr-text--sm">
+        {% for a in A.inactifs %}<li>{{ a.organisme }}{% if PEUT_MODIFIER %} <form method="post" action="{{ url_for('maj_acteur') }}" class="form-ligne" style="display:inline"><input type="hidden" name="action" value="reactiver"><input type="hidden" name="rid" value="{{ a.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Réactiver</button></form>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+      {% if PEUT_MODIFIER %}
+      <div class="boutons-ligne">
+        <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line fr-btn--icon-left">Ajouter</summary>
+          <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="ajouter">
+            {% set pfx = 'acn' %}{% set v = {} %}{% include "_form_acteur.html" %}
+            <button class="fr-btn fr-btn--sm">Ajouter l'acteur</button></form></details>
+        <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-download-line fr-btn--icon-left">Importer depuis l'annuaire</summary>
+          <form method="post" action="{{ url_for('maj_acteur') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="importer">
+            <div class="fr-select-group"><label class="fr-label" for="ac-ann">Famille d'organismes <span class="fr-hint-text">annuaire national de la Boîte à outils : un intitulé générique, dont le nom exact est à préciser ensuite</span></label>
+              <select class="fr-select" id="ac-ann" name="cle">{% for f in CAD.annuaire|groupby('famille') %}<optgroup label="{{ f.grouper }}">{% for x in f.list %}<option value="{{ x.cle }}">{{ x.organisme }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+            <button class="fr-btn fr-btn--sm">Importer</button> <a class="fr-link fr-text--sm" href="{{ url_for('outils_annuaire') }}">Voir l'annuaire</a></form></details>
+      </div>{% endif %}
+      <p class="fr-text--xs fr-mt-1w">Aucun nom de personne : la structure, son rôle et, au besoin, une adresse fonctionnelle (dans Grist).</p>
+    {% endcall %}
+  </section>
+
+  {# ---------------------------------------------------------------- objectifs #}
+  {% set O = CAD.objectifs %}
+  <section class="fr-mb-4w panneau" aria-labelledby="t-objectifs" id="s-objectifs">
+    <h2 id="t-objectifs" class="fr-h4 fr-mb-1v">Objectifs du PTGE</h2>
+    {% set l, table = O.lieu, 'Objectifs_PTGE' %}{% include "_lieu_saisie.html" %}
+    {% if O.enregistres %}
+    <div class="fr-table fr-table--sm fr-table--no-caption fr-mb-1w"><table><caption>Objectifs retenus</caption>
+      <thead><tr><th>Objectif</th><th>Indicateur associé</th><th class="num">Valeur initiale</th><th class="num">Cible</th><th>Échéance</th>{% if PEUT_MODIFIER %}<th><span class="fr-sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>{% for o in O.enregistres %}<tr>
+        <td><strong>{{ o.intitule }}</strong>{% if o.description %}<br><span class="fr-text--xs">{{ o.description }}</span>{% endif %} {% if o.statut %}<span class="fr-text--xs">· {{ o.statut }}</span>{% endif %}</td>
+        <td>{{ o.indicateur }}{% if o.unite %} ({{ o.unite }}){% endif %}</td>
+        <td class="num">{% if o.valeur_initiale is not none %}{{ o.valeur_initiale|n(1) }}{% else %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td class="num">{% if o.cible is not none %}{{ o.cible|n(1) }}{% else %}<span class="a-renseigner">à renseigner</span>{% endif %}</td>
+        <td>{{ o.echeance or '' }}</td>
+        {% if PEUT_MODIFIER %}<td class="cellule-actions">
+          <details class="modif-ligne"><summary class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline">Modifier</summary>
+            <form method="post" action="{{ url_for('maj_objectif') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="modifier"><input type="hidden" name="rid" value="{{ o.rid }}">
+              {% set pfx = 'ob' ~ loop.index %}{% set v = o %}{% include "_form_objectif.html" %}<button class="fr-btn fr-btn--sm">Enregistrer</button></form></details>
+          <form method="post" action="{{ url_for('maj_objectif') }}" class="form-ligne"><input type="hidden" name="action" value="retirer"><input type="hidden" name="rid" value="{{ o.rid }}">
+            <button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline" title="La ligne est conservée, marquée « obsolète »">Retirer</button></form></td>{% endif %}
+      </tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+    {% if O.defauts %}
+    <p class="fr-text--sm fr-mb-1v"><strong>Objectifs proposés par défaut</strong> <span class="fr-text--xs">(intitulés génériques de démarche PTGE, à retenir ou non ; les indicateurs sont des suggestions et les valeurs restent à renseigner)</span></p>
+    <ul class="objectifs-defaut">{% for o in O.defauts %}<li><span>{{ o.intitule }} <span class="fr-text--xs">· indicateur suggéré : {{ o.indicateur }}</span></span>
+      {% if PEUT_MODIFIER %}<form method="post" action="{{ url_for('maj_objectif') }}" class="form-ligne"><input type="hidden" name="action" value="retenir"><input type="hidden" name="rid" value="{{ o.rid }}"><button class="fr-btn fr-btn--sm fr-btn--tertiary">Retenir</button></form>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if PEUT_MODIFIER %}<details class="modif-ligne fr-mt-1w"><summary class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-add-line fr-btn--icon-left">Ajouter un objectif</summary>
+      <form method="post" action="{{ url_for('maj_objectif') }}" class="panneau fr-mt-1w"><input type="hidden" name="action" value="ajouter">
+        {% set pfx = 'obn' %}{% set v = {} %}{% include "_form_objectif.html" %}<button class="fr-btn fr-btn--sm">Ajouter l'objectif</button></form></details>{% endif %}
+  </section>
+
+  {# ---------------------------------------------------------------- enjeux #}
+  {% set EN = CAD.enjeux %}
+  <section class="fr-mb-4w" aria-labelledby="t-enjeux" id="s-enjeux">
+    <h2 id="t-enjeux" class="fr-h4 fr-mb-1v">Enjeux prioritaires</h2>
+    {% set l, table = EN.lieu, 'Enjeux' %}{% include "_lieu_saisie.html" %}
+    {% if EN.liste %}
+    <form method="post" action="{{ url_for('maj_enjeux') }}">
+    <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Enjeux du territoire</caption>
+      <thead><tr><th>Retenu</th><th>Enjeu</th><th>Rang <span class="fr-text--xs">(facultatif)</span></th><th>Commentaires et justification</th></tr></thead>
+      <tbody>{% for x in EN.liste %}<tr>
+        <td><div class="fr-checkbox-group fr-checkbox-group--sm"><input type="checkbox" id="en-r-{{ x.rid }}" name="retenu_{{ x.rid }}" value="1"{% if x.retenu %} checked{% endif %}{% if not PEUT_MODIFIER %} disabled{% endif %}><label class="fr-label" for="en-r-{{ x.rid }}"><span class="fr-sr-only">Retenir {{ x.code }}</span></label></div></td>
+        <td>{% if x.code %}<strong>{{ x.code }}</strong> {% endif %}{{ x.libelle }} {{ m.source(x.description or x.origine, 'Source', 'estimee') }}</td>
+        <td><input class="fr-input fr-input--sm champ-rang" type="number" min="1" max="99" name="priorite_{{ x.rid }}" value="{{ x.priorite or '' }}" aria-label="Rang de {{ x.code or x.libelle }}"{% if not PEUT_MODIFIER %} disabled{% endif %}></td>
+        <td><textarea class="fr-input fr-input--sm" rows="1" name="justification_{{ x.rid }}" aria-label="Justification de {{ x.code or x.libelle }}"{% if not PEUT_MODIFIER %} disabled{% endif %}>{{ x.justification }}</textarea></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if PEUT_MODIFIER %}<button class="fr-btn fr-btn--sm">Enregistrer les priorités</button>{% endif %}
+    </form>
+    {% else %}<p class="fr-text--sm"><span class="a-renseigner">Aucun enjeu enregistré</span> : ajoutez-les dans le <a href="{{ url_for('registre') }}">registre de l'Agora</a>.</p>{% endif %}
+    <p class="fr-text--xs fr-mt-1w">Un enjeu se propose dans le <a href="{{ url_for('registre') }}">registre</a> ; ici, on choisit ceux qui orienteront les scénarios et on justifie ce choix.</p>
+  </section>
+
+  <section class="fr-mb-4w livrable-etape" aria-labelledby="t-fiche">
+    <h2 id="t-fiche" class="fr-h5 fr-mb-1v">Livrable : fiche de cadrage</h2>
+    <p class="fr-text--sm fr-mb-1w">Périmètre, acteurs, objectifs retenus et enjeux prioritaires, sur une page à imprimer ou à enregistrer en PDF.</p>
+    <a class="fr-btn fr-btn--sm fr-icon-file-text-line fr-btn--icon-left" href="{{ url_for('fiche_cadrage') }}">Ouvrir la fiche de cadrage</a>
+  </section>
+
+  <h2 class="fr-h4 fr-mb-2w">Autres éléments du cadrage</h2>
   {% set eco = (livrables|selectattr('type', 'equalto', 'analyse économique et financière')|list or [none])[0] %}
   <section class="fr-mb-4w" aria-labelledby="t-livrables">
-    <h2 id="t-livrables" class="fr-h4 fr-mb-1v">Livrable existant</h2>
+    <h3 id="t-livrables" class="fr-h5 fr-mb-1v">Analyse économique existante</h3>
     <p class="fr-text--xs fr-mb-2w"><em>L'analyse économique existante sert de point de départ et de comparaison.</em></p>
     {% if eco %}
     <div class="livrable-existant">
@@ -79,9 +202,9 @@
 
   {% if G.territoire %}
   <section class="fr-mb-4w" aria-labelledby="t-territoire">
-    <h2 id="t-territoire" class="fr-h4 fr-mb-2w">Territoire et acteurs</h2>
+    <h3 id="t-territoire" class="fr-h5 fr-mb-2w">Repères du territoire</h3>
     <div class="tuiles-indic">
-      {% for icone, lib, v, unite, detail in G.territoire.tuiles %}
+      {% for icone, lib, v, unite, detail in G.territoire.tuiles[3:] %}
       <div class="tuile-indic">
         <span class="{{ icone }} tuile-icone" aria-hidden="true"></span>
         <p class="tuile-lib">{{ lib }}</p>
@@ -116,7 +239,7 @@
   </section>
   {% endif %}
 
-  <h2 class="fr-h4 fr-mb-2w">Paramétrages du cadrage</h2>
+  <h3 class="fr-h5 fr-mb-2w">Paramétrages du cadrage</h3>
   {% for gr in groupes if gr.lignes %}
   <details class="bloc-deroulant fr-mb-1w"><summary>{{ gr.titre }}</summary>{{ panneau_lignes(gr) }}
     {% if gr.id == 'proportionnalite' and PEUT_MODIFIER %}

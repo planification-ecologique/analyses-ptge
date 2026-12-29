@@ -739,6 +739,37 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
 GI.LECTEUR_GRIST = lignes_grist_ptge
 
 
+def grist_ptge(table: str, ajout: dict = None, modifier: tuple = None):
+    """Écriture d'une ligne territoriale (29/12/2026) : ajout (rattaché au PTGE courant, « à vérifier ») ou modification
+    (id, champs) d'une ligne de ce PTGE. None : PTGE non relié ou Grist injoignable (l'appelant enregistre en local) ;
+    False : Grist a refusé (règle d'accès, ligne validée…), rien n'est enregistré ailleurs ; True : enregistré."""
+    from referentiel_grist import schema as SCH
+    code = _code_ptge()
+    if not (code and Grist.disponible()):
+        return None
+    try:
+        cl = Grist()
+        pid = _id_ptge_grist(cl, code)
+        if not pid:
+            return None
+        cols = {c.id for c in SCH.TABLES[table].cols} if table in SCH.TABLES else set()
+        meta = {k: v for k, v in (("Auteur", "TERRITEAU (animateur)"), ("Date_maj", time.time())) if k in cols}
+        if ajout is not None:
+            cl.ajouter(table, [dict(ajout, PTGE=pid, Statut_validation="à vérifier", **meta)])
+        if modifier is not None:
+            ident, champs = modifier
+            r = cl.lire(table, {"id": [ident]})
+            if not r or r[0].get("PTGE") != pid:
+                return False
+            cl.modifier(table, [dict(champs, id=ident, **meta)])
+    except ErreurGrist:
+        return False
+    except (LookupError, OSError, KeyError):
+        return None
+    _LIGNES_GRIST.pop((table, code), None)
+    return True
+
+
 def reporter_registres_grist(e: dict, entree: dict) -> None:
     """D2 (28/12/2026) : séances, propositions, contestations et journal de l'Animation écrits dans le référentiel Grist
     (tables Seances, Propositions, Contestations, Journal), pour le PTGE courant. Sans code PTGE (gabarit fictif) ou
@@ -2468,6 +2499,136 @@ def maj_cadrage():
     return redirect(url_for("phase", n=0))
 
 
+# ------------------------------------------------------------------------------------------- Agora, étape 1 : cadrage (29/12/2026)
+def _cadrage_local(e: dict, cle: str) -> list:
+    e.setdefault("cadrage", {})
+    return e["cadrage"].setdefault(cle, [])
+
+
+def _retour_cadrage(ancre: str, message: str = ""):
+    return redirect(url_for("phase", n=0, message=message or None, _anchor=ancre))
+
+
+REFUS_GRIST = "Grist a refusé l'enregistrement (droits du compte ou ligne validée, qui se remplace par une nouvelle version) : rien n'a été modifié."
+
+
+@app.post("/analyse/cadrage/acteur")
+def maj_acteur():
+    """Acteurs concernés : ajouter, modifier, désactiver ou réactiver, importer une famille de l'annuaire national."""
+    from moteur import cadrage as CA, boite_outils as BO
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    if act == "importer":
+        x = next((y for y in CA.annuaire_proposable(BO.ANNUAIRE) if y["cle"] == request.form.get("cle")), None)
+        if not x:
+            return _retour_cadrage("t-acteurs")
+        a = {"organisme": x["organisme"], "categorie": x["categorie"], "usage": "", "territoire": "", "role": x["role"],
+             "source": "Annuaire national TERRITEAU (famille d'organismes) : nom exact de la structure à préciser", "actif": True}
+    elif act in ("desactiver", "reactiver"):
+        a = {"actif": act == "reactiver"}
+    else:
+        a = CA.acteur_depuis_formulaire(request.form)
+        if not a["organisme"]:
+            return _retour_cadrage("t-acteurs", "Indiquez le nom de la structure.")
+    if rid.startswith("g") and rid[1:].isdigit():
+        champs = {"Actif": a["actif"]} if act in ("desactiver", "reactiver") else CA.acteur_vers_grist(a)
+        ok = grist_ptge("Acteurs_locaux", modifier=(int(rid[1:]), champs))
+    elif act in ("ajouter", "importer"):
+        ok = grist_ptge("Acteurs_locaux", ajout=CA.acteur_vers_grist(a))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_cadrage("t-acteurs", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _cadrage_local(e, "acteurs")
+        if rid.isdigit() and int(rid) < len(loc):
+            loc[int(rid)].update(a)
+        elif act in ("ajouter", "importer"):
+            loc.append(a)
+        E.enregistrer(e, f"Cadrage : acteur {a.get('organisme') or rid} ({act})", auteur())
+    return _retour_cadrage("t-acteurs")
+
+
+@app.post("/analyse/cadrage/objectif")
+def maj_objectif():
+    """Objectifs du PTGE : retenir un objectif proposé, ajouter, modifier ou retirer (« obsolète », jamais supprimé)."""
+    from moteur import cadrage as CA
+    act, rid = request.form.get("action", "ajouter"), request.form.get("rid", "")
+    if act == "retenir" and rid.startswith("d") and rid[1:].isdigit() and int(rid[1:]) < len(CA.OBJECTIFS_DEFAUT):
+        t, ind = CA.OBJECTIFS_DEFAUT[int(rid[1:])]
+        o = {"intitule": t, "description": "", "indicateur": ind, "unite": "", "valeur_initiale": None, "cible": None, "echeance": None,
+             "retenu": True, "ordre": int(rid[1:]) + 1}
+        rid = ""
+        act = "ajouter"
+    elif act == "retirer":
+        o = {"statut": "obsolète"}
+    else:
+        o = CA.objectif_depuis_formulaire(request.form)
+        if not o["intitule"]:
+            return _retour_cadrage("t-objectifs", "Indiquez l'intitulé de l'objectif.")
+    if rid.startswith("g") and rid[1:].isdigit():
+        champs = {"Statut_validation": "obsolète"} if act == "retirer" else CA.objectif_vers_grist(o)
+        ok = grist_ptge("Objectifs_PTGE", modifier=(int(rid[1:]), champs))
+    elif act == "ajouter":
+        ok = grist_ptge("Objectifs_PTGE", ajout=dict(CA.objectif_vers_grist(o), Ordre=o.get("ordre") or 50))
+    else:
+        ok = None
+    if ok is False:
+        return _retour_cadrage("t-objectifs", REFUS_GRIST)
+    if ok is None:
+        e = etat()
+        loc = _cadrage_local(e, "objectifs")
+        if rid.isdigit() and int(rid) < len(loc):
+            loc[int(rid)].update(o)
+        elif act == "ajouter":
+            loc.append(dict(o, statut="à vérifier"))
+        E.enregistrer(e, f"Cadrage : objectif {o.get('intitule') or rid} ({act})", auteur())
+    return _retour_cadrage("t-objectifs")
+
+
+@app.post("/analyse/cadrage/enjeux")
+def maj_enjeux():
+    """Enjeux prioritaires : retenus, rang facultatif, justification. Le registre local est recopié dans Grist à la première
+    saisie si le PTGE y est relié (lignes « à vérifier », source reprise)."""
+    from moteur import cadrage as CA
+    e = etat()
+    en = CA.enjeux(lignes_grist_ptge("Enjeux"), e)
+    modifs = CA.lire_priorites(request.form, en["liste"])
+    refus = 0
+    for x in modifs:
+        champs = {"Retenu": x["retenu"], "Priorite": x["priorite"], "Justification": x["justification"]}
+        if en["lieu"] == "grist":
+            ok = grist_ptge("Enjeux", modifier=(int(x["rid"][1:]), champs))
+        else:
+            ok = grist_ptge("Enjeux", ajout=dict(champs, Code=x["code"], Libelle=x["libelle"], Description=x.get("source") or x["description"]))
+        if ok is False:
+            refus += 1
+        if ok is None or (ok and en["lieu"] != "grist"):
+            loc = e.get("enjeux") or []
+            if x["rid"].isdigit() and int(x["rid"]) < len(loc):
+                loc[int(x["rid"])].update(retenu=x["retenu"], priorite=x["priorite"], justification=x["justification"])
+    if modifs:
+        E.enregistrer(e, f"Cadrage : {len(modifs)} enjeu(x) prioritaire(s) mis à jour", auteur())
+    return _retour_cadrage("t-enjeux", REFUS_GRIST if refus else "")
+
+
+@app.route("/analyse/cadrage/fiche")
+def fiche_cadrage():
+    """Livrable de l'étape 1 : fiche de cadrage imprimable (périmètre, acteurs, objectifs, enjeux prioritaires)."""
+    return render_template("fiche_cadrage.html", page="phase", espace="boussole", **contexte_cadrage(etat()))
+
+
+def contexte_cadrage(e: dict) -> dict:
+    from moteur import cadrage as CA, boite_outils as BO
+    conf = R._lire_perimetre(D().get("id", "")).get("conf") or {}
+    return {"CAD": {"perimetre": CA.perimetre(g.ref, conf.get("sources") or []),
+                    "acteurs": CA.acteurs(lignes_grist_ptge("Acteurs_locaux"), e),
+                    "objectifs": CA.objectifs(lignes_grist_ptge("Objectifs_PTGE"), e),
+                    "enjeux": CA.enjeux(lignes_grist_ptge("Enjeux"), e),
+                    "annuaire": CA.annuaire_proposable(BO.ANNUAIRE), "categories": CA.CATEGORIES_ACTEUR,
+                    "date": time.strftime("%d/%m/%Y")}}
+
+
 @app.post("/analyse/financeurs")
 def maj_financeurs():
     """Financeurs associés à la démarche (cadrage), saisis par l'animateur : dans Grist si le PTGE y est relié, sinon dans l'état."""
@@ -2615,6 +2776,7 @@ def phase(n):
         "message": request.args.get("message")}
     if n == 0:
         ctx["livrables"] = sorted(livrables_courants(), key=lambda x: x.get("type") != "analyse économique et financière")
+        ctx.update(contexte_cadrage(e))
     if n == 1:
         ctx["carte"] = contexte_carte()
         ctx["types"] = D()["types"]

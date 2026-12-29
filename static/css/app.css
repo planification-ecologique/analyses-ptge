@@ -574,3 +574,24 @@ a.rubrique-carte:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgb
 .attendu .definitions dd { margin: 0 0 .2rem 0; }
 .attendu .page-guide { color: #666; font-size: .75rem; }
 .menu-agora .fr-sidemenu__link .fr-text--xs { font-weight: 400; color: #555; }
+
+/* Agora, étape 1 : cadrage (29/12/2026) */
+.bandeau-perimetre { background: var(--background-alt-blue-france, #f5f5fe); padding: 1.25rem 1.5rem; border-radius: .25rem; }
+.perimetre-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.perimetre-case { background: #fff; padding: .75rem 1rem; border-radius: .25rem; }
+.perimetre-case > [class^="fr-icon"] { color: var(--text-action-high-blue-france, #000091); }
+@media (max-width: 48em) { .perimetre-grille { grid-template-columns: 1fr; } }
+.lieu-saisie { color: var(--text-mention-grey, #666); }
+.cellule-actions { min-width: 7rem; }
+.cellule-actions .form-ligne { display: inline; }
+details.modif-ligne { display: inline-block; vertical-align: top; }
+details.modif-ligne > summary { list-style: none; }
+details.modif-ligne > summary::-webkit-details-marker { display: none; }
+details.modif-ligne[open] { display: block; }
+.objectifs-defaut { list-style: none; padding: 0; margin: 0 0 .5rem; }
+.objectifs-defaut li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--border-default-grey, #ddd); }
+.champ-rang { max-width: 4.5rem; }
+.livrable-etape { border: 1px solid var(--border-default-blue-france, #6a6af4); padding: 1rem 1.25rem; border-radius: .25rem; }
+@media print { .fiche-cadrage .fr-table table { font-size: .8rem; } }
+.boutons-ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.boutons-ligne > details[open] { flex-basis: 100%; }
