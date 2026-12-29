@@ -213,7 +213,7 @@ verifie(rep.status_code == 200 and "incorrect" in rep.get_data(as_text=True), "m
 rep = c.post("/identification", data={"email": "animation.garonne@example.org", "code": CODE, "suite": "/analyse/guide/2"})
 verifie(rep.status_code == 302 and rep.headers["Location"].endswith("/analyse/guide/2"), "identifié (ancien code généré accepté)")
 verifie(c.get("/analyse/guide/2").status_code == 200, "l'identification garde l'accès au PTGE")
-page = c.get("/analyse/guide/2").get_data(as_text=True)   # l'ancienne page Hypothèses redirige ici (08/12/2026)
+page = c.get("/analyse/guide/7").get_data(as_text=True)   # l'ancienne page Hypothèses redirige ici (Données et hypothèses, 29/12/2026)
 verifie("PTGE05009" in page and "Grist (valeur locale)" in page and "Garonne" in page, "page préremplie et provenance affichée")
 jet = A._GRIST_PTGE["PTGE05009"]["_grist"]["jetons"]["hyp:redevance_m3"]
 rep = c.post("/analyse/hypotheses", data={"cle": "redevance_m3", "valeur": "0,021", "statut": "locale", "source": "Agence de l'eau 2026", "jeton": jet})

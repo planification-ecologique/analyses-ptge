@@ -34,7 +34,7 @@ if ICI not in sys.path:
     sys.path.insert(0, ICI)
 
 ROLES_ADMIN = ("SGPE", "Technique")
-EN_VIGUEUR_EXCLUS = ("obsolète", "rejeté")
+EN_VIGUEUR_EXCLUS = ("obsolète", "rejeté", "non utilisée")
 ITERATIONS = 200_000
 STATUT_MOTEUR = {"observée": "observee", "locale": "locale", "régionale": "regionale", "nationale": "nationale",
                  "estimation": "estimation", "manquante": "manquante"}

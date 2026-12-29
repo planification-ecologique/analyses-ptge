@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Dict, List, Optional
 
-SCHEMA_VERSION = "1.8.0"   # 1.8.0 (28/12/2026) : mot de passe d'accès par PTGE (PTGE.Mot_de_passe_acces), mot de passe personnel saisi par le SGPE (Utilisateurs.Nouveau_mot_de_passe) ; 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
+SCHEMA_VERSION = "1.9.0"   # 1.9.0 (29/12/2026) : Agora pas à pas (objectifs, trajectoires, questionnaire prospectif, analyse multicritère ; colonnes d'acteurs, d'enjeux, de scénarios, de leviers et de filières ; statut « non utilisée ») ; 1.8.0 (28/12/2026) : mot de passe d'accès par PTGE (PTGE.Mot_de_passe_acces), mot de passe personnel saisi par le SGPE (Utilisateurs.Nouveau_mot_de_passe) ; 1.7.0 (28/12/2026) : D2, table Etat_application (état JSON de l'application, repris du document « registres ») ; 1.6.0 (28/12/2026) : D2, Id_application sur Propositions et Contestations (synchronisation de l'application) ; 1.5.0 (27/12/2026) : fusion D3 Financeurs_PTGE → Acteurs_locaux, Propositions.Echeance en date ; 1.4.0 (27/12/2026) : rétro-documentation des ajouts du 23/12 (5 tables, 30 colonnes) depuis le Grist réel ; 1.3.0 (09/12/2026) : catalogue national des actions, financeurs du PTGE, filières décrites ; 1.2.0 (07/12/2026) : référentiel de coûts de l'irrigation (v3) ; 1.1.0 (07/12/2026) : programme d'actions, financements, grilles d'aide, bilans hydrologiques
 
 STATUT_DONNEE = ["observée", "locale", "régionale", "nationale", "estimation", "manquante"]
 STATUT_VALIDATION = ["proposé", "en cours", "validé", "contesté", "à vérifier", "obsolète", "rejeté"]
@@ -725,6 +725,84 @@ _AJOUTS_2812 = {
 }
 for _t in T:
     _t.cols += _AJOUTS_2812.get(_t.id, [])
+
+# Agora pas à pas (29/12/2026) : nouvelles tables territoriales (règles d'accès par PTGE générées par acces.py) et colonnes
+CATEGORIES_ACTEUR = ["usager", "bénéficiaire", "financeur", "gestionnaire", "acteur institutionnel"]
+CATEGORIES_AMC = ["économique et territorial", "environnemental", "social", "territorial"]
+
+
+def _suivi() -> List[Col]:
+    # tables créées par l'outil Grist le 29/12/2026 : Date_maj typée DateTime:Europe/Paris (fuseau explicite)
+    return [Col("Statut_validation", "Choice", "Statut de validation (« à vérifier » par défaut à la création).", choices=STATUT_VALIDATION, trigger='"à vérifier"'),
+            Col("Auteur", "Text", "Organisme ou fonction qui a saisi la ligne (pas de nom de personne)."),
+            Col("Date_maj", "DateTime:Europe/Paris", "Dernière modification."), Col("Commentaire", "Text", "Commentaire libre.")]
+
+
+T.append(Table("Objectifs_PTGE", "E. Concertation", "Objectifs retenus pour le PTGE (cadrage) : grille de lecture des scénarios.", cols=[
+    Col("Intitule", "Text", "Intitulé de l'objectif.", label="Intitulé", required=True), Col("Description", "Text", "Description."),
+    Col("Indicateur", "Text", "Indicateur associé.", label="Indicateur associé"), Col("Unite", "Text", "Unité de l'indicateur.", label="Unité"),
+    Col("Valeur_initiale", "Numeric", "Valeur de l'indicateur au départ (année zéro).", label="Valeur initiale"),
+    Col("Cible", "Numeric", "Valeur visée."), Col("Echeance", "Int", "Année d'échéance.", label="Échéance"),
+    Col("Retenu", "Bool", "Objectif retenu pour le PTGE."), Col("Ordre", "Int", "Ordre d'affichage.")] + _suivi()))
+T.append(Table("Trajectoires", "E. Concertation", "Futurs possibles du territoire (prospective) : visions qui alimentent les programmes d'actions.", cols=[
+    Col("Code", "Text", "Code court (T1, T2…)."), Col("Nom", "Text", "Nom de la trajectoire.", required=True),
+    Col("Description", "Text", "Description narrative."), Col("Hypotheses", "Text", "Hypothèses principales.", label="Hypothèses principales"),
+    Col("Objectifs_vises", "Text", "Objectifs visés.", label="Objectifs visés"), Col("Facteurs", "Text", "Facteurs déterminants.", label="Facteurs déterminants"),
+    Col("Consequences_eau", "Text", "Conséquences attendues sur les usages et les besoins en eau.", label="Conséquences sur l'eau"),
+    Col("Trajectoire_parent", "Ref", "Trajectoire dont celle-ci est une copie (duplication).", ref="Trajectoires", label="Copie de")] + _suivi()))
+T.append(Table("Reponses_prospective", "E. Concertation", "Réponses au questionnaire prospectif envoyé aux acteurs (formulaire publié ; organismes, sans nom de personne).",
+               formulaire="Questionnaire prospectif", soumissions=True, cols=[
+    Col("Organisme", "Text", "Organisme qui répond (pas de nom de personne)."),
+    Col("Categorie", "Choice", "Catégorie d'acteur.", label="Catégorie", choices=CATEGORIES_ACTEUR + ["autre"]),
+    Col("Q_territoire", "Text", "À quoi ressemble le territoire dans 20 ou 30 ans ?", label="Le territoire dans 20 ou 30 ans"),
+    Col("Q_agriculture", "Text", "Quelles activités agricoles souhaite-t-on maintenir ou développer ?", label="Activités agricoles à maintenir ou développer"),
+    Col("Q_irrigation", "Text", "Quelle place souhaite-t-on donner à l'irrigation ?", label="Place de l'irrigation"),
+    Col("Q_usages", "Text", "Quels usages souhaite-t-on sécuriser ?", label="Usages à sécuriser"),
+    Col("Q_milieux", "Text", "Quel niveau de préservation des milieux souhaite-t-on atteindre ?", label="Préservation des milieux"),
+    Col("Q_transformations", "Text", "Quelles transformations du territoire sont acceptables ?", label="Transformations acceptables"),
+    Col("Date", "DateTime:Europe/Paris", "Date de la réponse.", trigger="NOW()"),
+    Col("Statut_validation", "Choice", "Statut (« à vérifier » à l'arrivée).", choices=STATUT_VALIDATION, trigger='"à vérifier"')]))
+T.append(Table("Indicateurs_AMC", "F. Analyse", "Indicateurs de l'analyse multicritère propres au PTGE (les indicateurs proposés par défaut sont dans l'application).", cols=[
+    Col("Code", "Text", "Code de l'indicateur.", required=True), Col("Nom", "Text", "Nom.", required=True),
+    Col("Categorie", "Choice", "Catégorie.", label="Catégorie", choices=CATEGORIES_AMC), Col("Description", "Text", "Description."),
+    Col("Unite", "Text", "Unité.", label="Unité"), Col("Actif", "Bool", "Utilisé dans l'analyse.")] + _suivi()))
+T.append(Table("Effets_AMC", "F. Analyse", "Effet de chaque action (levier) sur chaque indicateur multicritère : note de −2 (très défavorable) à +2 (très favorable).", cols=[
+    Col("Indicateur_code", "Text", "Code de l'indicateur (par défaut ou table Indicateurs_AMC).", label="Indicateur", required=True),
+    Col("Levier", "Ref", "Action (levier).", ref="Leviers", required=True),
+    Col("Note", "Numeric", "Note de −2 à +2."), Col("Justification", "Text", "Justification de la note.")] + _suivi()))
+T.append(Table("Ponderations_AMC", "F. Analyse", "Pondération facultative des indicateurs multicritères par un groupe d'acteurs (collège, COPIL).", cols=[
+    Col("Indicateur_code", "Text", "Code de l'indicateur.", label="Indicateur", required=True),
+    Col("Groupe", "Text", "Groupe qui pondère (collège, COPIL…).", required=True), Col("Poids", "Numeric", "Poids (0 à 5).")] + _suivi()))
+
+_AJOUTS_2912 = {
+    "Acteurs_locaux": [
+        Col("Categorie_acteur", "Choice", "Catégorie d'acteur dans le PTGE.", label="Catégorie", choices=CATEGORIES_ACTEUR),
+        Col("Usage_eau", "Text", "Usage de l'eau représenté.", label="Usage de l'eau"),
+        Col("Territoire_intervention", "Text", "Territoire d'intervention.", label="Territoire d'intervention"),
+        Col("Role_PTGE", "Text", "Rôle dans le PTGE (texte libre, en plus des rôles listés).", label="Rôle dans le PTGE")],
+    "Enjeux": [
+        Col("Retenu", "Bool", "Enjeu retenu pour les scénarios."), Col("Priorite", "Int", "Rang de priorité (facultatif, 1 = plus prioritaire).", label="Priorité"),
+        Col("Justification", "Text", "Commentaires et justification de la priorité.")],
+    "Scenarios": [
+        Col("Trajectoire", "Ref", "Trajectoire prospective associée.", ref="Trajectoires"),
+        Col("Hypotheses_particulieres", "Text", "Hypothèses particulières du scénario.", label="Hypothèses particulières")],
+    "Scenario_leviers": [
+        Col("Conditions", "Text", "Conditions de réalisation."), Col("Annee_debut", "Int", "Année de début.", label="Début"),
+        Col("Annee_fin", "Int", "Année de fin.", label="Fin"), Col("Dependances", "Text", "Actions dont celle-ci dépend.", label="Dépendances")],
+    "Filieres": [
+        Col("Surface_totale_ha", "Numeric", "Surface totale de la production (ha).", label="Surface totale (ha)"),
+        Col("Surface_irriguee_ha", "Numeric", "Surface irriguée (ha).", label="Surface irriguée (ha)"),
+        Col("Nb_exploitations", "Int", "Nombre d'exploitations concernées.", label="Exploitations concernées"),
+        Col("Volume_m3", "Numeric", "Volume d'eau mobilisé (m³/an), si disponible.", label="Volume d'eau (m³/an)"),
+        Col("Valeur_economique", "Numeric", "Chiffre d'affaires ou valeur ajoutée (€/an), si disponible.", label="Valeur économique (€/an)")],
+}
+for _t in T:
+    _t.cols += _AJOUTS_2912.get(_t.id, [])
+    # « non utilisée » : une exploitation type ou une filière retirée du calcul sans effacer la ligne (29/12/2026)
+    if _t.id in ("Types_exploitation", "Filieres"):
+        for _c in _t.cols:
+            if _c.id == "Statut_validation":
+                _c.choices = list(_c.choices) + ["non utilisée"]
 
 # Financeurs_PTGE : la colonne Remplace (versionnement générique) n'a jamais été créée dans le Grist réel. Le schéma suit le
 # Grist (la table doit être fusionnée dans Acteurs_locaux, arbitrage D3 du 27/12/2026).

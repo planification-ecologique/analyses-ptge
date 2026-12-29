@@ -2291,9 +2291,9 @@ def typologie():
 
 @app.route("/analyse/hypotheses")
 def hypotheses():
-    """Ancienne page hypothèses : elles sont dans 2. Sans projet (page en double supprimée le 28/12/2026)."""
+    """Ancienne page hypothèses : elles sont dans l'espace « Données et hypothèses » de l'Agora (29/12/2026)."""
     m = request.args.get("message")
-    return redirect(url_for("phase", n=2, message=m) if m else url_for("phase", n=2))
+    return redirect(url_for("phase", n=7, message=m) if m else url_for("phase", n=7))
 
 
 def graphe_trajectoires(e):
@@ -2334,7 +2334,7 @@ def _apres_ecriture_grist(cle_jeton: str, res: dict, valeurs: dict = None, levie
 def maj_hypothese():
     e = etat()
     suite = request.form.get("suite")
-    page = (lambda **kw: _suite_sure(suite) + ("?message=" + quote(kw["message"]) if kw.get("message") else "")) if suite else (lambda **kw: url_for("phase", n=2, **kw))
+    page = (lambda **kw: _suite_sure(suite) + ("?message=" + quote(kw["message"]) if kw.get("message") else "")) if suite else (lambda **kw: url_for("phase", n=7, **kw))
     cle = request.form["cle"]
     lien = lien_grist()
     if lien:
