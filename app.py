@@ -3171,7 +3171,14 @@ def _page_economie(e, calc, noms, ids):
     choix = [x for x in request.args.getlist("sc") if x in ids] or ids
     focus = request.args.get("focus") if request.args.get("focus") in choix else (choix[0] if choix else None)
     bloc = request.args.get("bloc") if request.args.get("bloc") in {b[0] for b in BLOCS_ECO} else None
-    out = {"choix": choix, "focus": focus, "bloc": bloc, "BLOCS_ECO": BLOCS_ECO, "ids_eco": ids,
+    # Agora, étape 5 (29/12/2026) : trois onglets ; les anciens détails « irrigants » et « sensibilité » y sont repris
+    onglet = {"irrigants": "fin", "sensibilite": "sens"}.get(bloc) or request.args.get("onglet")
+    onglet = onglet if onglet in ("eco", "fin", "sens") else "eco"
+    if bloc in ("irrigants", "sensibilite"):
+        bloc = None
+    out = {"choix": choix, "focus": focus, "bloc": bloc, "BLOCS_ECO": [b for b in BLOCS_ECO if b[0] not in ("irrigants", "sensibilite")],
+           "ids_eco": ids, "onglet": onglet,
+           "lien_onglet": lambda o: url_for("phase", n=4, sc=choix, focus=focus, onglet=o),
            "lien_eco": lambda **kw: url_for("phase", n=4, sc=choix, focus=focus, **kw)}
     if not choix:
         return out
@@ -3215,7 +3222,12 @@ def _page_economie(e, calc, noms, ids):
                                                             for x in med.values() if x.get("retenue_attribuee")]}
     if bloc == "acteurs":
         out["acteurs_eco"] = {s: service.acteurs(calc, s) for s in choix}
-    if bloc == "sensibilite" and focus:
+    if onglet == "fin":
+        from moteur import economie_agora as EA
+        out["FIN"] = EA.financier(calc, choix, noms)
+    if onglet == "sens":
+        out.update(_variante_eco(e, calc, choix, noms))
+    if onglet == "sens" and focus:
         sens = service.sensibilite_memo(D(), e, focus)
         out["sens"] = sens
         out["g_sens"] = graphique("bar", [x["parametre"] for x in sens], [
@@ -3242,11 +3254,58 @@ def _page_economie(e, calc, noms, ids):
         out["tids"] = list(calc["res"]["S0"]["annees"][an]["types"])
         out["fil"] = {s: calc["res"][s]["annees"]["mediane"]["filieres"] for s in tous}
         out["ids_detail"] = tous
-    if bloc == "sensibilite":
+    if onglet == "sens":
         if focus:
             out["prix"] = service.sensibilite_prix(D(), e, focus)
         out["croise"] = service.croisement_climat(D(), e)
     return out
+
+
+def _options_variante() -> dict:
+    d = D()
+    return {"marche": [(o["id"], o["libelle"]) for o in d["marches"]], "intrants": [(o["id"], o["libelle"]) for o in d["intrants"]],
+            "climat": [(o["id"], o["libelle"]) for o in d["trajectoires_climat"]], "adaptation": [(o["id"], o["libelle"]) for o in d["adaptations"]]}
+
+
+def _variante_eco(e: dict, calc: dict, choix: list, noms: dict) -> dict:
+    """Tests de sensibilité : variante enregistrée à part (e["variante_eco"]), jamais à la place des hypothèses du PTGE."""
+    from moteur import economie_agora as EA
+    opts = _options_variante()
+    ini = EA.valeurs_initiales(calc["ctx"], calc["ctx"]["hyp"], e["reference"])
+    var = e.get("variante_eco") or {}
+    out = {"VAR": {"params": EA.PARAMS_VARIANTE, "initiales": ini, "options": opts, "variante": var, "comparaison": None, "resume": []}}
+    if var.get("valeurs") or var.get("reference"):
+        e1 = EA.etat_variante(e, var)
+        c1 = service.calculer(D(), e1)
+        out["VAR"]["comparaison"] = EA.comparer(calc, c1, choix, noms)
+        out["VAR"]["resume"] = EA.resume(var, ini, {k: dict(v) for k, v in opts.items()})
+        comp = out["VAR"]["comparaison"]
+        out["VAR"]["graphe"] = graphique("bar", [x["nom"] for x in comp], [
+            {"label": "Hypothèses initiales", "data": [round((x["van_eco"][0] or 0) / 1e6, 2) for x in comp], "backgroundColor": "#929292"},
+            {"label": "Variante", "data": [round((x["van_eco"][1] or 0) / 1e6, 2) for x in comp], "backgroundColor": "#000091"}],
+            titre_y="VAN économique (M€)", ratio=2.4, zero=True)
+    return out
+
+
+@app.post("/analyse/economie/variante")
+def maj_variante_eco():
+    """« Tester une variante » : enregistre les hypothèses modifiées à part ; « Revenir aux hypothèses initiales » l'efface.
+    Les hypothèses du PTGE et les résultats des scénarios ne sont jamais remplacés."""
+    from moteur import economie_agora as EA
+    e = etat()
+    sc = [x for x in request.form.getlist("sc") if x]
+    if request.form.get("action") == "revenir":
+        e.pop("variante_eco", None)
+        E.enregistrer(e, "Analyse économique : retour aux hypothèses initiales (variante effacée)", auteur())
+    else:
+        calc = service.calculer(D(), e)
+        ini = EA.valeurs_initiales(calc["ctx"], calc["ctx"]["hyp"], e["reference"])
+        opts = {k: [x[0] for x in v] for k, v in _options_variante().items()}
+        var = EA.variante_depuis_formulaire(request.form, ini, opts)
+        if var["reference"] or var["valeurs"]:
+            e["variante_eco"] = var
+            E.enregistrer(e, "Analyse économique : variante testée " + "; ".join(EA.resume(var, ini, {})), auteur())
+    return redirect(url_for("phase", n=4, sc=sc or None, onglet="sens", _anchor="t-variante"))
 
 
 @app.route("/methode")

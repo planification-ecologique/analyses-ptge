@@ -633,3 +633,10 @@ details.modif-ligne[open] { display: block; }
 .actions-cocher { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .25rem 1rem; }
 input.annee { width: 5.5rem; }
 .questions-prosp li { padding: .15rem 0; }
+
+/* Agora, étape 5 : onglets de l'analyse économique (29/12/2026) */
+.onglets-eco ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0; padding: 0; margin: 0; border-bottom: 1px solid var(--border-default-grey, #ddd); }
+.onglets-eco li { padding: 0; }
+.onglets-eco a { display: block; padding: .6rem 1.1rem; text-decoration: none; background-image: none; color: var(--text-action-high-blue-france, #000091); font-weight: 500; }
+.onglets-eco a[aria-current="page"] { border-bottom: 3px solid var(--border-action-high-blue-france, #000091); font-weight: 700; color: var(--text-title-grey, #161616); }
+.onglets-eco a:hover { background: var(--background-alt-grey, #f6f6f6); }
