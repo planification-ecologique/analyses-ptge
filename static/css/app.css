@@ -653,3 +653,9 @@ input.annee { width: 5.5rem; }
 .amc-pos-txt { color: #18753c; } .amc-neg-txt { color: #ce0500; }
 @media (max-width: 62em) { .amc-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 36em) { .amc-categories { grid-template-columns: 1fr; } }
+
+/* Agora, étape 7 : comparaison et restitution (29/12/2026) */
+.comparaison tr.ligne-cat th { background: var(--background-alt-grey, #f6f6f6); font-size: .8rem; text-transform: uppercase; }
+.matrice-inrae { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.mi-case { border-radius: .25rem; padding: .6rem .75rem; min-height: 6rem; }
+.mi-success { background: #e8f5ea; } .mi-info { background: #e8edff; } .mi-warning { background: #fff4d1; } .mi-error { background: #ffe9e6; }

@@ -3299,12 +3299,29 @@ def phase(n):
         ctx["QL"] = QL
         ctx["qualitatif"] = QL.grille(e, ids)
     if n == 6:
+        ctx.update(contexte_restitution(e, calc, noms, ids))
         ctx["fnta"] = [{"id": sid, "nom": noms[sid], "v": (calc["ev"][sid] or {}).get("van_privee")} for sid in ids]
         from moteur import methodologie as MT
         ctx["bilan"] = MT.bilan_grille(e.get("grille_methode") or {})
         reg = [v.get("etat") for v in (e.get("hypotheses_registre") or {}).values()]
         ctx["n_hyp"] = [(textes.ETATS_HYPOTHESE[k][0], textes.ETATS_HYPOTHESE[k][1], reg.count(k)) for k in textes.ETATS_HYPOTHESE]
     return render_template("analyse_phase.html", **ctx)
+
+
+def contexte_restitution(e: dict, calc: dict, noms: dict, ids: list) -> dict:
+    """Agora, étape 7 : comparaison côte à côte (deux scénarios ou plus) et matrice du guide INRAE."""
+    from moteur import restitution as RS, amc_actions as AM
+    choix = [x for x in request.args.getlist("cmp") if x in ids] or ids
+    amc = contexte_amc(e, calc)["AMC"]
+    amc_cat = {sid: AM.par_categorie(amc["profils"][sid], amc["actifs"]) for sid in amc["profils"]} if amc["n_notes"] else {}
+    comp = RS.lignes(calc, choix, noms, amc_cat) if choix else {"colonnes": [], "surface_ref": None}
+    pts = [x for x in comp["colonnes"] if x["van_eco"] is not None and x["van_privee"] is not None]
+    g = graphique("scatter", [], [{"label": f"{x['id']} {x['nom']}", "data": [{"x": round(x["van_eco"] / 1e6, 2), "y": round(x["van_privee"] / 1e6, 2)}],
+                                   "backgroundColor": couleur(x["id"], k), "pointRadius": 8} for k, x in enumerate(pts)], ratio=1.5,
+                  extra={"scales": {"x": {"title": {"display": True, "text": "Intérêt général : VAN économique (M€)"}},
+                                    "y": {"title": {"display": True, "text": "Rentabilité privée : VAN des irrigants (M€)"}}}}) if pts else None
+    return {"RST": {"ids": ids, "choix": choix, "comp": comp, "lignes": RS.LIGNES, "g_matrice": g, "amc_cats": AM.CATEGORIES if amc_cat else [],
+                    "trop_peu": len(choix) < 2}}
 
 
 BLOCS_ECO = [("societe", "Pour la société", "VAN économique"), ("irrigants", "Pour les irrigants", "VAN financière"),

@@ -1345,6 +1345,117 @@ Format des colonnes : `Id` (Type) — libellé ; *formule* si colonne calculée 
   - `Date_maj` (DateTime:UTC) — *formule d'initialisation* : `NOW()`
   - `Commentaire` (Text)
 
+#### Tables ajoutées le 29/12/2026 (Agora pas à pas)
+
+Six tables territoriales créées pour l'accompagnement pas à pas de l'Agora. Toutes portent la colonne `PTGE` ; droits : TERRITORIALE avec validation (règles d'accès par PTGE, 67 règles écrites le 29/12/2026). Lignes : 0 au 29/12/2026.
+
+#### Objectifs_PTGE *(ajoutée le 29/12)*
+
+- Rôle : Objectifs retenus pour le PTGE (cadrage) : grille de lecture des scénarios.
+- Colonnes (14) :
+  - `PTGE` (Ref:PTGE)
+  - `Intitule` (Text) — Intitulé
+  - `Description` (Text)
+  - `Indicateur` (Text) — Indicateur associé
+  - `Unite` (Text) — Unité
+  - `Valeur_initiale` (Numeric)
+  - `Cible` (Numeric)
+  - `Echeance` (Int) — Échéance
+  - `Retenu` (Bool)
+  - `Ordre` (Int)
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+  - `Auteur` (Text)
+  - `Date_maj` (DateTime:Europe/Paris)
+  - `Commentaire` (Text)
+
+#### Trajectoires *(ajoutée le 29/12)*
+
+- Rôle : Futurs possibles du territoire (prospective) : visions qui alimentent les programmes d'actions.
+- Colonnes (13) :
+  - `PTGE` (Ref:PTGE)
+  - `Code` (Text)
+  - `Nom` (Text)
+  - `Description` (Text)
+  - `Hypotheses` (Text) — Hypothèses principales
+  - `Objectifs_vises` (Text) — Objectifs visés
+  - `Facteurs` (Text) — Facteurs déterminants
+  - `Consequences_eau` (Text) — Conséquences sur l'eau
+  - `Trajectoire_parent` (Ref:Trajectoires) — Copie de
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+  - `Auteur` (Text)
+  - `Date_maj` (DateTime:Europe/Paris)
+  - `Commentaire` (Text)
+
+#### Reponses_prospective *(ajoutée le 29/12)*
+
+- Rôle : Réponses au questionnaire prospectif envoyé aux acteurs (formulaire publié ; organismes, sans nom de personne).
+- Saisie : formulaire Grist « Questionnaire prospectif » à publier aux acteurs (règle d'accès : création seule par un lien de partage) ; organisme et catégorie, jamais de nom de personne. La vue Formulaire se crée à la main dans Grist.
+- Colonnes (11) :
+  - `PTGE` (Ref:PTGE)
+  - `Organisme` (Text)
+  - `Categorie` (Choice) — Catégorie
+  - `Q_territoire` (Text) — Le territoire dans 20 ou 30 ans
+  - `Q_agriculture` (Text) — Activités agricoles à maintenir ou développer
+  - `Q_irrigation` (Text) — Place de l'irrigation
+  - `Q_usages` (Text) — Usages à sécuriser
+  - `Q_milieux` (Text) — Préservation des milieux
+  - `Q_transformations` (Text) — Transformations acceptables
+  - `Date` (DateTime:Europe/Paris) — *formule d'initialisation* : `NOW()`
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+
+#### Indicateurs_AMC *(ajoutée le 29/12)*
+
+- Rôle : Indicateurs de l'analyse multicritère propres au PTGE (les indicateurs proposés par défaut sont dans l'application).
+- Colonnes (11) :
+  - `PTGE` (Ref:PTGE)
+  - `Code` (Text)
+  - `Nom` (Text)
+  - `Categorie` (Choice) — Catégorie
+  - `Description` (Text)
+  - `Unite` (Text) — Unité
+  - `Actif` (Bool)
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+  - `Auteur` (Text)
+  - `Date_maj` (DateTime:Europe/Paris)
+  - `Commentaire` (Text)
+
+#### Effets_AMC *(ajoutée le 29/12)*
+
+- Rôle : Effet de chaque action (levier) sur chaque indicateur multicritère : note de −2 (très défavorable) à +2 (très favorable).
+- Colonnes (9) :
+  - `PTGE` (Ref:PTGE)
+  - `Indicateur_code` (Text) — Indicateur
+  - `Levier` (Ref:Leviers)
+  - `Note` (Numeric)
+  - `Justification` (Text)
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+  - `Auteur` (Text)
+  - `Date_maj` (DateTime:Europe/Paris)
+  - `Commentaire` (Text)
+
+#### Ponderations_AMC *(ajoutée le 29/12)*
+
+- Rôle : Pondération facultative des indicateurs multicritères par un groupe d'acteurs (collège, COPIL).
+- Colonnes (8) :
+  - `PTGE` (Ref:PTGE)
+  - `Indicateur_code` (Text) — Indicateur
+  - `Groupe` (Text)
+  - `Poids` (Numeric)
+  - `Statut_validation` (Choice) — *formule d'initialisation* : `"à vérifier"`
+  - `Auteur` (Text)
+  - `Date_maj` (DateTime:Europe/Paris)
+  - `Commentaire` (Text)
+
+#### Colonnes ajoutées le 29/12/2026 à des tables existantes
+
+- `Acteurs_locaux` : `Categorie_acteur` (usager, bénéficiaire, financeur, gestionnaire, acteur institutionnel), `Usage_eau`, `Territoire_intervention`, `Role_PTGE`.
+- `Enjeux` : `Retenu`, `Priorite`, `Justification`.
+- `Scenarios` : `Trajectoire` (Ref:Trajectoires), `Hypotheses_particulieres`.
+- `Scenario_leviers` : `Conditions`, `Annee_debut`, `Annee_fin`, `Dependances` (composition du programme, descriptive : sans effet sur le calcul).
+- `Filieres` : `Surface_totale_ha`, `Surface_irriguee_ha`, `Nb_exploitations`, `Volume_m3`, `Valeur_economique`.
+- `Types_exploitation` et `Filieres` : valeur « non utilisée » ajoutée à `Statut_validation` (la ligne est conservée et sort du calcul).
+- `Hypotheses` : clés textuelles `explication_ecart_prelevements` et `lien_formulaire_prospective` écrites par l'application.
+
 ### G. Réseau et communication
 
 #### Fil_infeau *(ajoutée le 23/12)*

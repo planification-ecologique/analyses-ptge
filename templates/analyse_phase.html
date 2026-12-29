@@ -1277,6 +1277,47 @@
 
 {# =================================================================== 6. RESTITUTION #}
 {% elif ph.id == 'restitution' %}
+  {# ---------------------------------------------------------------- comparaison côte à côte (29/12/2026) #}
+  <section class="fr-mb-4w" aria-labelledby="t-comparaison">
+    <h2 id="t-comparaison" class="fr-h4 fr-mb-1v">Comparer les scénarios</h2>
+    <form method="get" action="{{ url_for('phase', n=6) }}" class="panneau fr-mb-2w no-print">
+      <fieldset class="fr-fieldset fr-mb-0"><legend class="fr-fieldset__legend fr-text--sm fr-mb-1v">Scénarios à comparer (deux ou plus)</legend>
+        {% for sid in RST.ids %}<div class="fr-fieldset__element fr-fieldset__element--inline"><div class="fr-checkbox-group fr-checkbox-group--sm">
+          <input type="checkbox" id="cmp-{{ sid }}" name="cmp" value="{{ sid }}" {% if sid in RST.choix %}checked{% endif %}><label class="fr-label" for="cmp-{{ sid }}">{{ sid }} {{ (RST.comp.colonnes|selectattr('id', 'equalto', sid)|map(attribute='nom')|first) or sid }}</label></div></div>{% endfor %}
+      </fieldset>
+      <button class="fr-btn fr-btn--sm fr-mt-1w">Comparer</button>
+    </form>
+    {% if RST.trop_peu %}<div class="fr-alert fr-alert--info fr-alert--sm fr-mb-2w"><p>Sélectionnez au moins deux scénarios pour une comparaison.</p></div>{% endif %}
+    {% if RST.comp.colonnes %}
+    <p class="fr-text--sm">Écarts au scénario sans projet en {{ e.reference.horizon }}, année médiane, sauf mention. Les prélèvements évités par usage
+      <strong>ne s'additionnent pas</strong> entre eux ni avec les autres effets sur l'eau. {{ m.source("Tous les chiffres sont simulés par TERRITEAU avec les hypothèses du PTGE (étape 3 et Données et hypothèses).", 'Source', 'simulee') }}</p>
+    <div class="fr-table fr-table--sm fr-table--no-caption comparaison"><table><caption>Comparaison des scénarios</caption>
+      <thead><tr><th>Indicateur</th>{% for c in RST.comp.colonnes %}<th class="num">{{ c.id }}<br>{{ c.nom }}</th>{% endfor %}</tr></thead>
+      <tbody>{% set grp = namespace(v='') %}
+      {% for k, lib, u, div, dec, signe, groupe, definition in RST.lignes %}
+        {% if groupe != grp.v %}{% set grp.v = groupe %}<tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">{{ groupe }}</th></tr>{% endif %}
+        <tr><td>{{ lib }} <span class="fr-text--xs">({{ u }})</span> {{ m.source(definition, lib, 'simulee') }}</td>
+          {% for c in RST.comp.colonnes %}{% set v = c[k] %}<td class="num">{{ (v / div)|n(dec, signe) if v is not none else '–' }}</td>{% endfor %}</tr>
+        {% if k == 'surface_irriguee' %}<tr><td class="fr-text--xs">écart au sans projet ({{ RST.comp.surface_ref|n(0) }} ha)</td>{% for c in RST.comp.colonnes %}<td class="num fr-text--xs">{{ c.delta_surface|n(0, True) }} ha</td>{% endfor %}</tr>{% endif %}
+      {% endfor %}
+      {% if RST.amc_cats %}<tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">Analyse multicritère (notes des acteurs, −2 à +2)</th></tr>
+        {% for cat in RST.amc_cats %}<tr><td>{{ cat|capitalize }}</td>{% for c in RST.comp.colonnes %}{% set v = c.amc.get(cat) %}<td class="num">{{ v|n(1, True) if v is not none else 'non évalué' }}</td>{% endfor %}</tr>{% endfor %}{% endif %}
+      <tr class="ligne-cat"><th colspan="{{ RST.comp.colonnes|length + 1 }}">Matrice du guide INRAE</th></tr>
+      <tr><td>Cas</td>{% for c in RST.comp.colonnes %}<td>{% if c.quadrant %}<span class="fr-badge fr-badge--sm fr-badge--{{ CAS_INRAE[c.quadrant.cas][1] }}">{{ c.quadrant.cas }}</span> <span class="fr-text--xs">{{ c.quadrant.libelle }}</span>{% else %}–{% endif %}</td>{% endfor %}</tr>
+      </tbody></table></div>
+
+    <h3 class="fr-h5 fr-mt-3w">Intérêt général et rentabilité privée</h3>
+    <div class="fr-grid-row fr-grid-row--gutters">
+      <div class="fr-col-12 fr-col-md-7">{% if RST.g_matrice %}<div class="graphe-detail"><canvas data-graph='{{ RST.g_matrice }}' role="img" aria-label="Matrice intérêt général et rentabilité privée"></canvas></div>
+        {% else %}<p class="fr-text--sm">Pas de VAN calculée pour les scénarios choisis (programme lu dans un livrable).</p>{% endif %}</div>
+      <div class="fr-col-12 fr-col-md-5"><div class="matrice-inrae">
+        {% for k in ['3', '1', '4', '2'] %}{% set cas = CAS_INRAE[k] %}<div class="mi-case mi-{{ cas[1] }}"><p class="fr-text--xs fr-text--bold fr-mb-1v">Cas {{ k }}</p><p class="fr-text--xs fr-mb-1v">{{ cas[0] }}</p>
+          <p class="fr-text--sm fr-mb-0">{% for c in RST.comp.colonnes if c.quadrant and c.quadrant.cas == k %}<strong>{{ c.id }}</strong>{% if not loop.last %}, {% endif %}{% else %}–{% endfor %}</p></div>{% endfor %}
+      </div>
+      <p class="fr-text--xs fr-mt-1w">En abscisse l'intérêt général (VAN économique), en ordonnée la rentabilité pour les irrigants (VAN financière). Guide INRAE 2019, p. 31-32.</p></div>
+    </div>
+    {% endif %}
+  </section>
   <div class="fr-grid-row fr-grid-row--gutters fr-mb-3w">
     <div class="fr-col-12 fr-col-lg-6"><section class="panneau" style="height:100%">
       <h2 class="fr-h6 fr-mb-1w">Où en est la validation des hypothèses ? {{ m.source("Chaque hypothèse doit dire sa source, sa date et l'instance qui l'a validée (comité technique, COPIL). Ce suivi est repris tel quel dans le rapport.", "Validation des hypothèses") }}</h2>
