@@ -215,7 +215,8 @@ FORMULAIRES_DEF = [("territoire", "Description du territoire", "surface, masses 
                    ("agricoles", "Données agricoles", "exploitations types : SAU, irrigation, matériel, efficience"),
                    ("economie", "Références économiques", "produit, charges, EBE, revenu par type"),
                    ("infrastructures", "Infrastructures", "retenues, réseaux collectifs, coûts"),
-                   ("livrables", "Dépôt d'un livrable", "études, comptes rendus, arrêtés")]
+                   ("livrables", "Dépôt d'un livrable", "études, comptes rendus, arrêtés"),
+                   ("actions", "Action du programme", "intitulé, maître d'ouvrage, coûts, source (statut « à vérifier »)")]
 
 
 def formulaires() -> list:
@@ -227,6 +228,15 @@ def formulaires() -> list:
         return []
     return [{"cle": k, "titre": t, "objet": o, "url": liens[k]} for k, t, o in FORMULAIRES_DEF
             if isinstance(liens.get(k), str) and liens[k].startswith("https://")]
+
+
+def lien_formulaire(cle: str) -> str:
+    """Lien de partage d'un formulaire Grist (clé de GRIST_FORMULAIRES, par ex. « prospective ») ; vide s'il n'est pas défini."""
+    try:
+        v = json.loads(os.environ.get("GRIST_FORMULAIRES") or "{}").get(cle)
+    except (ValueError, AttributeError):
+        return ""
+    return v if isinstance(v, str) and v.startswith("https://") else ""
 
 
 def auteur() -> str:
@@ -2860,11 +2870,6 @@ def FU_CATEGORIES():
     return list(CA.CATEGORIES_ACTEUR) + ["autre"]
 
 
-# Formulaire Grist « Questionnaire prospectif » publié le 29/12/2026 (page 77, commun à tous les PTGE : le répondant choisit
-# son PTGE). Utilisé quand le PTGE n'a pas enregistré son propre lien.
-LIEN_QUESTIONNAIRE_NATIONAL = "https://docs.getgrist.com/forms/q2GNtgHj7bmYaL8NZxt2Lb/294"
-
-
 @app.post("/analyse/futurs/lien-formulaire")
 def maj_lien_formulaire():
     """Lien de partage du formulaire Grist publié (copié par l'animateur depuis Grist). Seuls les liens https sont acceptés."""
@@ -2924,7 +2929,7 @@ def contexte_futurs(e: dict, calc: dict) -> dict:
     scen = service.scenarios_ordonnes(e)
     comp = [{"sc": s, "lignes": FU.composition(s, calc["res"].get(s["id"]), D()["leviers"], a0)}
             for s in scen if s["id"] != "S0" and s.get("origine") != "programme" and s.get("leviers")]
-    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or LIEN_QUESTIONNAIRE_NATIONAL)
+    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or lien_formulaire("prospective"))
     return {"FU": {"traj": traj, "rep": FU.reponses(lignes_grist_ptge("Reponses_prospective"), e), "questions": FU.QUESTIONS,
                    "champs": FU.CHAMPS_TRAJ, "lien": lien, "composition": comp, "familles": FU.familles(scen),
                    "categories": list(CA.CATEGORIES_ACTEUR) + ["autre"], "annee_zero": a0}}

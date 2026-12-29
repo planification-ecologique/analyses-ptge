@@ -42,8 +42,14 @@ Points d'attention :
 Les liens apparaissent dans ANALYSE > « Données et territoire », dans l'encadré « Compléter le référentiel national ». Ils sont lus dans la variable d'environnement `GRIST_FORMULAIRES` (Render > Environment), jamais dans le dépôt public :
 
 ```
-{"volumes": "https://…", "agricoles": "https://…", "economie": "https://…", "infrastructures": "https://…", "livrables": "https://…"}
+{"territoire": "https://…", "volumes": "https://…", "agricoles": "https://…", "economie": "https://…", "infrastructures": "https://…",
+ "livrables": "https://…", "actions": "https://…", "prospective": "https://…"}
 ```
+
+Depuis le 29/12/2026 : `actions` (formulaire « Ajouter une action », table `Programme_actions`) s'affiche avec les autres ;
+`prospective` (questionnaire prospectif, page 77, commun à tous les PTGE) est proposé à l'étape 4 de l'Agora quand le PTGE
+n'a pas enregistré son propre lien. Le document est sur le site d'équipe Grist : `GRIST_SERVEUR` = adresse du site
+(`https://<équipe>.getgrist.com`).
 
 Un formulaire absent de la variable n'est pas affiché. Seules les adresses commençant par `https://` sont retenues.
 

@@ -39,7 +39,10 @@ verifie(len(FU.QUESTIONS) == 6 and all(str(H_esc(q)) in p for _, q in FU.QUESTIO
 verifie("/outils/programme#catalogue" in p, "bandeau vers le catalogue de la Boîte à outils")
 
 # questionnaire
-verifie(A.LIEN_QUESTIONNAIRE_NATIONAL in p, "lien national du questionnaire proposé par défaut")
+os.environ["GRIST_FORMULAIRES"] = '{"prospective": "https://grist.example/forms/national/294"}'
+verifie("https://grist.example/forms/national/294" in c.get("/analyse/guide/3").get_data(as_text=True),
+        "lien commun du questionnaire (GRIST_FORMULAIRES, clé prospective) proposé par défaut")
+os.environ.pop("GRIST_FORMULAIRES")
 c.post("/analyse/futurs/lien-formulaire", data={"lien": "javascript:alert(1)"})
 verifie(not (etat().get("futurs") or {}).get("lien_formulaire"), "lien non https refusé")
 c.post("/analyse/futurs/lien-formulaire", data={"lien": "https://grist.example/forms/abc"})
