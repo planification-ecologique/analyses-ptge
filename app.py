@@ -2819,6 +2819,11 @@ def FU_CATEGORIES():
     return list(CA.CATEGORIES_ACTEUR) + ["autre"]
 
 
+# Formulaire Grist « Questionnaire prospectif » publié le 29/12/2026 (page 77, commun à tous les PTGE : le répondant choisit
+# son PTGE). Utilisé quand le PTGE n'a pas enregistré son propre lien.
+LIEN_QUESTIONNAIRE_NATIONAL = "https://docs.getgrist.com/forms/q2GNtgHj7bmYaL8NZxt2Lb/294"
+
+
 @app.post("/analyse/futurs/lien-formulaire")
 def maj_lien_formulaire():
     """Lien de partage du formulaire Grist publié (copié par l'animateur depuis Grist). Seuls les liens https sont acceptés."""
@@ -2878,7 +2883,7 @@ def contexte_futurs(e: dict, calc: dict) -> dict:
     scen = service.scenarios_ordonnes(e)
     comp = [{"sc": s, "lignes": FU.composition(s, calc["res"].get(s["id"]), D()["leviers"], a0)}
             for s in scen if s["id"] != "S0" and s.get("origine") != "programme" and s.get("leviers")]
-    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or "")
+    lien = _hypothese_texte("lien_formulaire_prospective", (e.get("futurs") or {}).get("lien_formulaire") or LIEN_QUESTIONNAIRE_NATIONAL)
     return {"FU": {"traj": traj, "rep": FU.reponses(lignes_grist_ptge("Reponses_prospective"), e), "questions": FU.QUESTIONS,
                    "champs": FU.CHAMPS_TRAJ, "lien": lien, "composition": comp, "familles": FU.familles(scen),
                    "categories": list(CA.CATEGORIES_ACTEUR) + ["autre"], "annee_zero": a0}}

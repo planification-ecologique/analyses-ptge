@@ -708,6 +708,7 @@
         <div class="panneau">
           <p class="fr-text--bold fr-mb-1v">Lien à envoyer aux acteurs</p>
           {% if FU.lien %}<p class="fr-text--sm"><a href="{{ FU.lien }}" target="_blank" rel="noopener">{{ FU.lien }}</a></p>
+          <p class="fr-text--xs">Formulaire commun à tous les PTGE : le répondant choisit d'abord son PTGE dans la liste.</p>
           <button type="button" class="fr-btn fr-btn--sm fr-btn--secondary fr-icon-clipboard-line fr-btn--icon-left" data-copier="{{ FU.lien }}">Copier le lien</button>
           {% else %}<p class="fr-text--sm"><span class="a-renseigner">Lien non renseigné</span> : dans Grist, page « Questionnaire prospectif », publiez le formulaire
             (bouton « Publier », propriétaire du document), copiez son lien de partage et collez-le ici.</p>{% endif %}

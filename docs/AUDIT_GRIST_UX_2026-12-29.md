@@ -249,8 +249,8 @@ Aucune table, colonne, donnée, formule existante ni règle d'accès n'a été s
 | G6 Formules | `Tableau_bord_PTGE` : `Reste_a_financer`, `Analyses_disponibles`, `Nb_objectifs`, `Nb_trajectoires`, `Nb_reponses_prospective` ; `Hypotheses.Valeur_nationale`. Widget d'accueil 248 : icônes, carte Prospective, reste à financer, liens vers les nouvelles pages. |
 | G7 National | 80 « 💶 Programmes et financements », 81 « 🔬 Diagnostics, analyses et décisions », 82 « 🧪 Contrôle qualité des données » (synthèses par PTGE triées, détail du PTGE sélectionné, export par le menu ⋮ du tableau). |
 
-**Reste à faire à la main** (non faisable par l'API) : formulaire « Ajouter une action » sur `Programme_actions` ; publier le
-formulaire prospectif et coller son lien dans TERRITEAU (étape 4) ; ajouter les comptes INRAE ; partager le document
+**Reste à faire à la main** (non faisable par l'API) : formulaire « Ajouter une action » sur `Programme_actions` ; formulaire prospectif
+publié le 29/12 (lien intégré par défaut dans TERRITEAU, étape 4, pour tous les PTGE) ; ajouter les comptes INRAE ; partager le document
 (Éditeur pour l'animatrice, Lecteur pour la DGPE et l'INRAE) ; contrôler chaque profil avec « Voir en tant que ».
 
 **Contrôles faits** : formules recalculées (ex. reste à financer Garonne Amont 16,47 M€, part acquise renseignée à 0) ;
