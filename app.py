@@ -90,7 +90,7 @@ PAGES_GRIST = {
 }
 _PAGE_ECRAN = {"diagnostic:ressource": "bilans", "diagnostic:usages": "volumes", "diagnostic:territoire": "territoire",
                "diagnostic": "ptge", "accueil": "accueil", "phase:0": "ptge", "phase:1": "economie", "phase:2": "hypotheses",
-               "phase:3": "scenarios", "phase:4": "scenarios", "phase:5": "scenarios", "phase:6": "seances",
+               "phase:3": "scenarios", "phase:4": "scenarios", "phase:5": "scenarios", "phase:6": "seances", "phase:7": "hypotheses",
                "examen_scenario": "scenarios", "construire_scenario": "scenarios", "scenarios": "scenarios", "leviers": "hypotheses",
                "seance": "seances", "registre": "seances", "preparer": "seances", "animation": "seances", "atelier_gestion": "seances",
                "donnees": "volumes", "expertise": "volumes", "repartition": "hypotheses", "outils": "references",
@@ -2601,10 +2601,15 @@ def action_ecartee():
 @app.route("/analyse/guide/<int:n>")
 def phase(n):
     """Sous-onglet de l'analyse calqué sur une partie du guide INRAE 2019 : ce que demande le guide, chiffres du PTGE, à compléter."""
-    if n not in range(len(GI.PHASES)):
+    if n not in range(len(GI.PHASES) + 1):
         return redirect(url_for("phase", n=0))
     e = etat()
     calc = service.calculer(D(), e)
+    if n == 7:   # Données et hypothèses : espace transversal (hypothèses, cultures, comptes de l'annexe 5)
+        gr = [x for x in GI.chiffres(1, D(), e, calc, g.ref) if x.get("id") == "annexe5"]
+        return render_template("analyse_phase.html", page="phase", espace="boussole", e=e, calc=calc, phase_num=7, ph=GI.DONNEES,
+                               groupes=gr, manques=[], CRITERES=CRITERES, hyp=D()["hypotheses"], cultures=D()["cultures"], data=D(),
+                               message=request.args.get("message"))
     ctx = {"page": "phase", "espace": "boussole", "e": e, "calc": calc, "phase_num": n, "ph": GI.PHASES[n],
            "groupes": GI.chiffres(n, D(), e, calc, g.ref), "manques": GI.a_completer(n, D(), e, calc, g.ref), "CRITERES": CRITERES,
         "message": request.args.get("message")}

@@ -1,0 +1,16 @@
+{# « Ce qui est attendu » : ce que demande le guide INRAE, en puces, et aide méthodologique (29/12/2026) #}
+<section class="fr-accordion fr-mb-3w attendu no-print">
+  <h2 class="fr-accordion__title"><button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-attendu">
+    <span class="fr-icon-book-2-line fr-icon--sm fr-mr-1w" aria-hidden="true"></span>Ce qui est attendu</button></h2>
+  <div class="fr-collapse" id="acc-attendu">
+    <p class="fr-text--sm fr-mb-1w"><strong>Ce que demande le guide INRAE (2019)</strong> · {{ ph.partie }}</p>
+    <ul class="fr-text--sm">{% for txt, pages in ph.recommandations %}<li>{{ txt }} <span class="page-guide">{{ pages }}</span></li>{% endfor %}</ul>
+    {% set defs = GUIDE.DEFINITIONS.get(ph.num, []) %}
+    {% if defs %}<p class="fr-text--sm fr-mb-1w"><strong>Aide méthodologique</strong></p>
+    <dl class="definitions fr-text--sm">{% for t, d in defs %}<dt>{{ t }}</dt><dd>{{ d }}</dd>{% endfor %}</dl>{% endif %}
+    {% if ph.rubriques %}<p class="fr-text--xs fr-mb-1v">Pour aller plus loin :
+      {% for cible, args, lib in ph.rubriques %}{% set a = args.copy() %}{% set ancre = a.pop('_ancre', none) %}<a href="{{ url_for(cible, **a) }}{% if ancre %}#{{ ancre }}{% endif %}">{{ lib }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <p class="fr-text--xs fr-mb-0">Loubier, Garin, Hassenforder, Lejars (2019), <em>Analyse économique et financière des PTGE à composante agricole</em>,
+      Irstea-Cirad, UMR G-Eau. <a href="{{ url_for('outils_rubrique', r='socioeco') }}#schema">Schéma de la méthode</a> · <a href="{{ url_for('methode') }}">Méthode TERRITEAU</a></p>
+  </div>
+</section>
