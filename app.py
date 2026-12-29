@@ -29,7 +29,7 @@ from moteur import accueil as accueil_mod, etat as E, expertise as X, export_exc
 from moteur.financier import MATERIELS_CIBLES
 from moteur.amc import CRITERES
 from referentiel_grist import connecteur as GC
-from referentiel_grist.client import ErreurGrist, Grist
+from referentiel_grist.client import ErreurGrist, Grist, GristIndisponible
 
 VERSION = "TERRITEAU 0.9 (moteur à chronique annuelle, 07/12/2026)"
 
@@ -148,10 +148,19 @@ def code_courant():
 
 
 def mdp_ptge(code: str) -> str:
+    """Mot de passe d'accès du PTGE, relu dans Grist au plus toutes les 10 min (un changement par le SGPE s'applique dans ce
+    délai). Si Grist ne répond pas, le dernier mot de passe connu reste utilisé ; jamais connu : l'accès reste fermé (erreur)."""
     t, v = _MDP_PTGE.get(code, (0, None))
-    if v is None or time.time() - t > 120:
+    if v is not None and (time.time() - t <= 600 or not grist_actif()):
+        return v
+    try:
         v = GC.mot_de_passe_acces(referentiel_grist(), code)
-        _MDP_PTGE[code] = (time.time(), v)
+    except (ErreurGrist, OSError) as x:
+        signaler_panne_grist(x)
+        if v is not None:
+            return v
+        raise ErreurGrist(str(x)) from None
+    _MDP_PTGE[code] = (time.time(), v)
     return v
 
 
@@ -662,24 +671,25 @@ def livrables_courants() -> list:
     n'apparaissait donc pas (bouton « Télécharger l'analyse » en erreur sur le serveur, où la copie locale n'existe pas)."""
     locaux = D().get("livrables") or []
     code = _code_ptge()
-    if not (code and Grist.disponible()):
+    if not code:
         return locaux
     h, lv = _LIVRABLES_GRIST.get(code, (0, None))
-    if lv is None or time.time() - h > 300:
+    if (lv is None or time.time() - h > CACHE_GRIST_S) and grist_actif():
         try:
             cl = Grist()
-            p = cl.lire("PTGE", {"Code": [code]})
+            pid = _id_ptge_grist(cl, code)
             lv = []
-            if p:
-                for r in cl.lire("Livrables", {"PTGE": [p[0]["id"]]}):
+            if pid:
+                for r in cl.lire("Livrables", {"PTGE": [pid]}):
                     pj = r.get("Fichier") or []
                     pj = [x for x in pj if isinstance(x, int)] if isinstance(pj, list) else []
                     lv.append({"id": f"g{r['id']}", "type": r.get("Type") or "", "titre": r.get("Titre") or "", "date": r.get("Date"),
                                "auteur": r.get("Auteur_ou_bureau_etudes") or "", "url": r.get("URL") or "",
                                "pieces": pj, "fichier": bool(pj), "statut": r.get("Statut") or ""})
             _LIVRABLES_GRIST[code] = (time.time(), lv)
-        except (ErreurGrist, LookupError, OSError):
-            return locaux
+        except (ErreurGrist, LookupError, OSError) as x:
+            signaler_panne_grist(x)
+            lv = _LIVRABLES_GRIST.get(code, (0, None))[1]
     if not lv:
         return locaux
     # une analyse économique locale sans équivalent dans Grist reste proposée
@@ -690,25 +700,49 @@ def livrables_courants() -> list:
 _LIGNES_GRIST: dict = {}   # (table, code PTGE) -> (heure, lignes)
 
 
+# Économie d'appels à l'API Grist (29/12/2026) : lectures gardées CACHE_GRIST_S secondes (30 min par défaut ; les écritures de
+# l'application vident le cache de la table concernée), identifiant Grist du PTGE retenu, et pause de PAUSE_PANNE_S secondes
+# sans aucun appel quand Grist ne répond pas ou refuse pour quota (les pages utilisent alors les données locales).
+CACHE_GRIST_S = int(os.environ.get("GRIST_CACHE_S") or 1800)
+PAUSE_PANNE_S = 300
+_PANNE_GRIST = {"jusqua": 0.0, "motif": ""}
+_ID_PTGE: dict = {}
+
+
+def grist_actif() -> bool:
+    return Grist.disponible() and time.time() >= _PANNE_GRIST["jusqua"]
+
+
+def signaler_panne_grist(x: Exception) -> None:
+    if isinstance(x, (GristIndisponible, OSError)):
+        _PANNE_GRIST.update(jusqua=time.time() + PAUSE_PANNE_S, motif=str(x)[:200])
+
+
 def _id_ptge_grist(cl, code: str):
-    p = cl.lire("PTGE", {"Code": [code]})
-    return p[0]["id"] if p else None
+    if code not in _ID_PTGE:
+        p = cl.lire("PTGE", {"Code": [code]})
+        if not p:
+            return None
+        _ID_PTGE[code] = p[0]["id"]
+    return _ID_PTGE[code]
 
 
 def lignes_grist_ptge(table: str):
-    """Lignes d'une table territoriale Grist pour le PTGE courant (cache 5 min) ; None si Grist n'est pas joignable."""
+    """Lignes d'une table territoriale Grist pour le PTGE courant (cache CACHE_GRIST_S) ; None si Grist n'a jamais répondu."""
     code = _code_ptge()
-    if not (code and Grist.disponible()):
-        return None
-    h, rows = _LIGNES_GRIST.get((table, code), (0, None))
-    if rows is None or time.time() - h > 300:
-        try:
-            cl = Grist()
-            pid = _id_ptge_grist(cl, code)
-            rows = cl.lire(table, {"PTGE": [pid]}) if pid else []
-        except (ErreurGrist, LookupError, OSError, KeyError):
-            return None
-        _LIGNES_GRIST[(table, code)] = (time.time(), rows)
+    h, rows = _LIGNES_GRIST.get((table, code), (0, None)) if code else (0, None)
+    if rows is not None and time.time() - h <= CACHE_GRIST_S:
+        return rows
+    if not (code and grist_actif()):
+        return rows                      # Grist en pause : dernière lecture connue (ou None)
+    try:
+        cl = Grist()
+        pid = _id_ptge_grist(cl, code)
+        rows = cl.lire(table, {"PTGE": [pid]}) if pid else []
+    except (ErreurGrist, LookupError, OSError, KeyError) as x:
+        signaler_panne_grist(x)
+        return rows
+    _LIGNES_GRIST[(table, code)] = (time.time(), rows)
     return rows
 
 
@@ -719,7 +753,7 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
     """Ajoute une ligne (rattachée au PTGE courant, « à vérifier ») ou passe une ligne en « obsolète » (jamais supprimée).
     Renvoie False si Grist n'est pas joignable : l'appelant enregistre alors dans l'état local."""
     code = _code_ptge()
-    if not (code and Grist.disponible()):
+    if not (code and grist_actif()):
         return False
     try:
         cl = Grist()
@@ -732,7 +766,8 @@ def ecrire_grist_ptge(table: str, ajout: dict = None, retirer: int = None) -> bo
             cl.ajouter(table, [dict(ajout, PTGE=pid, Statut_validation="à vérifier", **meta)])
         if retirer is not None:
             cl.modifier(table, [{"id": retirer, "Statut_validation": "obsolète"}])
-    except (ErreurGrist, LookupError, OSError, KeyError):
+    except (ErreurGrist, LookupError, OSError, KeyError) as x:
+        signaler_panne_grist(x)
         return False
     _LIGNES_GRIST.pop((table, code), None)
     return True
@@ -747,7 +782,7 @@ def grist_ptge(table: str, ajout: dict = None, modifier: tuple = None):
     False : Grist a refusé (règle d'accès, ligne validée…), rien n'est enregistré ailleurs ; True : enregistré."""
     from referentiel_grist import schema as SCH
     code = _code_ptge()
-    if not (code and Grist.disponible()):
+    if not (code and grist_actif()):
         return None
     try:
         cl = Grist()
@@ -764,9 +799,13 @@ def grist_ptge(table: str, ajout: dict = None, modifier: tuple = None):
             if not r or r[0].get("PTGE") != pid:
                 return False
             cl.modifier(table, [dict(champs, id=ident, **meta)])
+    except GristIndisponible as x:
+        signaler_panne_grist(x)
+        return None
     except ErreurGrist:
         return False
-    except (LookupError, OSError, KeyError):
+    except (LookupError, OSError, KeyError) as x:
+        signaler_panne_grist(x)
         return None
     _LIGNES_GRIST.pop((table, code), None)
     return True
@@ -778,7 +817,7 @@ def reporter_registres_grist(e: dict, entree: dict) -> None:
     sans Grist : rien. Les erreurs sont mémorisées dans REPORT_GRIST, l'enregistrement local n'est jamais bloqué."""
     from moteur import registres_grist as RG
     code = _code_ptge()
-    if not (code and Grist.disponible()):
+    if not (code and grist_actif()):
         return
     try:
         cl = Grist()
@@ -786,6 +825,7 @@ def reporter_registres_grist(e: dict, entree: dict) -> None:
         if pid:
             REPORT_GRIST.update(RG.synchroniser(cl, pid, e, entree), erreur="")
     except (ErreurGrist, LookupError, OSError, KeyError, ValueError) as x:
+        signaler_panne_grist(x)
         REPORT_GRIST["erreur"] = str(x)[:200]
 
 
@@ -802,14 +842,15 @@ def catalogue_national():
     if not Grist.disponible():
         return types, ratt
     h, x = _CATALOGUE_GRIST.get("t", (0, None))
-    if x is None or time.time() - h > 300:
+    if (x is None or time.time() - h > CACHE_GRIST_S) and grist_actif():
         try:
             cl = Grist()
             lev = {r["id"]: r.get("Code") for r in cl.lire("Leviers")}
             x = [dict(r, Levier=lev.get(r.get("Levier"))) for r in cl.lire("Catalogue_actions")]
             _CATALOGUE_GRIST["t"] = (time.time(), x)
-        except (ErreurGrist, LookupError, OSError, KeyError):
-            x = None
+        except (ErreurGrist, LookupError, OSError, KeyError) as e_:
+            signaler_panne_grist(e_)
+            x = _CATALOGUE_GRIST.get("t", (0, None))[1]
     if x:
         types = x
         pa = lignes_grist_ptge("Programme_actions")
@@ -2891,17 +2932,21 @@ def contexte_futurs(e: dict, calc: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------- Agora, étape 6 : analyse multicritère (29/12/2026)
 _LEVIERS_GRIST: dict = {}
+_LEVIERS_LU = [0.0]
 
 
 def _ids_leviers_grist() -> dict:
     """{id Grist: code} de la table nationale Leviers (cache) ; vide sans Grist."""
     if not Grist.disponible():
         return {}
-    if not _LEVIERS_GRIST:
+    if time.time() - _LEVIERS_LU[0] > CACHE_GRIST_S and grist_actif():
         try:
-            _LEVIERS_GRIST.update({r["id"]: r.get("Code") for r in Grist().lire("Leviers")})
-        except (ErreurGrist, LookupError, OSError, KeyError):
-            return {}
+            lev = {r["id"]: r.get("Code") for r in Grist().lire("Leviers")}
+            _LEVIERS_GRIST.clear()
+            _LEVIERS_GRIST.update(lev)
+            _LEVIERS_LU[0] = time.time()
+        except (ErreurGrist, LookupError, OSError, KeyError) as x:
+            signaler_panne_grist(x)
     return _LEVIERS_GRIST
 
 

@@ -37,7 +37,11 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 DOSSIER = os.path.join(ICI, "..", "etat")
 _VERROU = threading.Lock()
 _CACHE: Dict[str, Dict[str, Any]] = {}     # territoire -> {"e": registre, "t": heure de lecture, "row": id Grist}
-DUREE_CACHE = 20.0                          # s : relecture de Grist au plus toutes les 20 s (modifs faites dans Grist)
+# s : relecture de Grist au plus toutes les 10 min (29/12/2026, économie d'appels ; l'application est seule à écrire le
+# registre et garde en mémoire ce qu'elle écrit). Réglable par TERRITEAU_CACHE_ETAT_S.
+DUREE_CACHE = float(os.environ.get("TERRITEAU_CACHE_ETAT_S") or 600)
+PAUSE_PANNE = 300.0                         # s sans appel à Grist après une panne ou un refus pour quota
+_PANNE = {"jusqua": 0.0}
 REFERENCE_DEFAUT = {"climat": "central", "marche": "tendanciel", "intrants": "tendanciel", "adaptation": "moderee",
                     "structures": "tendance", "horizon": "2050", "regle": "uniforme", "allocation": "proportionnelle"}
 
@@ -129,17 +133,33 @@ def _grist_journal(territoire: str, entree: Dict[str, str]) -> None:
 # ---------------------------------------------------------------------------------------------
 # Interface utilisée par l'application
 # ---------------------------------------------------------------------------------------------
+def _grist_ok() -> bool:
+    return grist_actif() and time.time() >= _PANNE["jusqua"]
+
+
 def charger(data: Dict[str, Any]) -> Dict[str, Any]:
     t = _territoire(data)
     with _VERROU:
         c = _CACHE.get(t)
-        if c and (not grist_actif() or time.time() - c["t"] < DUREE_CACHE):
+        if c and c.get("sale") and _grist_ok():          # modifications faites pendant une panne : renvoyées à Grist
+            try:
+                c["row"] = _grist_ecrire(t, c["e"], c.get("row"))
+                c["sale"] = False
+            except Exception:
+                _PANNE["jusqua"] = time.time() + PAUSE_PANNE
+        if c and (not _grist_ok() or c.get("sale") or time.time() - c["t"] < DUREE_CACHE):
             return P.synchroniser(copy.deepcopy(c["e"]), data)
+        if grist_actif() and not _grist_ok():            # Grist en pause et aucune copie : état initial, non enregistré
+            return P.synchroniser(initial(data), data)
         if grist_actif():
-            e, row = _grist_lire(t)
-            if e is None:
-                e = initial(data)
-                row = _grist_ecrire(t, e, None)
+            try:
+                e, row = _grist_lire(t)
+                if e is None:
+                    e = initial(data)
+                    row = _grist_ecrire(t, e, None)
+            except Exception:
+                _PANNE["jusqua"] = time.time() + PAUSE_PANNE
+                return P.synchroniser(copy.deepcopy(c["e"]) if c else initial(data), data)
         else:
             row = None
             if os.path.exists(fichier(t)):
@@ -163,11 +183,19 @@ def _ecrire_fichier(t: str, e: Dict[str, Any]) -> None:
 
 def _ecrire(t: str, e: Dict[str, Any]) -> None:
     row = _CACHE.get(t, {}).get("row")
+    sale = False
     if grist_actif():
-        row = _grist_ecrire(t, e, row)
+        try:
+            if not _grist_ok():
+                raise RuntimeError("Grist en pause")
+            row = _grist_ecrire(t, e, row)
+        except Exception:                 # panne ou quota : gardé en mémoire, renvoyé à Grist dès qu'il répond
+            if _grist_ok():
+                _PANNE["jusqua"] = time.time() + PAUSE_PANNE
+            sale = True
     else:
         _ecrire_fichier(t, e)
-    _CACHE[t] = {"e": copy.deepcopy(e), "t": time.time(), "row": row}
+    _CACHE[t] = {"e": copy.deepcopy(e), "t": time.time(), "row": row, "sale": sale}
 
 
 APRES_ENREGISTRER = None   # fonction (registre, entrée du journal) appelée après chaque enregistrement
@@ -179,7 +207,7 @@ def enregistrer(e: Dict[str, Any], action: str, auteur: str = "utilisateur") -> 
     with _VERROU:
         e.setdefault("journal", []).append(entree)
         _ecrire(t, e)
-    if grist_actif():
+    if _grist_ok():
         _grist_journal(t, entree)
     if APRES_ENREGISTRER is not None:      # D2 : report dans le référentiel Grist (défini par app.py) ; jamais bloquant
         try:

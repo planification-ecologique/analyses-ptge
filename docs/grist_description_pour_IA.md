@@ -4,7 +4,7 @@
 
 ## 0. Identification et contexte
 
-- Document : **TERRITEAU – PTGE**, id `6Ypt3xJqxxfewkwJY1RhgT` (urlId `6Ypt3xJqxxfe`), espace personnel docs.getgrist.com, créé le 06/12/2026, dernière modification 24/12/2026.
+- Document : **TERRITEAU – PTGE**, id `da1hqrvJy5XTjocWtfqtYR` (urlId `6Ypt3xJqxxfe`), espace personnel docs.getgrist.com, créé le 06/12/2026, dernière modification 24/12/2026.
 - Porteur : SGPE (Secrétariat général à la planification écologique), en lien avec la DGPE/DEB. Statut : prototype de travail, données de test et données publiques ; pas encore ouvert aux PTGE.
 - PTGE = Projet de territoire pour la gestion de l'eau (instruction gouvernementale du 7 mai 2019 : 4 étapes, gestion quantitative, concertation tous usages).
 - Rôle du Grist : **référentiel commun** des PTGE (recensement national, données, avancement, programme d'actions, financements, concertation, réseau d'animateurs) et **source de données de l'application web TERRIT'EAU** (Flask, dossier `10. Eau/app_ptge`), outil d'analyse économique et de scénarios (modules ANALYSE et AGORA). Le Grist n'est pas un moteur de calcul scientifique : les calculs lourds sont dans l'application ou dans les études (HMUC, OPTIRRIG, MAELIA...).

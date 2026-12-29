@@ -21,6 +21,10 @@ class ErreurGrist(RuntimeError):
     pass
 
 
+class GristIndisponible(ErreurGrist):
+    """Grist ne répond pas, ou refuse pour quota (429, limite mensuelle de l'API) : inutile de réessayer tout de suite."""
+
+
 class Grist:
     def __init__(self, doc_id: Optional[str] = None, serveur: Optional[str] = None, cle: Optional[str] = None):
         self.serveur = (serveur or os.environ.get("GRIST_SERVEUR") or "https://grist.numerique.gouv.fr").rstrip("/")
@@ -46,15 +50,17 @@ class Grist:
                 return json.loads(txt) if txt else {}
             except urllib.error.HTTPError as e:
                 msg = e.read().decode("utf-8", "replace")[:500]
-                if e.code in (429, 502, 503, 504) and i < essais - 1:   # quota ou indisponibilité : reprise
+                limite = "limit" in msg.lower()              # limite d'appels de l'offre Grist : réessayer ne sert à rien
+                if e.code in (429, 502, 503, 504) and i < essais - 1 and not limite:
                     time.sleep(2 ** i)
                     continue
-                raise ErreurGrist(f"{methode} {chemin} -> {e.code} {msg}") from None
+                cls = GristIndisponible if e.code in (429, 502, 503, 504) else ErreurGrist
+                raise cls(f"{methode} {chemin} -> {e.code} {msg}") from None
             except urllib.error.URLError as e:
                 if i < essais - 1:
                     time.sleep(2 ** i)
                     continue
-                raise ErreurGrist(f"{methode} {chemin} -> {e.reason}") from None
+                raise GristIndisponible(f"{methode} {chemin} -> {e.reason}") from None
 
     def d(self, chemin: str) -> str:
         return f"docs/{self.doc}/{chemin}"
