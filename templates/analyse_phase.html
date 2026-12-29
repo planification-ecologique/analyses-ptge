@@ -587,43 +587,74 @@
 
 {# =================================================================== 2. SANS PROJET #}
 {% elif ph.id == 'sans_projet' %}
-  <form method="post" action="{{ url_for('maj_reference') }}" class="hyp-3col panneau fr-mb-3w">
+  {% set dis = '' if PEUT_MODIFIER else 'disabled' %}
+  {% set T = data.territoire %}
+  <form method="post" action="{{ url_for('maj_reference') }}" class="fr-mb-3w">
     <input type="hidden" name="suite" value="{{ url_for('phase', n=2) }}">
-    <h2 class="fr-h5 fr-mb-1w">Hypothèses du scénario sans projet</h2>
-    <p class="fr-text--sm">Ce qui se passerait sans nouveau programme d'actions. {% if not PEUT_MODIFIER %}<em>Modification réservée à l'animateur et au bureau d'études connectés.</em>{% endif %}</p>
-    {% set sel = {'climat': ('Trajectoire climatique', data.trajectoires_climat), 'marche': ('Prix agricoles', data.marches), 'intrants': ('Énergie et intrants', data.intrants),
-                  'adaptation': ('Adaptation des assolements', data.adaptations), 'structures': ("Évolution du nombre d'exploitations", data.structures)} %}
-    <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-md-4">
-        <div class="fr-select-group"><label class="fr-label" for="ref-cadre">Cadre d'analyse {{ m.source("Long terme : 40 ans, comme le recommande le guide (p. 33). Programme sur 5 ou 10 ans : état en fin de programme, valeur résiduelle des investissements non amortis comptée en fin de période.") }}</label>
-          <select class="fr-select" id="ref-cadre" name="cadre" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for k, v in cadres.items() %}<option value="{{ k }}" {% if k == (e.reference.cadre or 'long') %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-horizon">Horizon</label>
-          <select class="fr-select" id="ref-horizon" name="horizon" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for h in data.horizons if h == '2050' %}<option value="{{ h }}" {% if h == e.reference.horizon %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>
-        {% set x = sel.climat %}<div class="fr-select-group"><label class="fr-label" for="ref-climat">{{ x[0] }} {{ m.source(data.trajectoires_note) }}</label>
-          <select class="fr-select" id="ref-climat" name="climat" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] if o.id == 'central' %}<option value="{{ o.id }}" selected>{{ o.libelle }}</option>{% endfor %}</select></div>
+    <section class="panneau fr-mb-3w" aria-labelledby="t-param-gen">
+      <h2 id="t-param-gen" class="fr-h5 fr-mb-1w">Paramètres généraux</h2>
+      <p class="fr-text--sm">Ce qui se passerait sans nouveau programme d'actions. {% if not PEUT_MODIFIER %}<em>Modification réservée à l'animateur et au bureau d'études connectés.</em>{% endif %}</p>
+      <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-6 fr-col-md-3"><div class="fr-input-group"><label class="fr-label" for="ref-az">Année zéro {{ m.source("Année de départ de l'analyse : la situation actuelle y est décrite et les flux sont actualisés à partir d'elle (guide INRAE, p. 33).") }}</label>
+          <input class="fr-input" id="ref-az" name="annee_zero" inputmode="numeric" value="{{ calc.ctx.annee_zero }}" {{ dis }}></div></div>
+        <div class="fr-col-6 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-horizon">Horizon</label>
+          <select class="fr-select" id="ref-horizon" name="horizon" {{ dis }}>{% for h in data.horizons if h == '2050' %}<option value="{{ h }}" {% if h == e.reference.horizon %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-climat">Climat {{ m.source(data.trajectoires_note) }}</label>
+          <select class="fr-select" id="ref-climat" name="climat" {{ dis }}>{% for o in data.trajectoires_climat if o.id == 'central' %}<option value="{{ o.id }}" selected>{{ o.libelle }}</option>{% endfor %}</select></div></div>
+        <div class="fr-col-12 fr-col-md-3"><div class="fr-select-group"><label class="fr-label" for="ref-cadre">Cadre d'analyse {{ m.source("Long terme : 40 ans, comme le recommande le guide (p. 33). Programme sur 5 ou 10 ans : état en fin de programme, valeur résiduelle des investissements.") }}</label>
+          <select class="fr-select" id="ref-cadre" name="cadre" {{ dis }}>{% for k, v in cadres.items() %}<option value="{{ k }}" {% if k == (e.reference.cadre or 'long') %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div></div>
       </div>
-      <div class="fr-col-12 fr-col-md-4">
-        {% for cle, note in [('structures', data.structures_note), ('marche', data.marches_note), ('intrants', data.intrants_note)] %}{% set x = sel[cle] %}
-        <div class="fr-select-group"><label class="fr-label" for="ref-{{ cle }}">{{ x[0] }} {{ m.source(note) }}</label>
-          <select class="fr-select" id="ref-{{ cle }}" name="{{ cle }}" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] %}<option value="{{ o.id }}" {% if o.id == e.reference[cle] %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        {% endfor %}
+      <div class="reglementation fr-mt-1w">
+        <p class="fr-text--sm fr-text--bold fr-mb-1v">Réglementation {{ m.source(T.volume_prelevable_note or 'Volume de référence du territoire.', 'Source', 'manquante' if T.volume_prelevable_nature == 'prelevements_bnpe' else 'estimee') }}</p>
+        <p class="fr-text--sm fr-mb-0">{% if T.volume_prelevable_nature == 'prelevements_bnpe' %}Volume de référence pour l'irrigation : <strong>{{ T.volume_prelevable_actuel_mm3|n(2) }} Mm³</strong>, prélèvements déclarés en {{ T.volume_prelevable_annee }} (BNPE) : <strong>ce n'est pas un volume prélevable</strong>, aucun volume prélevable n'est notifié.
+          {% elif T.volume_prelevable_actuel_mm3 %}Volume prélevable pour l'irrigation : <strong>{{ T.volume_prelevable_actuel_mm3|n(2) }} Mm³</strong>.{% else %}<span class="a-renseigner">Volume prélevable non disponible</span>.{% endif %}
+          Réduction réglementaire appliquée : <strong>{{ (T.reduction_reglementaire_pct or 0)|n(1) }} %</strong>{% if T.reduction_nature %} ({{ T.reduction_nature|replace('_', ' ') }}){% endif %}.
+          <a href="{{ url_for('phase', n=7) }}">Modifier dans Données et hypothèses</a></p>
       </div>
-      <div class="fr-col-12 fr-col-md-4">
-        {% set x = sel.adaptation %}<div class="fr-select-group"><label class="fr-label" for="ref-adaptation">{{ x[0] }} {{ m.source(data.adaptations_note) }}</label>
-          <select class="fr-select" id="ref-adaptation" name="adaptation" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in x[1] %}<option value="{{ o.id }}" {% if o.id == e.reference.adaptation %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-regle">Règle de répartition de l'eau {{ m.source("Façon dont le volume prélevable est partagé entre exploitations quand il ne suffit pas : à la surface, à l'historique, etc. Choix du comité.") }}</label>
-          <select class="fr-select" id="ref-regle" name="regle" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for r in data.regles_repartition if r.mvp %}<option value="{{ r.id }}" {% if r.id == e.reference.regle %}selected{% endif %}>{{ r.libelle }}</option>{% endfor %}</select></div>
-        <div class="fr-select-group"><label class="fr-label" for="ref-allocation">Répartition de l'eau dans l'exploitation (si le volume ne couvre pas les besoins) {{ m.source("Le besoin complet de chaque culture est calculé d'abord (optimum économique sans contrainte). Si le volume attribué ne le couvre pas : " ~ (data.strategies_allocation|map(attribute='explication')|join(' / '))) }}</label>
-          <select class="fr-select" id="ref-allocation" name="allocation" {% if not PEUT_MODIFIER %}disabled{% endif %}>{% for o in data.strategies_allocation %}<option value="{{ o.id }}" {% if o.id == (e.reference.allocation or 'proportionnelle') %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></div>
-        {% if PEUT_MODIFIER %}<button class="fr-btn fr-mt-1w">Recalculer le scénario sans projet</button>{% endif %}
-      </div>
-    </div>
+    </section>
+
+    <section class="fr-mb-3w" aria-labelledby="t-hyp-sp">
+      <h2 id="t-hyp-sp" class="fr-h5 fr-mb-1w">Hypothèses d'évolution</h2>
+      <div class="fr-table fr-table--sm fr-table--no-caption"><table><caption>Hypothèses du scénario sans projet</caption>
+        <thead><tr><th>Variable</th><th>Évolution retenue</th></tr></thead>
+        <tbody>
+          {% for cle, lib, opts, note in [('structures', "Nombre d'exploitations", data.structures, data.structures_note), ('adaptation', 'Adaptation des assolements', data.adaptations, data.adaptations_note),
+                                          ('marche', 'Prix agricoles', data.marches, data.marches_note), ('intrants', 'Énergie et intrants', data.intrants, data.intrants_note)] %}
+          <tr><td>{{ lib }} {{ m.source(note) }}</td><td><label class="fr-sr-only" for="ref-{{ cle }}">{{ lib }}</label>
+            <select class="fr-select fr-select--sm" id="ref-{{ cle }}" name="{{ cle }}" {{ dis }}>{% for o in opts %}<option value="{{ o.id }}" {% if o.id == e.reference[cle] %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
+            {% if cle == 'structures' %}<span class="fr-text--xs">Hausse du nombre d'exploitations : non proposée par le jeu de données.</span>{% endif %}</td></tr>
+          {% endfor %}
+          <tr><td>Part des surfaces irriguées {{ m.source("Pas un paramètre séparé : la surface irriguée suit l'adaptation des assolements et le volume disponible.") }}</td>
+            <td class="fr-text--sm">suit l'adaptation des assolements et le volume disponible <span class="fr-text--xs">(non paramétrable séparément dans le prototype)</span></td></tr>
+          <tr><td>Règle de répartition de l'eau {{ m.source("Façon dont le volume prélevable est partagé entre exploitations quand il ne suffit pas : à la surface, à l'historique, etc.") }}</td>
+            <td><label class="fr-sr-only" for="ref-regle">Règle de répartition</label><select class="fr-select fr-select--sm" id="ref-regle" name="regle" {{ dis }}>{% for r in data.regles_repartition if r.mvp %}<option value="{{ r.id }}" {% if r.id == e.reference.regle %}selected{% endif %}>{{ r.libelle }}</option>{% endfor %}</select></td></tr>
+          <tr><td>Répartition dans l'exploitation {{ m.source("Si le volume ne couvre pas les besoins : comment l'exploitant répartit l'eau entre ses cultures.") }}</td>
+            <td><label class="fr-sr-only" for="ref-allocation">Répartition dans l'exploitation</label><select class="fr-select fr-select--sm" id="ref-allocation" name="allocation" {{ dis }}>{% for o in data.strategies_allocation %}<option value="{{ o.id }}" {% if o.id == (e.reference.allocation or 'proportionnelle') %}selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select></td></tr>
+        </tbody></table></div>
+      {% if PEUT_MODIFIER %}<button class="fr-btn">Recalculer le scénario sans projet</button>{% endif %}
+    </section>
   </form>
 
-
-
-  <p class="fr-text--sm fr-mb-3w"><span class="fr-icon-database-line fr-icon--sm" aria-hidden="true"></span> Les hypothèses (valeurs, sources, modifiables par le PTGE)
+  <p class="fr-text--sm fr-mb-3w"><span class="fr-icon-database-line fr-icon--sm" aria-hidden="true"></span> Les hypothèses chiffrées (valeurs, sources, modifiables par le PTGE)
     et les paramètres des cultures sont dans <a href="{{ url_for('phase', n=7) }}">Données et hypothèses</a>.</p>
+
+  {% if TSP %}
+  <section class="fr-mb-4w" aria-labelledby="t-traj-sp">
+    <h2 id="t-traj-sp" class="fr-h4 fr-mb-1v">Trajectoire sans projet, {{ calc.ctx.annee_zero }} → {{ TSP.horizon }}</h2>
+    <p class="fr-text--xs">Tous les graphiques sont simulés par TERRITEAU (espérance sur les années types), avec les hypothèses ci-dessus. {{ m.source("Simulation TERRITEAU : exploitations types, bilan CropWat, trajectoire climatique TRACC ; valeurs à 2025, 2030, 2040 et 2050.", 'Source', 'simulee') }}</p>
+    <div class="graphes-2x2">
+      <figure><figcaption class="fr-text--sm fr-text--bold">Besoin en eau des cultures irriguées {{ m.source("Besoin à l'optimum des cultures irriguées, année sèche (V95), ramené au prélèvement par l'efficience.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.besoin, "Besoin en eau des cultures") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvement pour l'irrigation {{ m.source("Prélèvement agricole simulé, dans la limite du volume de référence.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.preleve, "Prélèvement pour l'irrigation") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Valeur ajoutée agricole {{ m.source("Somme des valeurs ajoutées des exploitations types × nombre d'exploitations.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.va, "Valeur ajoutée agricole") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Valeur ajoutée des filières {{ m.source("Production des filières chiffrées × valeur ajoutée par unité (jeu de données).", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.va_fil, "Valeur ajoutée des filières") }}</figure>
+    </div>
+    <div class="graphes-2x2 fr-mt-2w">
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvements par usage {{ m.source("Irrigation simulée ; eau potable et industrie selon les hypothèses d'évolution du jeu de données. Année médiane.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.usages, "Prélèvements par usage") }}</figure>
+      <figure><figcaption class="fr-text--sm fr-text--bold">Prélèvement d'irrigation par sous-bassin {{ m.source("Prélèvement agricole simulé par sous-bassin, année médiane.", 'Source', 'simulee') }}</figcaption>{{ m.graphe(TSP.sous_bassins, "Prélèvement par sous-bassin") }}</figure>
+    </div>
+    {% if g_traj %}{% call m.depliant("Sensibilité au climat", "valeur ajoutée selon les trois trajectoires climatiques") %}{{ m.graphe(g_traj, "Valeur ajoutée selon la trajectoire climatique") }}{% endcall %}{% endif %}
+  </section>
+  {% endif %}
 
   {% if barres %}
   <section class="fr-mt-4w" aria-labelledby="t-barres">

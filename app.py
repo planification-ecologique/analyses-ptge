@@ -865,7 +865,7 @@ def contexte_global():
             "FILIERES": lambda e_: GI.filieres_ptge(D(), e_), "NON_MARCHANDS": __import__("moteur.catalogue", fromlist=["x"]).NON_MARCHANDS}
 
 
-def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="", legende=True, ratio=2.2, extra=None):
+def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="", legende=True, ratio=2.2, extra=None, zero=False):
     """Configuration Chart.js sérialisée (lue par static/js/app.js)."""
     cfg = {"type": type_, "data": {"labels": labels, "datasets": datasets},
            "options": {"responsive": True, "maintainAspectRatio": True, "aspectRatio": ratio,
@@ -874,6 +874,8 @@ def graphique(type_, labels, datasets, horizontal=False, empile=False, titre_y="
                        "scales": {} if type_ in ("pie", "doughnut", "radar") else {
                            "x": {"stacked": empile, "grid": {"display": not horizontal}},
                            "y": {"stacked": empile, "title": {"display": bool(titre_y), "text": titre_y}}}}}
+    if zero and cfg["options"]["scales"]:   # barres : l'axe des valeurs part de zéro
+        cfg["options"]["scales"]["x" if horizontal else "y"]["beginAtZero"] = True
     if extra:
         cfg["options"].update(extra)
     return json.dumps(cfg, ensure_ascii=False)
@@ -2327,6 +2329,52 @@ def hypotheses():
     return redirect(url_for("phase", n=7, message=m) if m else url_for("phase", n=7))
 
 
+_TRAJ_SP: dict = {}
+
+
+def trajectoire_sans_projet(e: dict) -> dict:
+    """Agora, étape 3 (29/12/2026) : le scénario sans projet de l'année zéro à l'horizon (2025, 2030, 2040, 2050), avec les
+    hypothèses de la référence. Graphiques : besoin des cultures, prélèvement d'irrigation, VA agricole, VA des filières ;
+    prélèvements par usage et prélèvement agricole par sous-bassin, aujourd'hui et à l'horizon. Tout est simulé par TERRITEAU."""
+    yrs = [2025, 2030, 2040, 2050]
+    cle = json.dumps([D().get("id"), e.get("reference"), e.get("valeurs"), [(t["id"], t["nombre"]) for t in D()["types"]]], sort_keys=True, default=str)
+    if cle not in _TRAJ_SP:
+        ctx = S.contexte(D(), e.get("valeurs"), e["reference"])
+        pts = []
+        for y in yrs:
+            r = S.simuler(ctx, {"id": "S0", "leviers": {}}, horizon=str(y))
+            hy = r["annees"]["mediane"]["hydro"]
+            pts.append({"besoin": r["esp"]["besoin_v95"], "preleve": r["esp"]["preleve_agri"], "va": r["esp"]["va"], "va_fil": r["esp"]["va_filieres"],
+                        "aep": hy.get("aep") or 0, "ind": hy.get("industrie") or 0, "irr_med": hy.get("preleve_agri") or 0,
+                        "sb": {k: (v["nom"], v["preleve"]) for k, v in r["annees"]["mediane"]["sous_bassins"].items()}})
+        if len(_TRAJ_SP) > 30:
+            _TRAJ_SP.clear()
+        _TRAJ_SP[cle] = pts
+    pts = _TRAJ_SP[cle]
+    lab = [str(y) for y in yrs]
+    hz = e["reference"].get("horizon", "2050")
+    fin = pts[yrs.index(int(hz))] if int(hz) in yrs else pts[-1]
+
+    def ligne(k, titre, coul, div=1e6):
+        return graphique("line", lab, [{"label": titre, "data": [round(p[k] / div, 2) for p in pts], "borderColor": coul, "backgroundColor": coul, "tension": 0.2}],
+                         titre_y=titre, legende=False, ratio=1.5)
+    sbs = list(pts[0]["sb"])
+    return {
+        "besoin": ligne("besoin", "Mm³/an", "#18753C"), "preleve": ligne("preleve", "Mm³/an", "#000091"),
+        "va": ligne("va", "M€/an", "#C3992A"), "va_fil": ligne("va_fil", "M€/an", "#A558A0"),
+        "usages": graphique("bar", ["Aujourd'hui (2025)", f"Sans projet {hz}"], [
+            {"label": "Irrigation", "data": [round(pts[0]["irr_med"] / 1e6, 2), round(fin["irr_med"] / 1e6, 2)], "backgroundColor": "#18753C"},
+            {"label": "Eau potable", "data": [round(pts[0]["aep"] / 1e6, 2), round(fin["aep"] / 1e6, 2)], "backgroundColor": "#000091"},
+            {"label": "Industrie", "data": [round(pts[0]["ind"] / 1e6, 2), round(fin["ind"] / 1e6, 2)], "backgroundColor": "#C3992A"}],
+            empile=True, titre_y="Mm³ prélevés (année médiane)", ratio=1.3, zero=True),
+        "sous_bassins": graphique("bar", [pts[0]["sb"][k][0].split(" (")[0] for k in sbs], [
+            {"label": "Aujourd'hui (2025)", "data": [round(pts[0]["sb"][k][1] / 1e6, 2) for k in sbs], "backgroundColor": "#929292"},
+            {"label": f"Sans projet {hz}", "data": [round(fin["sb"].get(k, ("", 0))[1] / 1e6, 2) for k in sbs], "backgroundColor": "#000091"}],
+            titre_y="Mm³ prélevés pour l'irrigation", ratio=1.3, zero=True),
+        "horizon": hz,
+    }
+
+
 def graphe_trajectoires(e):
     """Valeur ajoutée de la référence sans projet selon les trois trajectoires climatiques (2025 à 2050)."""
     yrs = [2025, 2030, 2040, 2050]
@@ -2411,6 +2459,9 @@ def maj_reference():
     for k in ("climat", "marche", "intrants", "adaptation", "structures", "horizon", "regle", "cadre", "allocation"):
         if request.form.get(k):
             e["reference"][k] = request.form[k]
+    az = request.form.get("annee_zero", "").strip()   # 29/12/2026 : l'année zéro se règle aussi à l'étape 3
+    if az.isdigit() and 2020 <= int(az) <= 2045:
+        e["reference"]["annee_zero"] = int(az)
     E.enregistrer(e, "Paramètres de la référence modifiés")
     return redirect(_suite_sure(request.form["suite"]) if request.form.get("suite") else url_for("phase", n=2))
 
@@ -2493,8 +2544,9 @@ def maj_cadrage():
     az = request.form.get("annee_zero", "").strip()
     if az.isdigit() and 2020 <= int(az) <= 2045:
         e["reference"]["annee_zero"] = int(az)
-    ce = request.form.get("cout_etude", "").replace(" ", "").replace(",", ".")
-    e["cout_etude"] = float(ce) if ce else None
+    if "cout_etude" in request.form:
+        ce = request.form.get("cout_etude", "").replace(" ", "").replace(",", ".")
+        e["cout_etude"] = float(ce) if ce else None
     E.enregistrer(e, f"Cadrage : année zéro {e['reference'].get('annee_zero', S.ANNEE_DEBUT_ANALYSE)}, coût de l'étude {e['cout_etude'] or 'non renseigné'}", auteur())
     return redirect(url_for("phase", n=0))
 
@@ -2912,6 +2964,7 @@ def phase(n):
         comp = next((x for x in ctx["groupes"] if x.get("id") == "comparaison"), None)
         ctx["barres"] = GI.barres_sans_projet(comp, e["reference"]["horizon"]) if comp else []
         ctx["g_traj"] = graphe_trajectoires(e)
+        ctx["TSP"] = trajectoire_sans_projet(e)
     if n == 3:
         ctx["leviers"] = D()["leviers"]
         ctx["litterature"] = GI.litterature_leviers()

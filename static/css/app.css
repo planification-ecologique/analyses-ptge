@@ -615,3 +615,9 @@ details.modif-ligne[open] { display: block; }
 .dep-moyenne { background: #fff4d1; color: #6b4c00; }
 .dep-faible { background: #e8f5ea; color: #18753c; }
 .dep-a-qualifier { background: #eee; color: #3a3a3a; }
+
+/* Agora, étape 3 : sans projet (29/12/2026) */
+.graphes-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.graphes-2x2 figure { margin: 0; background: #fff; border: 1px solid var(--border-default-grey, #ddd); padding: .75rem 1rem; border-radius: .25rem; }
+@media (max-width: 48em) { .graphes-2x2 { grid-template-columns: 1fr; } }
+.reglementation { background: var(--background-alt-grey, #f6f6f6); padding: .75rem 1rem; border-radius: .25rem; }
